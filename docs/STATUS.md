@@ -18,7 +18,9 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   `src/content/google-rating.json`. It is never in structured data.
 - **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales
   (`selling: false`). The catalog has settings and no designs. Tags (GA4, Google Ads, Meta) have no IDs.
-- **Not live:** nothing is deployed. Workers Builds, the domain, email and every account are still to do.
+- **Not live:** Workers Builds is connected (seen on the design PR, 2026-11-30), so a merge into `main` deploys to the
+  Worker's workers.dev address, which sends noindex. The public domain still shows Squarespace's "Coming Soon" page. The
+  domain, email and the other accounts are still to do.
 - **Launch gate:** `npm run check:placeholders` fails on purpose. 16 `[[placeholders]]` wait on Christian, plus the
   Turnstile site key and 15 uses of the stock photos (the gate fails while any content file uses `public/images/stock/`). Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
   cannot see them: the booking start times (11 AM to 7 PM), the 30-minute gap, the 90 days ahead and Christian's holiday
@@ -33,7 +35,7 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 - **Gaps for the design run:** closed. The header has the "Book a workshop" button; the footer line links to Choice
   Jewelers; the tiles, the questions block and the custom-design section carry their links. One is explained, not built:
   "by Choice Jewelers" under the wordmark is part of the link home (as in the mockup), so the link to
-  choice-jewelers.com is the footer's. Do not deploy publicly yet: `/book` and `/gift-certificates` describe actions
+  choice-jewelers.com is the footer's. Do not point the domain here yet: `/book` and `/gift-certificates` describe actions
   their pages cannot do until booking and payments are on, and `/designs` shows no designs until the catalog is imported.
 - **Booking question:** "How many people are coming?" (1 to 6, required) is in the booking form; it never changes the
   price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The template still calls the ring
@@ -46,8 +48,8 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 1. Review the design PR. If its `dependency-review` check fails with "Dependency review is not supported on this repository",
    turn on Dependency graph (GitHub, this repo, Settings, Advanced Security) and re-run it. Optional: point the local clone
    at the new address with `git remote set-url origin https://github.com/huston-logic/jewelry-creation-studios.git`.
-2. Hosting: connect Workers Builds to the repo in Huston Logic's Cloudflare account; the Worker is named
-   `jewelry-creation-studios` (`docs/HOSTING.md`, `docs/LAUNCH-CHECKLIST.md` section A, `docs/pipeline/gate3-deploy-ops.md`).
+2. Hosting: Workers Builds is connected; check its settings and the first deploy against `docs/HOSTING.md`,
+   `docs/LAUNCH-CHECKLIST.md` section A and `docs/pipeline/gate3-deploy-ops.md`.
 3. Domain: point jewelrycreationstudios.com's nameservers at a Cloudflare zone, add the Worker route, and make www
    redirect to the bare domain. The registration stays in Christian's name (`docs/LAUNCH-CHECKLIST.md`,
    `docs/pipeline/client-onboarding-checklist.md`, PROCESS rule 13).
@@ -114,6 +116,6 @@ Site build, autonomous, one Opus session inline (`superpowers:executing-plans`),
 | Measure | This run |
 |---|---|
 | Wall-clock time | about 1 hour 5 minutes (13:06 to 14:10, one short stop for the zip) |
-| Commits | 4 |
+| Commits | 5 |
 | Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
 | Time waiting on CI | 0 (PR not yet open) |
