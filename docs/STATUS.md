@@ -8,8 +8,8 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 ## Current state
 
 - **Site:** jewelrycreationstudios.com, a client site of Christian Watts (Choice Jewelers), made from
-  `huston-logic/site-template`. Repo `ghuston/jewelry-creation-studios` (PROCESS rule 13 says client repos live in the
-  `huston-logic` org: moving it there is a Needs Grant item).
+  `huston-logic/site-template`. Repo `huston-logic/jewelry-creation-studios` (PROCESS
+  rule 13; GitHub redirects the old `ghuston/` address), "Protect main" ruleset active, auto-merge allowed.
 - **Built:** ten pages in the approved design, "Final 1 · Gallery" (`docs/STYLE-GUIDE.md`): Home, The Workshop, Designs,
   Wedding Bands, Gift Certificates, Book, Questions, About, Contact, Privacy. Words: the design-run message for Home,
   `incoming/copy-deck.md` for the rest. Voice: `docs/VOICE-GUIDE.md`. Nine blocks of this site's own are in
@@ -43,11 +43,9 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
 
-1. Review and merge the PR. First turn on Dependency graph (GitHub, this repo, Settings, Advanced Security) and re-run the
-   failed `dependency-review` check: it is a required check and fails with "Dependency review is not supported on this
-   repository" until the graph is on. Then, for this repo: "Allow auto-merge" on, the "Protect main" ruleset applied
-   (`docs/ruleset-protect-main.json`, `docs/pipeline/client-onboarding-checklist.md`). Decide whether the repo moves to
-   the `huston-logic` org (PROCESS rule 13).
+1. Review the design PR. If its `dependency-review` check fails with "Dependency review is not supported on this repository",
+   turn on Dependency graph (GitHub, this repo, Settings, Advanced Security) and re-run it. Optional: point the local clone
+   at the new address with `git remote set-url origin https://github.com/huston-logic/jewelry-creation-studios.git`.
 2. Hosting: connect Workers Builds to the repo in Huston Logic's Cloudflare account; the Worker is named
    `jewelry-creation-studios` (`docs/HOSTING.md`, `docs/LAUNCH-CHECKLIST.md` section A, `docs/pipeline/gate3-deploy-ops.md`).
 3. Domain: point jewelrycreationstudios.com's nameservers at a Cloudflare zone, add the Worker route, and make www
@@ -116,6 +114,6 @@ Site build, autonomous, one Opus session inline (`superpowers:executing-plans`),
 | Measure | This run |
 |---|---|
 | Wall-clock time | about 1 hour 5 minutes (13:06 to 14:10, one short stop for the zip) |
-| Commits | 3 |
+| Commits | 4 |
 | Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
 | Time waiting on CI | 0 (PR not yet open) |
