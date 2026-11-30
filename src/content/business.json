@@ -2,16 +2,11 @@
   "name": "Jewelry Creation Studios",
   "phone": "(719) 322-4297",
   "email": "christian@choiceji.com",
-  "address": ["1120 N Circle Dr Ste 12", "Colorado Springs, CO 80909"],
-  "hours": {
-    "monday": { "opens": "11:00", "closes": "22:00" },
-    "tuesday": { "opens": "11:00", "closes": "22:00" },
-    "wednesday": { "opens": "11:00", "closes": "22:00" },
-    "thursday": { "opens": "11:00", "closes": "22:00" },
-    "friday": { "opens": "11:00", "closes": "22:00" },
-    "saturday": { "opens": "11:00", "closes": "22:00" },
-    "sunday": "closed"
-  },
-  "hoursNote": "Workshops are by booking only.",
+  "address": [
+    "1120 N Circle Dr Ste 12",
+    "Colorado Springs, CO 80909"
+  ],
+  "hours": null,
+  "hoursNote": "Workshops are Monday to Saturday, by booking. Closed Sunday.",
   "social": []
 }

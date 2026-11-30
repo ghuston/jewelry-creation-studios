@@ -152,7 +152,7 @@ test.describe("the block on the showcase", () => {
     const group = flow.getByRole("radiogroup", { name: words.serviceLegend });
     await expect(group.getByRole("radio")).toHaveCount(2);
     await expect(flow.getByText("Two sessions of 3 hours, 2 to 10 days apart")).toBeVisible();
-    await expect(flow.getByText("$150 per person")).toBeVisible();
+    await expect(flow.getByText("$150 per ring")).toBeVisible();
     await expect(flow.getByText("25% deposit")).toBeVisible();
     await expect(flow.getByText(words.free, { exact: true })).toBeVisible();
     await expect(flow.getByRole("heading", { level: 3 })).toHaveCount(0);

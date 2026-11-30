@@ -73,7 +73,7 @@ export const thanks = {
 export const notFound = {
   title: "Page not found | Jewelry Creation Studios",
   heading: "Page not found",
-  body: "We could not find that page. Try the designs, or head back to the home page.",
+  body: "We could not find that page. Head back to the home page, or book a workshop.",
   homeLabel: "Back to home",
   callLabel: "Book a workshop",
 };

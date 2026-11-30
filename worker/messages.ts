@@ -45,9 +45,10 @@ export function notificationEmail(config: WorkerConfig, s: ContactSubmission, mo
     `Topic link: ${s.topic || "(none)"}`,
     `Name: ${s.name}`,
     `Email: ${s.email}`,
-    `Business:${s.business || "(not given)"}`,
-    `Uses today: ${s.tools || "(not given)"}`,
-    `Current website: ${s.website || "(not given)"}`,
+    // These three answers are asked only if the site's form file has the field; a site without it does not list them.
+    ...(s.business ? [`Business: ${s.business}`] : []),
+    ...(s.tools ? [`Uses today: ${s.tools}`] : []),
+    ...(s.website ? [`Current website: ${s.website}`] : []),
     `Heard about ${config.businessName}: ${s.source || "(not given)"}`,
     "",
     "What's going on:",

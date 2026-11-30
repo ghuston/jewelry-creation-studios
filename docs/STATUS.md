@@ -28,6 +28,13 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   the content check refuses a live page with either while booking and payments are off. Add each block when its feature
   is on (`docs/BOOKING.md`, `docs/PAYMENTS.md`).
 
+- **Gaps for the design run (a block or component cannot do them today):** the header has no "Book a workshop" button
+  and no "by Choice Jewelers" link in smaller type; the footer line "Jewelry Creation Studios is part of Choice Jewelers"
+  is plain text; Highlights items and Q&A blocks cannot carry links, so the deck's links to /wedding-bands,
+  /gift-certificates, /questions and "Ask about a custom design" are missing. Do not deploy publicly yet: `/book` and
+  `/gift-certificates` describe actions their pages cannot do until booking and payments are on, and `/designs` shows no
+  designs until the catalog is imported.
+
 ## Needs Grant
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
