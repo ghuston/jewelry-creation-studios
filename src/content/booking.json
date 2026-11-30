@@ -1,34 +1,45 @@
 {
   "taking": false,
-  "policy": "[[Booking policy: cancellations, lateness and deposits]]",
-  "changeWording": "[[How a visitor changes or cancels a booking]]",
-  "giftCardLine": "[[How to book with a gift card]]",
+  "policy": "Your workshop fee is paid when you book. Materials are paid at the studio. [[Cancellation terms: Christian to confirm. His current site says 48 hours' notice for a refund or a new date.]]",
+  "changeWording": "Need to change or cancel? Call (719) 322-4297 or reply to this email and we'll sort it out.",
+  "giftCardLine": "To book, call (719) 322-4297 or email christian@choiceji.com with your code. Pick your design at jewelrycreationstudios.com first.",
   "hours": {
     "weekly": {
-      "mon": [["09:00", "17:00"]],
-      "tue": [["09:00", "17:00"]],
-      "wed": [["09:00", "17:00"]],
-      "thu": [["09:00", "17:00"]],
-      "fri": [["09:00", "17:00"]],
-      "sat": [],
+      "mon": [ ["11:00", "22:00"] ],
+      "tue": [ ["11:00", "22:00"] ],
+      "wed": [ ["11:00", "22:00"] ],
+      "thu": [ ["11:00", "22:00"] ],
+      "fri": [ ["11:00", "22:00"] ],
+      "sat": [ ["11:00", "22:00"] ],
       "sun": []
     },
-    "starts": { "every": 30 },
-    "bufferMinutes": 15,
-    "noticeHours": 24,
-    "aheadDays": 60,
+    "starts": { "at": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"] },
+    "bufferMinutes": 30,
+    "noticeHours": 72,
+    "aheadDays": 90,
     "closed": []
   },
   "services": [
     {
-      "id": "consultation",
-      "name": "Consultation",
-      "description": "[[What the consultation is, in one or two sentences]]",
+      "id": "workshop-with-stones",
+      "name": "Workshop with stones (two sessions)",
+      "description": "Set your stones, build the mold and pour your piece in two sessions on different days. Session one is up to two hours. Session two is three to four hours.",
       "status": "live",
-      "sessions": [{ "minutes": 60 }],
+      "sessions": [{ "minutes": 120 }, { "minutes": 240 }],
+      "between": { "minDays": 1, "maxDays": 30 },
+      "party": { "min": 1, "max": 6 },
+      "price": { "amount": 249, "per": "person" },
+      "payment": { "kind": "free" }
+    },
+    {
+      "id": "workshop-without-stones",
+      "name": "Workshop without stones (one session)",
+      "description": "Make a plain band or a piece with no stones in one session of up to three hours.",
+      "status": "live",
+      "sessions": [{ "minutes": 180 }],
       "between": null,
-      "party": { "min": 1, "max": 1 },
-      "price": null,
+      "party": { "min": 1, "max": 6 },
+      "price": { "amount": 249, "per": "person" },
       "payment": { "kind": "free" }
     }
   ]

@@ -25,9 +25,9 @@ export const giftCardEmails = {
       `The code on it is ${v.code}.`,
       v.redeemWording,
       ...expiry(v.validUntil),
-      v.recipientCopy ? "I have also sent a copy to the person you named, so there is nothing more to do." : "You can print the certificate or forward this email when you give it.",
+      v.recipientCopy ? "We have also sent a copy to the person you named, so there is nothing more to do." : "You can print the certificate or forward this email when you give it.",
       v.termsLine,
-      "If anything looks wrong, reply to this email. It comes straight to me.",
+      "If anything looks wrong, reply to this email. It comes straight to us.",
       v.business,
     ];
     return { subject: `Your ${v.business} gift card`, text: lines.join("\n\n") };

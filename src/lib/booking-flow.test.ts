@@ -26,7 +26,7 @@ test("durations and lengths read in words", () => {
 
 test("the price line says the price and what is taken online", () => {
   assert.deepEqual(priceParts(consultation, "usd"), { price: "Free", terms: "" });
-  assert.deepEqual(priceParts(workshop, "usd"), { price: "$150 per person", terms: "25% deposit" });
+  assert.deepEqual(priceParts(workshop, "usd"), { price: "$150 per ring", terms: "25% deposit" });
   const onTheDay = { ...consultation, price: { amount: 80, per: "booking" as const } };
   assert.equal(priceParts(onTheDay, "usd").price, "$80 for the booking, paid on the day");
 });

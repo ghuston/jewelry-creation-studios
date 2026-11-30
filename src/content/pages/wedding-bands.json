@@ -1,0 +1,94 @@
+{
+  "path": "/wedding-bands",
+  "title": "Make Your Own Wedding Rings in Colorado Springs",
+  "description": "Make your own wedding rings in Colorado Springs. A private workshop for two: cast your bands in real gold with a master jeweler guiding every step.",
+  "status": "live",
+  "menu": { "label": "Wedding Bands", "order": 30, "places": ["header"] },
+  "blocks": [
+    {
+      "type": "hero",
+      "content": {
+        "title": "Make your own wedding rings in Colorado Springs",
+        "intro": "Most couples buy their wedding bands. You can make yours. Spend two sessions in our studio, just the two of you, and cast your rings in real gold with a master jeweler guiding every step.",
+        "action": { "label": "See wedding band designs", "href": "/designs" }
+      }
+    },
+    {
+      "type": "highlights",
+      "anchor": "rings-with-a-story",
+      "content": {
+        "heading": "Rings with a story",
+        "items": [
+          {
+            "title": "Make your own, or each other's",
+            "body": "Some couples each make their own ring. Others make the one their partner will wear."
+          },
+          {
+            "title": "Real gold, made to last",
+            "body": "These are fine wedding bands in gold, with diamonds if you want them. Christian checks every step."
+          },
+          {
+            "title": "Just the two of you",
+            "body": "Your booking is private. Bring someone to take photos if you like."
+          },
+          {
+            "title": "Engagement rings too",
+            "body": "Planning to propose? Make the ring yourself. You can also ask about using a diamond you already own."
+          }
+        ]
+      }
+    },
+    {
+      "type": "steps",
+      "anchor": "how-it-works",
+      "content": {
+        "heading": "How it works",
+        "steps": [
+          { "lead": "Choose your design.", "body": "Pick your metal and stones online and see the price before you book." },
+          { "lead": "Session one.", "body": "Set your stones into the wax model and build the mold." },
+          { "lead": "Overnight.", "body": "The mold spends the night in the oven." },
+          { "lead": "Session two.", "body": "Melt the metal, pour it and polish your rings." }
+        ]
+      }
+    },
+    {
+      "type": "prose",
+      "anchor": "cost",
+      "content": {
+        "heading": "What it costs",
+        "paragraphs": [
+          "The workshop fee is $249 for each ring, so two bands are two fees.",
+          "Gold and any stones are extra. Each design shows its exact price before you book."
+        ]
+      }
+    },
+    {
+      "type": "faq",
+      "anchor": "questions",
+      "content": {
+        "heading": "Questions couples ask",
+        "items": [
+          {
+            "question": "How far ahead should we book?",
+            "answer": "You can book as little as three days ahead. Leave time before the wedding in case you want two sessions weeks apart."
+          },
+          {
+            "question": "Do we need experience?",
+            "answer": "No. If you can follow along, you can make your rings."
+          },
+          {
+            "question": "Can we make them on the same day?",
+            "answer": "Rings with stones need two sessions on different days. Plain bands can be made in one session."
+          }
+        ]
+      }
+    },
+    {
+      "type": "closing-cta",
+      "content": {
+        "heading": "Start with the design.",
+        "action": { "label": "See wedding band designs", "href": "/designs" }
+      }
+    }
+  ]
+}

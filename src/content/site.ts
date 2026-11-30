@@ -9,7 +9,7 @@ export const siteConfig = {
   oneLiner: base.business.oneLiner,
   copyrightYear: base.business.copyrightYear,
   tagline: base.business.tagline,
-  footerBrandLine: `${base.owner.name} · ${base.owner.regionLine}`,
+  footerBrandLine: `${base.business.name} is part of Choice Jewelers`,
   /** Provider-dependent values, set in `site.config.ts` and re-exported by `providers.ts`. */
   email: providers.email,
   schedulerUrl: providers.schedulerUrl,
@@ -17,3 +17,6 @@ export const siteConfig = {
 } as const;
 
 export const SCHEDULER_FALLBACK_HREF = "/contact#book";
+
+/** The site's own address from site.config.ts, so a booking link that points back at this site can be an internal link. */
+export const OWN_ORIGIN = base.domain.url.replace(/\/+$/, "");

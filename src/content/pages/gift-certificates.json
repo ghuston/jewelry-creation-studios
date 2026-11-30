@@ -1,0 +1,45 @@
+{
+  "path": "/gift-certificates",
+  "title": "Jewelry Making Gift Certificate in Colorado Springs",
+  "description": "Give a jewelry making gift certificate for a private workshop in Colorado Springs. It arrives by email, ready to print. They choose the design and the day.",
+  "status": "live",
+  "menu": { "label": "Gift Certificates", "order": 40, "places": ["header"] },
+  "blocks": [
+    {
+      "type": "hero",
+      "content": {
+        "title": "Give them a day at the jeweler's bench",
+        "intro": "Give a jewelry making gift certificate in Colorado Springs: a private workshop where they choose the design and the day. They go home with fine jewelry they made themselves."
+      }
+    },
+    {
+      "type": "steps",
+      "anchor": "how-the-gift-works",
+      "content": {
+        "heading": "How the gift works",
+        "steps": [
+          { "lead": "Buy the certificate.", "body": "It arrives by email right after you pay, ready to print or forward." },
+          { "lead": "They pick a design.", "body": "Rings in silver or gold, with or without stones." },
+          { "lead": "They book their workshop.", "body": "Monday to Saturday, as little as three days ahead." }
+        ]
+      }
+    },
+    {
+      "type": "prose",
+      "anchor": "what-it-covers",
+      "content": {
+        "heading": "What the certificate covers",
+        "paragraphs": [
+          "One certificate covers the workshop fee for one ring. Materials are paid separately, and a sterling silver ring has no materials charge. Certificates don't expire."
+        ]
+      }
+    },
+    {
+      "type": "closing-cta",
+      "content": {
+        "heading": "Want to see what they could make?",
+        "action": { "label": "See the designs", "href": "/designs" }
+      }
+    }
+  ]
+}

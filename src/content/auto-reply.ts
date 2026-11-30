@@ -38,22 +38,22 @@ export function buildAutoReply(config: AutoReplyConfig) {
   ].join(`<span style="color:${escapeHtml(c.line)};">&nbsp;&nbsp;|&nbsp;&nbsp;</span>`);
 
   return {
-    subject: "I got your note. Here's what happens next.",
+    subject: "We got your note. Here's what happens next.",
     greeting: "Hi {firstName},",
     greetingNoName: "Hi there,",
     paragraphs: [
       "You reached out! That's the first step, and thanks for taking it. This reply is automatic.",
-      "The next reply is from me. I read every message myself and write back within one business day.",
+      "The next reply is from a person. We read every message and write back within one business day.",
     ],
     /** "{before}{linkText}{after}": the link text is the booking link in HTML; in plain text the URL follows on its own line. */
     booking: {
-      before: "If you'd rather talk, ",
-      linkText: "pick a time for a free 20-minute call",
+      before: "Ready to make something? ",
+      linkText: "Choose a design and book your workshop",
       after: ".",
     },
     paragraphsAfter: [
-      "[[A short paragraph about how you work, for the automatic reply]]",
-      "If there's more you want me to know, reply to this email. It comes straight to me. Please leave out passwords and client details. Anything sensitive gets handled the right way, later.",
+      "Here is how it works: you choose a design, we guide you through your sessions at the bench, and you go home wearing something you made. No experience needed.",
+      "If there's more you want us to know, reply to this email. Please leave out card numbers and passwords.",
     ],
     talkSoon: "Talk soon,",
     /** Colors for the wrapper in worker/messages.ts: body text and links. */
@@ -65,17 +65,17 @@ export function buildAutoReply(config: AutoReplyConfig) {
       `<div style="font-size:13px;line-height:18px;color:${escapeHtml(c.ink2)};">${escapeHtml(role)}</div>` +
       `<div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;line-height:20px;color:${escapeHtml(c.rust)};padding-top:4px;">${escapeHtml(business.tagline)}</div>` +
       `<div style="font-size:13px;line-height:18px;padding-top:6px;">${contactLinks}</div>` +
-      `<div style="font-size:13px;line-height:18px;padding-top:2px;"><a href="{bookingUrl}" style="${link}font-weight:bold;">Book a free 20-minute call &rarr;</a></div>` +
-      `<div style="font-size:12px;line-height:17px;color:${escapeHtml(c.ink2)};padding-top:10px;">Changed your mind? Reply &ldquo;no thanks&rdquo; and I won&rsquo;t write again.</div>` +
+      `<div style="font-size:13px;line-height:18px;padding-top:2px;"><a href="{bookingUrl}" style="${link}font-weight:bold;">Book a workshop &rarr;</a></div>` +
+      `<div style="font-size:12px;line-height:17px;color:${escapeHtml(c.ink2)};padding-top:10px;">Changed your mind? Reply &ldquo;no thanks&rdquo; and we won&rsquo;t write again.</div>` +
       "</td></tr></table>",
     signatureText: [
       owner.name,
       role,
       business.tagline,
       email ? `${email} | ${host}` : host,
-      "Book a free 20-minute call: {bookingUrl}",
+      "Book a workshop: {bookingUrl}",
       "",
-      'Changed your mind? Reply "no thanks" and I won\'t write again.',
+      'Changed your mind? Reply "no thanks" and we won\'t write again.',
     ],
   };
 }

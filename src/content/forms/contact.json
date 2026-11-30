@@ -5,35 +5,32 @@
     {
       "id": "need",
       "type": "dropdown",
-      "label": "[[What do you need? question]]",
+      "label": "What can we help with?",
       "display": "buttons",
-      "options": ["A website", "Help with a workflow", "Both", "Not sure"],
+      "options": ["Booking a workshop", "A custom design", "A gift certificate", "Something else"],
       "required": true,
       "error": "Please pick one."
     },
     { "id": "name", "type": "short-text", "label": "Your name", "purpose": "name", "max": 100, "required": true, "error": "Please add your name." },
     { "id": "email", "type": "email", "label": "Email", "required": true, "error": "That email doesn't look quite right." },
-    { "id": "business", "type": "short-text", "label": "Business name (optional)", "purpose": "organization", "max": 200, "required": false },
     {
       "id": "message",
       "type": "long-text",
       "label": "Message",
       "max": 5000,
       "required": true,
-      "help": "[[Note about what not to include in the form]]",
+      "help": "Please leave out card numbers and passwords.",
       "error": "Please add a message."
     },
-    { "id": "tools", "type": "long-text", "label": "[[Tools question label (optional)]]", "max": 500, "required": false },
-    { "id": "website", "type": "short-text", "label": "Current website (optional)", "purpose": "website", "max": 300, "required": false },
     {
       "id": "source",
       "type": "dropdown",
-      "label": "[[How did you hear about us? question]]",
+      "label": "How did you hear about us?",
       "display": "menu",
-      "options": ["Referral", "Google", "LinkedIn", "Article", "Other"],
+      "options": ["Choice Jewelers", "Google", "Friend or family", "Social media", "Other"],
       "required": false
     }
   ],
-  "button": "[[Submit button label]]",
-  "thanks": "[[Thank-you text, mentioning the automatic reply]]"
+  "button": "Send note",
+  "thanks": "Thanks. We have your note and will answer within one business day. A short confirmation is on its way to your inbox."
 }

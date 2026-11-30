@@ -49,7 +49,7 @@ describe("the route lists of this repo", () => {
     for (const route of auditRoutes) assert.ok(indexableRoutes.includes(route), route);
     for (const route of noindexRoutes) assert.ok(!indexableRoutes.includes(route), route);
   });
-  it("the blog page is a page route", () => {
-    assert.ok(pageRoutes.includes("/blog"));
+  it("a live page file is a page route", () => {
+    assert.ok(pageRoutes.includes("/book"));
   });
 });

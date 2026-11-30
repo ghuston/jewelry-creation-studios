@@ -1,4 +1,42 @@
 {
-  "itemWord": { "singular": "piece", "plural": "pieces" },
-  "filters": []
+  "itemWord": { "singular": "design", "plural": "designs" },
+  "filters": [
+    {
+      "id": "type",
+      "name": "Type of piece",
+      "values": [
+        { "id": "stackable-ring", "label": "Stackable ring" },
+        { "id": "cocktail-ring", "label": "Cocktail ring" },
+        { "id": "engagement-ring", "label": "Engagement ring" },
+        { "id": "wedding-band", "label": "Wedding band" }
+      ]
+    },
+    {
+      "id": "good-for",
+      "name": "Good for",
+      "values": [
+        { "id": "wedding", "label": "Wedding" },
+        { "id": "stacking", "label": "Stacking" },
+        { "id": "gift", "label": "Gift" }
+      ]
+    },
+    {
+      "id": "stones",
+      "name": "Stones",
+      "values": [
+        { "id": "cubic-zirconia", "label": "Cubic zirconia" },
+        { "id": "lab-grown-diamonds", "label": "Lab-grown diamonds" },
+        { "id": "natural-diamonds", "label": "Natural diamonds" },
+        { "id": "no-stones", "label": "No stones" }
+      ]
+    },
+    {
+      "id": "sessions",
+      "name": "Sessions needed",
+      "values": [
+        { "id": "one", "label": "One session" },
+        { "id": "two", "label": "Two sessions" }
+      ]
+    }
+  ]
 }

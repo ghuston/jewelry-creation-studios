@@ -155,7 +155,7 @@ In every kind of run:
   as its own command.
 
 ## Sources of truth
-- Copy: `docs/website-plan.md` (Revision 7.1), Section B only.
+- Copy: `incoming/copy-deck.md` and `docs/VOICE-GUIDE.md` (this site's deck; `docs/website-plan.md` is still the template skeleton).
 - Design: `docs/STYLE-GUIDE.md` (v3).
   Compare builds against the style guide's first-screen spec at 1440 × 900 and 390 × 844.
 - If a source and the code disagree, or a rule isn't clearly covered by either, tell me.

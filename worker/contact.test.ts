@@ -113,7 +113,7 @@ function post(body: unknown, { origin = ORIGIN, contentType = "application/json"
   });
 }
 
-const valid = { need: "website", topic: "", name: VISITOR.name, email: VISITOR.email, business: "", message: VISITOR.message, tools: "", website: "", source: "Google", company_fax: "", turnstileToken: "token-abc" };
+const valid = { need: "website", topic: "", name: VISITOR.name, email: VISITOR.email, message: VISITOR.message, source: "Google", company_fax: "", turnstileToken: "token-abc" };
 
 function called(kind: string): Call[] {
   return calls.filter((c) => route(c.url, c.init) === kind);
@@ -261,7 +261,7 @@ describe("Turnstile", () => {
 
 describe("a good submission in production", () => {
   test("saves the row, emails the site owner and sends the B7b auto-reply, all plain text", async () => {
-    const response = await worker.fetch(post({ ...valid, business: "=HYPERLINK(\"x\")" }), env());
+    const response = await worker.fetch(post({ ...valid, name: "=HYPERLINK(\"x\")" }), env());
     assert.equal(response.status, 200);
     assert.deepEqual(await bodyOf(response), { ok: true, autoReply: true });
 
@@ -269,22 +269,22 @@ describe("a good submission in production", () => {
     assert.match(append.url, /\/spreadsheets\/sheet-123\/values\/'Submissions'!A%3AT:append\?valueInputOption=RAW&insertDataOption=INSERT_ROWS$/);
     const row = (append.json?.values as string[][])[0];
     assert.equal(row.length, 16);
-    assert.deepEqual(row.slice(1, 6), ["A website", "", VISITOR.name, VISITOR.email, "'=HYPERLINK(\"x\")"]);
+    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, null]);
     assert.equal(row[10], "production");
 
     const [notify] = called("notify");
     assert.deepEqual(notify.json?.to, [SITE_EMAIL]);
     assert.equal(notify.json?.from, `Example Co <${SITE_EMAIL}>`);
     assert.equal(notify.json?.reply_to, VISITOR.email);
-    assert.equal(notify.json?.subject, `New note: A website from ${VISITOR.name}`);
+    assert.equal(notify.json?.subject, `New note: Booking a workshop from =HYPERLINK("x")`);
     assert.ok(String(notify.json?.text).includes("Sheet: saved"));
     assert.ok(String(notify.json?.text).includes(VISITOR.message));
 
     const [reply] = called("reply");
     assert.deepEqual(reply.json?.to, [VISITOR.email]);
     assert.equal(reply.json?.reply_to, SITE_EMAIL);
-    assert.equal(reply.json?.subject, "I got your note. Here's what happens next.");
-    assert.ok(String(reply.json?.text).startsWith("Hi Ada,\n\nYou reached out!"));
+    assert.equal(reply.json?.subject, "We got your note. Here's what happens next.");
+    assert.ok(String(reply.json?.text).startsWith("Hi there,\n\nYou reached out!"));
 
     assert.ok(!("html" in (notify.json ?? {})), "the notification stays plain text");
     for (const email of [...called("notify"), ...called("reply")]) {
@@ -319,12 +319,12 @@ describe("a good submission in production", () => {
       const text = String(r.text);
       const html = String(r.html);
       const stripped = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&rarr;/g, "→").replace(/&ldquo;|&rdquo;/g, '"').replace(/&rsquo;/g, "'").replace(/&#39;/g, "'").replace(/\s+/g, " ");
-      for (const phrase of ["Hi Ada,", "You reached out! That's the first step", "This reply is automatic.", "write back within one business day.", "Talk soon,", "Founder, Example Co", "Please leave out passwords and client details."]) {
+      for (const phrase of ["Hi Ada,", "You reached out! That's the first step", "This reply is automatic.", "write back within one business day.", "Talk soon,", "Founder, Example Co", "Please leave out card numbers and passwords."]) {
         assert.ok(text.includes(phrase), `text has: ${phrase}`);
         assert.ok(stripped.includes(phrase), `html has: ${phrase}`);
       }
-      assert.ok(text.includes('Changed your mind? Reply "no thanks" and I won\'t write again.'));
-      assert.ok(html.includes("Reply &ldquo;no thanks&rdquo; and I won&rsquo;t write again."));
+      assert.ok(text.includes('Changed your mind? Reply "no thanks" and we won\'t write again.'));
+      assert.ok(html.includes("Reply &ldquo;no thanks&rdquo; and we won&rsquo;t write again."));
       assert.ok(html.startsWith("<div"));
       assert.ok(!/<img|<script|<button|pixel|utm_/i.test(html), "no images, scripts, buttons or tracking");
     });
@@ -332,13 +332,13 @@ describe("a good submission in production", () => {
     test("the booking link is the config URL: own line in text, link text in HTML, and in the signature", async () => {
       const r = await reply();
       const lines = String(r.text).split("\n");
-      const at = lines.indexOf("If you'd rather talk, pick a time for a free 20-minute call.");
+      const at = lines.indexOf("Ready to make something? Choose a design and book your workshop.");
       assert.ok(at >= 0);
       assert.equal(lines[at + 1], BOOKING);
-      assert.ok(lines.includes(`Book a free 20-minute call: ${BOOKING}`));
+      assert.ok(lines.includes(`Book a workshop: ${BOOKING}`));
       const html = String(r.html);
-      assert.ok(html.includes(`<a href="${BOOKING}" style="color:#112233;">pick a time for a free 20-minute call</a>`));
-      assert.ok(html.includes(`<a href="${BOOKING}" style="color:#112233;text-decoration:none;font-weight:bold;">Book a free 20-minute call &rarr;</a>`));
+      assert.ok(html.includes(`<a href="${BOOKING}" style="color:#112233;">Choose a design and book your workshop</a>`));
+      assert.ok(html.includes(`<a href="${BOOKING}" style="color:#112233;text-decoration:none;font-weight:bold;">Book a workshop &rarr;</a>`));
       assert.equal(html.split(BOOKING).length - 1, 2, "no bare URL in the HTML");
       assert.ok(!html.includes("{bookingUrl}") && !String(r.text).includes("{bookingUrl}"));
     });
@@ -361,9 +361,9 @@ describe("a good submission in production", () => {
     });
 
     test("nothing else the visitor typed appears in the email", async () => {
-      const r = await reply({ business: "Acme Plumbing", tools: "QuickBooks", website: "https://acme.example", message: "Secret message body 123" });
+      const r = await reply({ message: "Secret message body 123" });
       for (const part of [String(r.text), String(r.html), String(r.subject)]) {
-        for (const typed of ["Lovelace", VISITOR.email, "Acme Plumbing", "QuickBooks", "acme.example", "Secret message body 123"]) {
+        for (const typed of ["Lovelace", VISITOR.email, "Secret message body 123"]) {
           assert.ok(!part.includes(typed), `leaked: ${typed}`);
         }
       }
@@ -412,7 +412,7 @@ describe("preview mode", () => {
     assert.ok(String(called("notify")[0].json?.subject).startsWith("[Preview] New note:"));
     const [reply] = called("reply");
     assert.deepEqual(reply.json?.to, [SITE_EMAIL]);
-    assert.equal(reply.json?.subject, `[Preview → would go to ${VISITOR.email}] I got your note. Here's what happens next.`);
+    assert.equal(reply.json?.subject, `[Preview → would go to ${VISITOR.email}] We got your note. Here's what happens next.`);
   });
 
   test("a workers.dev branch host counts as a preview even if SITE_ENV says production", () => {
@@ -548,7 +548,7 @@ describe("client values come from the config", () => {
     assert.equal(called("reply")[0].json?.from, "Sam Other <team@another.test>");
     const replyLines = String(called("reply")[0].json?.text).split("\n");
     assert.ok(replyLines.some((line) => line === "https://another.test/call"), "the booking link is on its own line");
-    assert.ok(replyLines.some((line) => line === "Book a free 20-minute call: https://another.test/call"));
+    assert.ok(replyLines.some((line) => line === "Book a workshop: https://another.test/call"));
   });
 
   for (const [label, contact] of [
@@ -586,7 +586,7 @@ describe("the Apps Script sheet writer", () => {
   const rowCall = (): Call => called("webhook")[0];
 
   test("posts { secret, tab, row } as JSON, once, and the note is saved", async () => {
-    const response = await appsWorker.fetch(post({ ...valid, business: '=HYPERLINK("x")' }), env());
+    const response = await appsWorker.fetch(post({ ...valid, name: '=HYPERLINK("x")' }), env());
     assert.equal(response.status, 200);
     assert.equal(called("webhook").length, 1);
     assert.equal(called("sheets").length + called("token").length, 0, "no Google API call");
@@ -600,7 +600,7 @@ describe("the Apps Script sheet writer", () => {
     assert.equal(call.json?.tab, "Submissions");
     const row = call.json?.row as string[];
     assert.equal(row.length, 16);
-    assert.deepEqual(row.slice(1, 6), ["A website", "", VISITOR.name, VISITOR.email, "'=HYPERLINK(\"x\")"]);
+    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, null]);
     assert.equal(row[10], "production");
     assert.ok(String(called("notify")[0].json?.text).includes("Sheet: saved"));
   });
@@ -699,7 +699,7 @@ describe("the Apps Script sheet writer", () => {
 
   test("logs hold fixed event names and status codes only: never the URL, the secret or row data", async () => {
     responders.webhook = () => jsonResponse({}, 500);
-    await appsWorker.fetch(post({ ...valid, business: "Acme Plumbing" }), env());
+    await appsWorker.fetch(post({ ...valid, name: "Acme Plumbing" }), env());
     responders.webhook = () => jsonResponse({ ok: false });
     await appsWorker.fetch(post(valid), env());
     responders.webhook = () => {
@@ -742,7 +742,7 @@ describe("the Pipeline app destination", () => {
   const previewPost = () => post(valid, { origin: `https://${PREVIEW_HOST}`, url: `https://${PREVIEW_HOST}/api/contact` });
 
   test("sends the lead server to server to <pipelineUrl>/intake with the secret in X-Intake-Secret, once, and no Sheet call", async () => {
-    const response = await pipelineWorker.fetch(post({ ...valid, business: "Acme Plumbing" }), env());
+    const response = await pipelineWorker.fetch(post({ ...valid, name: "Acme Plumbing" }), env());
     assert.equal(response.status, 200);
     assert.equal(called("intake").length, 1);
     assert.equal(called("webhook").length + called("sheets").length + called("token").length, 0, "no Sheet call");
@@ -754,13 +754,12 @@ describe("the Pipeline app destination", () => {
     assert.equal(headers["x-intake-secret"], INTAKE_SECRET);
     assert.equal(call.init.redirect, "manual", "a redirect is never followed, so it can never carry the secret to another host");
     assert.ok(call.init.signal instanceof AbortSignal, "has a timeout signal");
-    assert.deepEqual(Object.keys(call.json ?? {}).sort(), ["business", "email", "message", "name"]);
-    assert.equal(call.json?.name, VISITOR.name);
+    assert.deepEqual(Object.keys(call.json ?? {}).sort(), ["email", "message", "name"]);
+    assert.equal(call.json?.name, "Acme Plumbing");
     assert.equal(call.json?.email, VISITOR.email);
-    assert.equal(call.json?.business, "Acme Plumbing");
     const message = String(call.json?.message);
     assert.ok(message.startsWith(VISITOR.message), "the visitor's own words come first");
-    assert.ok(message.includes("Need: A website") && message.includes("Heard about Example Co: Google"), "the other answers are folded in");
+    assert.ok(message.includes("Need: Booking a workshop") && message.includes("Heard about Example Co: Google"), "the other answers are folded in");
     assert.ok(notifyText().includes("Pipeline app: saved") && !notifyText().includes("Sheet:"));
     assert.ok(!notifyText().includes(INTAKE_SECRET));
   });
@@ -887,24 +886,24 @@ describe("the Pipeline app destination", () => {
 
   test("the message plus the folded-in answers never passes the app's 5,000 characters, and the visitor's words stay first", async () => {
     const long = "x".repeat(5000);
-    await pipelineWorker.fetch(post({ ...valid, message: long, tools: "Spreadsheets", website: "https://old.example.test" }), env());
+    await pipelineWorker.fetch(post({ ...valid, message: long }), env());
     const message = String(intake().json?.message);
     assert.ok(message.length <= 5000);
     assert.ok(message.startsWith("x".repeat(4990)));
     assert.ok(String(intake().init.body).length < 16 * 1024);
   });
 
-  test("a short message carries every answer: need, tools, website and how they heard", async () => {
-    await pipelineWorker.fetch(post({ ...valid, tools: "Spreadsheets", website: "https://old.example.test" }), env());
+  test("a short message carries every answer: need and how they heard", async () => {
+    await pipelineWorker.fetch(post(valid), env());
     const message = String(intake().json?.message);
-    for (const line of ["Need: A website", "Uses today: Spreadsheets", "Current website: https://old.example.test", "Heard about Example Co: Google"]) {
+    for (const line of ["Need: Booking a workshop", "Heard about Example Co: Google"]) {
       assert.ok(message.includes(line), line);
     }
   });
 
   test("logs hold fixed event names and status codes only: never the URL, the secret or the lead", async () => {
     responders.intake = () => jsonResponse({}, 500);
-    await pipelineWorker.fetch(post({ ...valid, business: "Acme Plumbing" }), env());
+    await pipelineWorker.fetch(post({ ...valid, name: "Acme Plumbing" }), env());
     responders.intake = () => {
       throw new Error(`failed for ${PIPELINE_URL} with ${INTAKE_SECRET}`);
     };

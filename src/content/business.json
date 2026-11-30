@@ -1,8 +1,12 @@
 {
-  "name": "[[Business name]]",
-  "phone": "[[Phone number]]",
-  "email": "",
-  "address": [],
+  "name": "Jewelry Creation Studios",
+  "phone": "(719) 322-4297",
+  "email": "christian@choiceji.com",
+  "address": [
+    "1120 N Circle Dr Ste 12",
+    "Colorado Springs, CO 80909"
+  ],
   "hours": null,
+  "hoursNote": "Workshops are Monday to Saturday, by booking. Closed Sunday.",
   "social": []
 }

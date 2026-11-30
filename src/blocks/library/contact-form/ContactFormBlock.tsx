@@ -1,6 +1,7 @@
 import { Button } from "@/components/hl/Button";
 import { Container } from "@/components/hl/Container";
 import { ContactForm } from "@/components/hl/ContactForm";
+import { bookCallHref } from "@/components/ui/BookCallButton";
 import { Text } from "@/components/ui/Text";
 import { siteConfig } from "@/content/site";
 import type { BlockProps } from "@/blocks/types";
@@ -21,7 +22,7 @@ export function ContactFormBlock({ content, anchor, headingId }: BlockProps<Cont
           </p>
           <div className="mt-6">
             {siteConfig.schedulerUrl ? (
-              <Button href={siteConfig.schedulerUrl} fullWidthOnMobile>
+              <Button href={bookCallHref()} fullWidthOnMobile>
                 {content.buttonLabel}
               </Button>
             ) : (

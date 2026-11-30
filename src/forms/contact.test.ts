@@ -30,17 +30,14 @@ describe("contact.json", () => {
     assert.equal(by["need"]?.label, noteForm.needLegend);
     assert.equal(by["name"]?.label, noteForm.name.label);
     assert.equal(by["email"]?.label, noteForm.email.label);
-    assert.equal(by["business"]?.label, noteForm.business.label);
     assert.equal(by["message"]?.label, noteForm.message.label);
     assert.equal(by["message"]?.help, noteForm.privacyNote);
-    assert.equal(by["tools"]?.label, noteForm.tools.label);
-    assert.equal(by["website"]?.label, noteForm.website.label);
     assert.equal(by["source"]?.label, noteForm.source.label);
     assert.equal(by["need"]?.error, noteForm.errors.need);
     assert.equal(by["name"]?.error, noteForm.errors.name);
     assert.equal(by["email"]?.error, noteForm.errors.email);
     assert.equal(by["message"]?.error, noteForm.errors.message);
-    for (const key of ["name", "business", "message", "tools", "website"] as const) assert.equal(by[key]?.max, fieldLimits[key], key);
+    for (const key of ["name", "message"] as const) assert.equal(by[key]?.max, fieldLimits[key], key);
     assert.equal(contactJson.button, noteForm.submitLabel);
   });
   test("the email limit is the contact limit", () => assert.equal(contactDefinitionFor("").fields.find((f) => f.id === "email")?.max, fieldLimits.email));
@@ -48,25 +45,25 @@ describe("contact.json", () => {
 
 describe("contactDefinitionFor", () => {
   test("has the fields in form order", () => {
-    assert.deepEqual(contactDefinitionFor("").fields.map((f) => f.id), ["need", "name", "email", "business", "message", "tools", "website", "source"]);
+    assert.deepEqual(contactDefinitionFor("").fields.map((f) => f.id), ["need", "name", "email", "message", "source"]);
     assert.deepEqual(contactDefinitionFor("website").fields.map((f) => f.id), contactDefinitionFor("").fields.map((f) => f.id));
   });
   test("the partner variant drops need", () => {
-    assert.deepEqual(contactDefinitionFor("partner").fields.map((f) => f.id), ["name", "email", "business", "message", "tools", "website", "source"]);
+    assert.deepEqual(contactDefinitionFor("partner").fields.map((f) => f.id), ["name", "email", "message", "source"]);
   });
   test("a returned copy can be changed without changing the next one", () => {
     contactDefinitionFor("").fields.length = 0;
-    assert.equal(contactDefinitionFor("").fields.length, 8);
+    assert.equal(contactDefinitionFor("").fields.length, 5);
   });
   test("the body limit stays 16 KB", () => assert.equal(CONTACT_BODY_BYTES, 16384));
 });
 
 describe("validateContact over the one validator", () => {
-  const valid = { need: "both", name: "Ada Lovelace", email: "ada@example.org", message: "Hello", business: "", tools: "", website: "", source: "Google" };
+  const valid = { need: "both", name: "Ada Lovelace", email: "ada@example.org", message: "Hello", source: "Google" };
   test("returns today's value shape", () => {
     assert.deepEqual(validateContact(valid), {
       ok: true,
-      value: { need: "both", topic: "", name: "Ada Lovelace", email: "ada@example.org", business: "", message: "Hello", tools: "", website: "", source: "Google" },
+      value: { need: "both", topic: "", name: "Ada Lovelace", email: "ada@example.org", business: undefined, message: "Hello", tools: undefined, website: undefined, source: "Google" },
     });
   });
   test("cleans text", () => {
@@ -100,28 +97,22 @@ describe("validateContact over the one validator", () => {
     assert.deepEqual(validateContact({ ...valid, message: "x".repeat(fieldLimits.message + 1) }), { ok: false, fields: [], malformed: true });
     assert.deepEqual(validateContact({ ...valid, topic: "partner", need: "everything" }), { ok: false, fields: [], malformed: true });
     assert.deepEqual(validateContact({ ...valid, email: `${"a".repeat(fieldLimits.email)}@b.cd` }), { ok: false, fields: [], malformed: true });
-    assert.deepEqual(validateContact({ ...valid, tools: "x".repeat(fieldLimits.tools + 1) }), { ok: false, fields: [], malformed: true });
-  });
-  test("tools keeps its one-line cleaning", () => {
-    const result = validateContact({ ...valid, tools: "a\nb\tc" });
-    assert.ok(result.ok && result.value.tools === "a b c");
   });
   test("null counts as missing; a message of the exact limit passes", () => {
-    assert.ok(validateContact({ ...valid, business: null }).ok);
+    assert.ok(validateContact({ ...valid, source: null }).ok);
     assert.ok(validateContact({ ...valid, message: "x".repeat(fieldLimits.message) }).ok);
   });
 });
 
 describe("answers", () => {
   const def = contactDefinitionFor("");
-  const result = validateSubmission(def, { need: "Both", name: "Ada", email: "a@b.co", business: "Analytical", message: "Hi", source: "" });
+  const result = validateSubmission(def, { need: "A gift certificate", name: "Ada", email: "a@b.co", message: "Hi", source: "" });
   test("given answers only, in field order", () => {
     assert.ok(result.ok);
     if (result.ok) {
-      assert.deepEqual(answerLines(def, result.value).map((line) => line.label), ["[[What do you need? question]]", "Your name", "Email", "Business name (optional)", "Message"]);
+      assert.deepEqual(answerLines(def, result.value).map((line) => line.label), ["What can we help with?", "Your name", "Email", "Message"]);
       assert.equal(nameOf(def, result.value), "Ada");
       assert.equal(emailOf(def, result.value), "a@b.co");
-      assert.equal(organizationOf(def, result.value), "Analytical");
     }
   });
   test("checkboxes read Yes or No and the helpers give an empty string when there is no such field", () => {
