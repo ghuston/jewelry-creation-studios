@@ -158,7 +158,7 @@ describe("catalog rules", () => {
   });
   it("judges filters and options against the settings", () => {
     has(run({ ...good(), items: [piece("tall-jug", { filters: { glaze: ["ash"] } })] }), 'the filter "glaze", which is not in src/content/catalog.json');
-    has(run({ ...good(), items: [piece("tall-jug", { options: ["metal"] })] }), 'the option group "metal"');
+    has(run({ ...good(), items: [piece("tall-jug", { options: ["engraving"] })] }), 'the option group "engraving"');
   });
   it("judges the two settings files and the exact prices", () => {
     has(run({ ...good(), catalog: { itemWord: { singular: "", plural: "x" }, filters: [] } }), "src/content/catalog.json");
