@@ -1,8 +1,14 @@
 @import "tailwindcss";
 @import "./hl.css";
 
+@theme inline {
+  --color-ink: var(--hl-ink);
+}
+
+/* The weights utilities ask for, at the weights the design draws (docs/STYLE-GUIDE.md §3). */
 @theme {
-  --color-ink: #29332d;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
 }
 
 /* Motion timing that Tailwind's default transitions and the mobile menu (.panel in hl.css) share. */
@@ -17,15 +23,16 @@
   --ease-hover: ease-out;
   --motion-enter-distance: 16px;
   --duration-enter: 600ms;
+  --duration-slideshow: 18s;
 
   --default-transition-duration: var(--duration-feedback);
   --default-transition-timing-function: var(--ease-site);
 }
 
-/* The v3 base: silver page, ink text, Inter body, Outfit headings (docs/STYLE-GUIDE.md §2-§3). */
+/* The Gallery base: white page, near-black text, Inter body, Newsreader 300 headings (docs/STYLE-GUIDE.md §2-§3). */
 @layer base {
   html {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 7rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -36,14 +43,34 @@
     font-size: var(--hl-fs-body);
     line-height: 1.6;
     font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
+  /* A heading draws in Newsreader at its one loaded weight, whatever weight utility a template block names. */
   h1,
   h2,
   h3,
   h4 {
+    --font-ui: var(--font-display);
+    --font-weight-medium: var(--hl-weight-display);
+    --font-weight-semibold: var(--hl-weight-display);
+    --font-weight-bold: var(--hl-weight-display);
     font-family: var(--font-ui);
-    font-weight: 700;
+    font-weight: var(--hl-weight-display);
+  }
+
+  /* A small heading is a label: Inter, not the heading face, which is drawn for large sizes. */
+  :is(h2, h3).uppercase,
+  h3.text-item {
+    --font-ui: var(--font-text);
+    --font-weight-semibold: 500;
+    --font-weight-bold: 500;
+  }
+
+  b,
+  strong {
+    font-weight: var(--hl-weight-strong);
   }
 
   h1,
@@ -61,7 +88,6 @@
   :focus-visible {
     outline: 2px solid var(--hl-rust);
     outline-offset: 3px;
-    border-radius: 4px;
   }
 
   ::selection {

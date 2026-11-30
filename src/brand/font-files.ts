@@ -5,6 +5,32 @@ export type FontFileFace = { subset: string; file: string; unicodeRange: string;
 export type FontFileEntry = { request: string; faces: FontFileFace[] };
 
 export const FONT_FILES: Record<string, FontFileEntry> = {
+  "display-newsreader": {
+    "request": "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@60,300&display=swap",
+    "faces": [
+      {
+        "subset": "vietnamese",
+        "file": "display-newsreader-vietnamese.woff2",
+        "unicodeRange": "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB",
+        "bytes": 5440,
+        "sha256": "567f15d3bc7de0ee0aef7fbfd1aa4702ba6f6fb3b6dc4382b0cf5825a97c1592"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "display-newsreader-latin-ext.woff2",
+        "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+        "bytes": 14564,
+        "sha256": "b9fa0ce65f0a168a42ba3212a78027bb9bcd9bcf93d88577d542c477113ef7b5"
+      },
+      {
+        "subset": "latin",
+        "file": "display-newsreader-latin.woff2",
+        "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+        "bytes": 23296,
+        "sha256": "682e53d7c6e9ec50ad4e07a8018bca7bebe14ae87f50042d60a79f5b1809df19"
+      }
+    ]
+  },
   "accent-newsreader": {
     "request": "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap",
     "faces": [
@@ -28,6 +54,32 @@ export const FONT_FILES: Record<string, FontFileEntry> = {
         "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
         "bytes": 63212,
         "sha256": "e384e31812c1d580b5ae2217ade8ca5fe9e5135ea9c27423359d00a954c28488"
+      }
+    ]
+  },
+  "accent-newsreader-light": {
+    "request": "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,60,300&display=swap",
+    "faces": [
+      {
+        "subset": "vietnamese",
+        "file": "accent-newsreader-light-vietnamese.woff2",
+        "unicodeRange": "U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB",
+        "bytes": 5496,
+        "sha256": "91ae5fe56ebef48d706a89daf9007b2ebefc9f2c86c6809fa0e1771f3e964967"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "accent-newsreader-light-latin-ext.woff2",
+        "unicodeRange": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+        "bytes": 15584,
+        "sha256": "6d52f70e63b6754d1315fbc384b00a1014655832ea82068c29cc0f447e621e6d"
+      },
+      {
+        "subset": "latin",
+        "file": "accent-newsreader-light-latin.woff2",
+        "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+        "bytes": 25160,
+        "sha256": "51e3f81f9f3b845230a2dc5c52ef6d9760a4286e896ad7944b341f6691ad7d0c"
       }
     ]
   }

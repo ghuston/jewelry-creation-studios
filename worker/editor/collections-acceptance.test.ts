@@ -441,7 +441,7 @@ test("a font outside the curated list is refused with the options, and a curated
   const ai = aiApp(t);
   const refused = await ai("propose_change", { summary: "x", operations: [{ op: "set_font", role: "display", font: "comic-sans" }] });
   assert.equal(refused.isError, true);
-  assert.match(refused.text, /"comic-sans" is not a display font this site offers\. Choose one of: outfit, manrope, sora, dm-sans, plus-jakarta-sans, fraunces\./);
+  assert.match(refused.text, /"comic-sans" is not a display font this site offers\. Choose one of: outfit, manrope, sora, dm-sans, plus-jakarta-sans, fraunces, newsreader\./);
   const ok = await propose(ai, "Different headings", [{ op: "set_font", role: "display", font: "manrope" }]);
   assert.match(ok.text, /Display font: Outfit → Manrope/);
   await ai("preview_change", { proposal_id: proposalId(ok) });
@@ -608,7 +608,7 @@ test("list_collections, get_collection, get_item and get_settings tell the AI wh
 
   const settings = await ai("get_settings", { name: "brand" });
   assert.match(settings.text, new RegExp(`Contrast: all ${CONTRAST_PAIRS.length} color pairs keep their minimum`));
-  assert.match(settings.text, /display font: outfit\. Options: outfit, manrope, sora, dm-sans, plus-jakarta-sans, fraunces\./);
+  assert.match(settings.text, /display font: outfit\. Options: outfit, manrope, sora, dm-sans, plus-jakarta-sans, fraunces, newsreader\./);
   assert.match((await ai("get_settings", { name: "notice" })).text, /"endsOn": null/);
 
   const overview = await ai("get_site");

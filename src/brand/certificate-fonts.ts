@@ -14,8 +14,11 @@ export const CERTIFICATE_FONT_FILES: Record<string, { bytes: number; sha256: str
   "display-plus-jakarta-sans-600.ttf": { bytes: 31040, sha256: "a20e8878a88b7644aa913765ec710d5315290efa4736f4a9412365c2062cec35" },
   "display-fraunces-400.ttf": { bytes: 44996, sha256: "44d206feb5f843b44df237bf19f14ac4225fe477aeb7801308734cfff053f57a" },
   "display-fraunces-600.ttf": { bytes: 45008, sha256: "6420401374ebba366ddb74aea820d0f018363ed981a9b4be6c34ac0fb3e4e809" },
+  "display-newsreader-400.ttf": { bytes: 68212, sha256: "a7395b5a884a8f582ec6eca988835ed07605ee6f7e8187aa0d7973672b36e795" },
+  "display-newsreader-600.ttf": { bytes: 68700, sha256: "af449a4a31a6fd7d30c150a44d981631e1833f511c1346a3733402077804b1fe" },
   "accent-newsreader-italic.ttf": { bytes: 75880, sha256: "21e7995d92fc95a778bf897e3a68c8077776db9f416ad1c4b334cf3587578a42" },
   "accent-fraunces-italic.ttf": { bytes: 55420, sha256: "8ceaac9129d999d16fdc5534d972c03d66b73edd6388150926389e1b3749c0c6" },
   "accent-lora-italic.ttf": { bytes: 58132, sha256: "2cb68a6b9600fb4c4238b0a140b1d6ab62461f321aa1301a14f28e9ee00f9dce" },
   "accent-playfair-display-italic.ttf": { bytes: 54240, sha256: "609f5ddde423eb2d9d54aba81d01de28e87aadb091623da76d85209cd4bc4c2e" },
+  "accent-newsreader-light-italic.ttf": { bytes: 75880, sha256: "21e7995d92fc95a778bf897e3a68c8077776db9f416ad1c4b334cf3587578a42" },
 };

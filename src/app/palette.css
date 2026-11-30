@@ -1,16 +1,16 @@
 /* Generated from src/content/brand.json by `npm run sync:config`. Do not edit by hand. */
 :root {
   --hl-silver: #ffffff;
-  --hl-silver-2: #f4f2ee;
+  --hl-silver-2: #f6f5f2;
   --hl-white: #ffffff;
   --hl-ink: #111111;
-  --hl-ink-2: #3f3f3f;
-  --hl-green: #7d5e0e;
-  --hl-green-deep: #513b00;
-  --hl-green-edge: #9a814e;
-  --hl-tint: #f1ede5;
-  --hl-glow: #dcd2be;
-  --hl-mint: #e6dfd1;
-  --hl-rust: #7d5e0e;
-  --hl-line: #d9d6d0;
+  --hl-ink-2: #5a5e63;
+  --hl-green: #7e6128;
+  --hl-green-deep: #5c4517;
+  --hl-green-edge: #b8954a;
+  --hl-tint: #edebe6;
+  --hl-glow: #edebe6;
+  --hl-mint: #edebe6;
+  --hl-rust: #9a3b1e;
+  --hl-line: #e2e0db;
 }

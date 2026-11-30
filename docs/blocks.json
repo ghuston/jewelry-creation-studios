@@ -1821,6 +1821,889 @@
         "heading": "A short heading that invites someone to book",
         "intro": "A sentence that says what happens when they choose a time."
       }
+    },
+    {
+      "type": "slideshow-hero",
+      "title": "Hero with photo slideshow",
+      "description": "The top of the home page: three full-screen photos that crossfade slowly behind a large headline, with a button and a second link. It has a pause button.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Full screen, words at the bottom left over a dark gradient.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "first",
+        "maxPerPage": 1,
+        "rhythm": "band",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "The first block is the first paint, so it shows at once and never waits on motion.",
+        "signature": {
+          "keyframes": "slideshow",
+          "reason": "Three photos of the bench crossfade on an 18 second loop. It has a pause button and is off under reduced motion."
+        }
+      },
+      "fixedAnchor": null,
+      "interactive": "The pause button, and the second and third photo, which load only after the page is ready.",
+      "fields": [
+        {
+          "name": "kicker",
+          "kind": "text",
+          "label": "Small italic line above the headline",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Headline",
+          "help": "The page's one main heading, in white.",
+          "required": true,
+          "max": 70
+        },
+        {
+          "name": "titleAccent",
+          "kind": "text",
+          "label": "Last words of the headline",
+          "help": "Shown in gold italic after the headline.",
+          "required": false,
+          "max": 30
+        },
+        {
+          "name": "line",
+          "kind": "text",
+          "label": "Line under the rule",
+          "required": true,
+          "max": 90
+        },
+        {
+          "name": "action",
+          "kind": "action",
+          "label": "Button",
+          "required": true,
+          "labelMax": 30
+        },
+        {
+          "name": "link",
+          "kind": "action",
+          "label": "Second link",
+          "required": true,
+          "labelMax": 40
+        },
+        {
+          "name": "slides",
+          "kind": "list",
+          "label": "Photos",
+          "required": true,
+          "items": {
+            "min": 3,
+            "max": 3
+          },
+          "of": {
+            "kind": "object",
+            "label": "Photo",
+            "required": true,
+            "fields": [
+              {
+                "name": "image",
+                "kind": "image",
+                "label": "Wide photo",
+                "help": "The first photo loads first; the other two after the page is ready.",
+                "required": true,
+                "shape": "3:2"
+              },
+              {
+                "name": "phone",
+                "kind": "image",
+                "label": "Photo for phones",
+                "help": "Without one, the wide photo is cropped.",
+                "required": false,
+                "shape": "4:5"
+              }
+            ]
+          }
+        }
+      ],
+      "example": {
+        "kicker": "A small line in gold italic",
+        "title": "A headline that says what this place is.",
+        "titleAccent": "Two words.",
+        "line": "One line that says what it is and where",
+        "action": {
+          "label": "A short button label",
+          "href": "/contact"
+        },
+        "link": {
+          "label": "A second link",
+          "href": "/contact"
+        },
+        "slides": [
+          {
+            "image": {
+              "src": "/images/stock/torch-wide.webp",
+              "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+            },
+            "phone": {
+              "src": "/images/stock/torch-phone.webp",
+              "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/bench-wide.webp",
+              "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/bands-wide.webp",
+              "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "facts-row",
+      "title": "Facts row",
+      "description": "A quiet row of short facts, each a large value with a line under it. It can open with the Google rating, which is set in one place (src/content/google-rating.json).",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Four across on wide screens, two across on phones, on the surface color.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 1,
+        "rhythm": "band",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "A full-width band: rising into place would open a gap against the block above it.",
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "rating",
+          "kind": "boolean",
+          "label": "Open with the Google rating",
+          "required": false
+        },
+        {
+          "name": "facts",
+          "kind": "list",
+          "label": "Facts",
+          "required": true,
+          "items": {
+            "min": 2,
+            "max": 4
+          },
+          "of": {
+            "kind": "object",
+            "label": "Fact",
+            "required": true,
+            "fields": [
+              {
+                "name": "value",
+                "kind": "text",
+                "label": "Value",
+                "required": true,
+                "max": 20
+              },
+              {
+                "name": "label",
+                "kind": "text",
+                "label": "Line under it",
+                "required": true,
+                "max": 60
+              }
+            ]
+          }
+        }
+      ],
+      "example": {
+        "rating": true,
+        "facts": [
+          {
+            "value": "A fact",
+            "label": "a line that explains it"
+          },
+          {
+            "value": "A number",
+            "label": "what the number counts"
+          },
+          {
+            "value": "A time",
+            "label": "what takes that long"
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "title": "Statement",
+      "description": "One large paragraph in the headline font under a small heading, with a link if wanted. Good for saying what the place is in a breath.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "drop-cap",
+          "description": "The first letter is a large rust capital.",
+          "default": true
+        },
+        {
+          "name": "plain",
+          "description": "A full-size heading at the left and the text, a little smaller, at the right. One column on phones.",
+          "default": false
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 2,
+        "rhythm": "grand",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "default",
+        "reason": null,
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Small heading",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "text",
+          "kind": "text",
+          "label": "Text",
+          "required": true,
+          "max": 420
+        },
+        {
+          "name": "link",
+          "kind": "action",
+          "label": "Link",
+          "required": false,
+          "labelMax": 50
+        }
+      ],
+      "example": {
+        "heading": "A small heading",
+        "text": "A sentence or two in large type that says what this place is, written so it can be read in one breath.",
+        "link": {
+          "label": "A link that says where it goes",
+          "href": "/contact"
+        }
+      }
+    },
+    {
+      "type": "feature",
+      "title": "Feature with a photo to the edge",
+      "description": "A large photo that runs to the edge of the page beside a heading, text and a link. The photo opens and drifts gently as the page scrolls.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "photo-left",
+          "description": "The photo runs to the left edge on wide screens. On phones it is above the words.",
+          "default": true
+        },
+        {
+          "name": "photo-right",
+          "description": "The photo runs to the right edge on wide screens. On phones it is above the words.",
+          "default": false
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 4,
+        "rhythm": "feature",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "The photo has its own scroll-driven opening and drift (hl-feature-*, off under reduced motion).",
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Photo",
+          "help": "Cropped close to square on wide screens, taller on phones.",
+          "required": true,
+          "shape": "1:1"
+        },
+        {
+          "name": "number",
+          "kind": "text",
+          "label": "Number under the photo",
+          "help": "Like 01. Shown with the small line above the heading as the photo's caption.",
+          "required": false,
+          "max": 2
+        },
+        {
+          "name": "eyebrow",
+          "kind": "text",
+          "label": "Small line above the heading",
+          "required": false,
+          "max": 40
+        },
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 70
+        },
+        {
+          "name": "paragraphs",
+          "kind": "list",
+          "label": "Paragraphs",
+          "required": true,
+          "items": {
+            "min": 1,
+            "max": 3
+          },
+          "of": {
+            "kind": "text",
+            "label": "Paragraph",
+            "required": true,
+            "max": 400
+          }
+        },
+        {
+          "name": "link",
+          "kind": "action",
+          "label": "Link",
+          "required": false,
+          "labelMax": 50
+        }
+      ],
+      "example": {
+        "image": {
+          "src": "/images/stock/bench-square.webp",
+          "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+        },
+        "number": "01",
+        "eyebrow": "A small line",
+        "heading": "A heading for this part of the story",
+        "paragraphs": [
+          "A few sentences that say what the photo cannot, in plain words."
+        ],
+        "link": {
+          "label": "A link that says where it goes",
+          "href": "/contact"
+        }
+      }
+    },
+    {
+      "type": "step-columns",
+      "title": "Steps in columns",
+      "description": "Two to four numbered steps side by side on a quiet band, under a heading, with a short line beside it if wanted.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Gold numerals in two to four columns on the surface color; one column on phones.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 1,
+        "rhythm": "band",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "A full-width band: rising into place would open a gap against the block above it.",
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "eyebrow",
+          "kind": "text",
+          "label": "Small line above the heading",
+          "required": false,
+          "max": 40
+        },
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 70
+        },
+        {
+          "name": "aside",
+          "kind": "text",
+          "label": "Line beside the heading",
+          "required": false,
+          "max": 120
+        },
+        {
+          "name": "steps",
+          "kind": "list",
+          "label": "Steps",
+          "required": true,
+          "items": {
+            "min": 2,
+            "max": 4
+          },
+          "of": {
+            "kind": "object",
+            "label": "Step",
+            "required": true,
+            "fields": [
+              {
+                "name": "lead",
+                "kind": "text",
+                "label": "Opening words",
+                "required": true,
+                "max": 80
+              },
+              {
+                "name": "body",
+                "kind": "text",
+                "label": "Text",
+                "required": true,
+                "max": 280
+              }
+            ]
+          }
+        }
+      ],
+      "example": {
+        "eyebrow": "A small line",
+        "heading": "A heading for the steps",
+        "aside": "A short line that answers the first worry.",
+        "steps": [
+          {
+            "lead": "The first step.",
+            "body": "A sentence that describes the first step."
+          },
+          {
+            "lead": "The second step.",
+            "body": "A sentence that describes the second step."
+          },
+          {
+            "lead": "The third step.",
+            "body": "A sentence that describes the third step."
+          },
+          {
+            "lead": "The fourth step.",
+            "body": "A sentence that describes the fourth step."
+          }
+        ]
+      }
+    },
+    {
+      "type": "image-tiles",
+      "title": "Image tiles",
+      "description": "Three or four tall photos, each with a title, a line and a link that says where it goes, under a centered heading.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Side by side on wide screens; a strip that scrolls sideways on phones.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 1,
+        "rhythm": "grand",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "default",
+        "reason": null,
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "eyebrow",
+          "kind": "text",
+          "label": "Small line above the heading",
+          "required": false,
+          "max": 40
+        },
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "tiles",
+          "kind": "list",
+          "label": "Tiles",
+          "required": true,
+          "items": {
+            "min": 3,
+            "max": 4
+          },
+          "of": {
+            "kind": "object",
+            "label": "Tile",
+            "required": true,
+            "fields": [
+              {
+                "name": "image",
+                "kind": "image",
+                "label": "Photo",
+                "required": true,
+                "shape": "4:5"
+              },
+              {
+                "name": "title",
+                "kind": "text",
+                "label": "Title",
+                "required": true,
+                "max": 40
+              },
+              {
+                "name": "body",
+                "kind": "text",
+                "label": "Text",
+                "required": true,
+                "max": 140
+              },
+              {
+                "name": "link",
+                "kind": "action",
+                "label": "Link",
+                "required": true,
+                "labelMax": 40
+              }
+            ]
+          }
+        }
+      ],
+      "example": {
+        "eyebrow": "A small line",
+        "heading": "A short heading",
+        "tiles": [
+          {
+            "image": {
+              "src": "/images/stock/bench-tile.webp",
+              "alt": "Stock photo: a jeweler's hands polishing a gold ring"
+            },
+            "title": "One way",
+            "body": "A sentence about the first way.",
+            "link": {
+              "label": "Where this goes",
+              "href": "/contact"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/bands-tile.webp",
+              "alt": "Stock photo: two gold bands side by side"
+            },
+            "title": "Another way",
+            "body": "A sentence about the second way.",
+            "link": {
+              "label": "Where this one goes",
+              "href": "/contact"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/torch-tile.webp",
+              "alt": "Stock photo: a torch flame heating a ring"
+            },
+            "title": "A third way",
+            "body": "A sentence about the third way.",
+            "link": {
+              "label": "And where this goes",
+              "href": "/contact"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "photo-band",
+      "title": "Photo band",
+      "description": "A photo across the whole page with a few words and one link over a dark gradient.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Words at the left over a gradient; at the bottom on phones.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 1,
+        "rhythm": "band",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "A full-width band: rising into place would open a gap against the block above it.",
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Photo",
+          "help": "Leave the left side quiet: the words sit there (at the bottom on phones).",
+          "required": true,
+          "shape": "16:9"
+        },
+        {
+          "name": "eyebrow",
+          "kind": "text",
+          "label": "Small line above the heading",
+          "required": false,
+          "max": 40
+        },
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "body",
+          "kind": "text",
+          "label": "Text",
+          "required": true,
+          "max": 220
+        },
+        {
+          "name": "link",
+          "kind": "action",
+          "label": "Link",
+          "required": true,
+          "labelMax": 40
+        }
+      ],
+      "example": {
+        "image": {
+          "src": "/images/stock/bands-band.webp",
+          "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+        },
+        "eyebrow": "A small line",
+        "heading": "A heading over the photo",
+        "body": "A sentence or two that says what this is, kept short so it reads easily over a photo.",
+        "link": {
+          "label": "A link that says where it goes",
+          "href": "/contact"
+        }
+      }
+    },
+    {
+      "type": "questions",
+      "title": "Questions beside a heading",
+      "description": "A heading at the left and questions at the right that open to show their answers, with a link under the heading if wanted.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "default",
+          "description": "Two columns on wide screens, one on phones. Works without JavaScript.",
+          "default": true
+        }
+      ],
+      "placement": {
+        "position": "any",
+        "maxPerPage": 3,
+        "rhythm": "section",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "default",
+        "reason": null,
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "link",
+          "kind": "action",
+          "label": "Link under the heading",
+          "required": false,
+          "labelMax": 40
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Questions",
+          "required": true,
+          "items": {
+            "min": 1,
+            "max": 12
+          },
+          "of": {
+            "kind": "object",
+            "label": "Question",
+            "required": true,
+            "fields": [
+              {
+                "name": "question",
+                "kind": "text",
+                "label": "Question",
+                "required": true,
+                "max": 140
+              },
+              {
+                "name": "answer",
+                "kind": "text",
+                "label": "Answer",
+                "required": true,
+                "max": 900
+              }
+            ]
+          }
+        }
+      ],
+      "example": {
+        "heading": "A heading for the questions",
+        "link": {
+          "label": "A link that says where it goes",
+          "href": "/contact"
+        },
+        "items": [
+          {
+            "question": "A question a visitor might ask?",
+            "answer": "A plain answer that describes itself."
+          },
+          {
+            "question": "Another question a visitor might ask?",
+            "answer": "A second plain answer."
+          }
+        ]
+      }
+    },
+    {
+      "type": "closing-photo",
+      "title": "Closing call to action on dark",
+      "description": "The last block on a page: a large centered heading and one button on black, over a darkened photo if one is given, with the studio's phone number if wanted.",
+      "source": "site",
+      "variants": [
+        {
+          "name": "photo",
+          "description": "Over the photo, darkened by 70%.",
+          "default": true
+        },
+        {
+          "name": "plain",
+          "description": "On plain black.",
+          "default": false
+        }
+      ],
+      "placement": {
+        "position": "last",
+        "maxPerPage": 1,
+        "rhythm": "band",
+        "joinsHero": false
+      },
+      "motion": {
+        "entrance": "none",
+        "reason": "A full-width band: rising into place would open a gap against the block above it.",
+        "signature": null
+      },
+      "fixedAnchor": null,
+      "interactive": null,
+      "fields": [
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Photo",
+          "help": "Darkened behind the words. Used by the photo variant.",
+          "required": false,
+          "shape": "16:9"
+        },
+        {
+          "name": "eyebrow",
+          "kind": "text",
+          "label": "Small line above the heading",
+          "required": false,
+          "max": 40
+        },
+        {
+          "name": "heading",
+          "kind": "text",
+          "label": "Heading",
+          "required": true,
+          "max": 60
+        },
+        {
+          "name": "body",
+          "kind": "text",
+          "label": "Text",
+          "required": false,
+          "max": 220
+        },
+        {
+          "name": "action",
+          "kind": "action",
+          "label": "Button",
+          "required": true,
+          "labelMax": 40
+        },
+        {
+          "name": "callLead",
+          "kind": "text",
+          "label": "Words before the phone number",
+          "help": "Like Or call. The number comes from the business details. Leave out for no phone line.",
+          "required": false,
+          "max": 40
+        }
+      ],
+      "example": {
+        "image": {
+          "src": "/images/stock/torch-band.webp",
+          "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench",
+          "focus": "right"
+        },
+        "eyebrow": "A small line",
+        "heading": "A short invitation",
+        "body": "One or two plain sentences that say what happens next.",
+        "action": {
+          "label": "A button label",
+          "href": "/contact"
+        },
+        "callLead": "Or call"
+      }
     }
   ],
   "collections": [
@@ -2346,7 +3229,7 @@
         }
       ],
       "colorFormat": "#rrggbb",
-      "contrastRule": "Every foreground and background pair the design puts together must keep its contrast: 15 text pairs need 4.5 to 1, and 7 pairs (large text, icons, control edges, the focus ring) need 3 to 1. A color that fails is refused with the nearest one that works.",
+      "contrastRule": "Every foreground and background pair the design puts together must keep its contrast: 16 text pairs need 4.5 to 1, and 7 pairs (large text, icons, control edges, the focus ring) need 3 to 1. A color that fails is refused with the nearest one that works.",
       "fonts": {
         "display": [
           {
@@ -2372,6 +3255,10 @@
           {
             "id": "fraunces",
             "label": "Fraunces"
+          },
+          {
+            "id": "newsreader",
+            "label": "Newsreader (light)"
           }
         ],
         "body": [
@@ -2416,6 +3303,10 @@
           {
             "id": "playfair-display",
             "label": "Playfair Display"
+          },
+          {
+            "id": "newsreader-light",
+            "label": "Newsreader (light)"
           }
         ]
       },

@@ -3,7 +3,13 @@
   "title": "Can I Make My Own Wedding Ring? Questions and Answers",
   "description": "Can you make your own wedding ring or fine jewelry with no experience? Yes. Answers on cost, time, designs, gifts and booking at Jewelry Creation Studios.",
   "status": "live",
-  "menu": { "label": "Questions", "order": 50, "places": ["header"] },
+  "menu": {
+    "label": "Questions",
+    "order": 50,
+    "places": [
+      "header"
+    ]
+  },
   "blocks": [
     {
       "type": "hero",
@@ -13,7 +19,7 @@
       }
     },
     {
-      "type": "faq",
+      "type": "questions",
       "anchor": "the-workshop",
       "content": {
         "heading": "The workshop",
@@ -50,51 +56,55 @@
       }
     },
     {
-      "type": "highlights",
+      "type": "questions",
       "anchor": "prices-and-booking",
       "content": {
         "heading": "Prices and booking",
         "items": [
           {
-            "title": "What does it cost?",
-            "body": "The workshop fee is $249 for each ring you make, plus materials for the design you choose."
+            "question": "What does it cost?",
+            "answer": "The workshop fee is $249 for each ring you make, plus materials for the design you choose."
           },
           {
-            "title": "What is the least I can spend?",
-            "body": "A sterling silver ring with cubic zirconia has no materials charge, so it costs the workshop fee only."
+            "question": "What is the least I can spend?",
+            "answer": "A sterling silver ring with cubic zirconia has no materials charge, so it costs the workshop fee only."
           },
           {
-            "title": "Is there sales tax?",
-            "body": "[[Christian to confirm: 8.3% on materials, none on the workshop fee]]"
+            "question": "Is there sales tax?",
+            "answer": "[[Christian to confirm: 8.3% on materials, none on the workshop fee]]"
           },
           {
-            "title": "When do I pay?",
-            "body": "The workshop fee when you book, and materials at the studio."
+            "question": "When do I pay?",
+            "answer": "The workshop fee when you book, and materials at the studio."
           },
           {
-            "title": "How soon can I book?",
-            "body": "As little as three days ahead, Monday to Saturday."
+            "question": "How soon can I book?",
+            "answer": "As little as three days ahead, Monday to Saturday."
           },
           {
-            "title": "How many people can come?",
-            "body": "Up to six, and your group has the studio to itself."
+            "question": "How many people can come?",
+            "answer": "Up to six, and your group has the studio to itself."
           },
           {
-            "title": "Can I give it as a gift?",
-            "body": "Yes. A gift certificate arrives by email, ready to print."
+            "question": "Can I give it as a gift?",
+            "answer": "Yes. A gift certificate arrives by email, ready to print."
           },
           {
-            "title": "Where is the studio?",
-            "body": "Inside Choice Jewelers, 1120 N Circle Dr Ste 12, Colorado Springs."
+            "question": "Where is the studio?",
+            "answer": "Inside Choice Jewelers, 1120 N Circle Dr Ste 12, Colorado Springs."
           }
         ]
       }
     },
     {
-      "type": "closing-cta",
+      "type": "closing-photo",
+      "variant": "plain",
       "content": {
         "heading": "Still have a question?",
-        "action": { "label": "Contact us", "href": "/contact" }
+        "action": {
+          "label": "Contact us",
+          "href": "/contact"
+        }
       }
     }
   ]

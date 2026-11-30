@@ -150,7 +150,8 @@ export type ContentOf<F extends Fields> = Simplify<{ [K in RequiredKeys<F>]: Val
 export type Placement = {
   position: "first" | "last" | "any";
   maxPerPage: number;
-  rhythm: "hero" | "section" | "compact";
+  /** `band` takes no space of its own (a full-width band); `feature` and `grand` are this design's tighter and wider steps. */
+  rhythm: "hero" | "section" | "compact" | "band" | "feature" | "grand";
   joinsHero?: boolean;
   /** The one page path this block may be used on (for example the post index on /blog). */
   onlyOn?: string;

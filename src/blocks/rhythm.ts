@@ -5,6 +5,9 @@ const RHYTHM = {
   hero: { full: "pt-18 pb-16", bottom: "pb-16" },
   section: { full: "py-16 md:py-24", bottom: "pb-16 md:pb-24" },
   compact: { full: "py-12 md:py-16", bottom: "pb-12 md:pb-16" },
+  band: { full: "", bottom: "" },
+  feature: { full: "py-12 md:py-18", bottom: "pb-12 md:pb-18" },
+  grand: { full: "py-20 md:py-36", bottom: "pb-20 md:pb-36" },
 } as const;
 
 /** The padding classes for the block at `index`. A block that joins the hero and comes right after it keeps only its bottom padding. */

@@ -5,94 +5,239 @@
   "status": "live",
   "blocks": [
     {
-      "type": "hero",
+      "type": "slideshow-hero",
       "content": {
-        "eyebrow": "Jewelry Creation Studios, by Choice Jewelers",
-        "title": "Don't buy your next piece of jewelry. Make it.",
-        "intro": "A private jewelry making class in Colorado Springs. Choose a design, then cast and polish it yourself in real gold or silver, with a master jeweler beside you at every step. No experience needed.",
-        "action": { "label": "See designs and prices", "href": "/designs" }
-      }
-    },
-    {
-      "type": "highlights",
-      "anchor": "highlights",
-      "content": {
-        "heading": "Fine jewelry, made by you",
-        "items": [
+        "kicker": "Jewelry Creation Studios",
+        "title": "Don’t buy your next piece of jewelry.",
+        "titleAccent": "Make it.",
+        "line": "A private jewelry making class in Colorado Springs",
+        "action": {
+          "label": "Book a workshop",
+          "href": "/book"
+        },
+        "link": {
+          "label": "See designs and prices",
+          "href": "/designs"
+        },
+        "slides": [
           {
-            "title": "Real gold and diamonds",
-            "body": "This is fine jewelry, not a craft project. Work in sterling silver or gold, with lab-grown or natural diamonds."
+            "image": {
+              "src": "/images/stock/torch-wide.webp",
+              "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+            },
+            "phone": {
+              "src": "/images/stock/torch-phone.webp",
+              "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+            }
           },
           {
-            "title": "A master jeweler beside you",
-            "body": "Christian Watts has spent 25 years at the bench. He guides every step, so your piece comes out right."
+            "image": {
+              "src": "/images/stock/bench-wide.webp",
+              "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+            },
+            "phone": {
+              "src": "/images/stock/bench-phone.webp",
+              "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+            }
           },
           {
-            "title": "No experience needed",
-            "body": "You don't need to draw, design or know a thing about jewelry. If you can follow along, you can do this."
-          },
-          {
-            "title": "Private, just your group",
-            "body": "One group in the studio at a time, up to six people. Come as a couple, with friends or on your own."
-          },
-          {
-            "title": "Your price up front",
-            "body": "Every design shows its price before you book, for the metal and stones you choose."
+            "image": {
+              "src": "/images/stock/bands-wide.webp",
+              "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+            },
+            "phone": {
+              "src": "/images/stock/bands-phone.webp",
+              "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+            }
           }
         ]
       }
     },
     {
-      "type": "steps",
-      "anchor": "how-it-works",
+      "type": "facts-row",
       "content": {
-        "heading": "How it works",
-        "steps": [
-          { "lead": "Choose your design.", "body": "Browse the designs, pick your metal and stones, and see your price right away." },
-          { "lead": "Book your sessions.", "body": "Pick your times online. Most pieces take two visits to the studio." },
-          { "lead": "Make it.", "body": "Set your stones, pour the metal and polish your piece, with Christian guiding you." },
-          { "lead": "Wear it home.", "body": "Leave with fine jewelry you made yourself." }
+        "rating": true,
+        "facts": [
+          {
+            "value": "25 years",
+            "label": "Christian Watts at the bench"
+          },
+          {
+            "value": "$249",
+            "label": "per ring, plus materials"
+          },
+          {
+            "value": "3 days",
+            "label": "to book ahead, Monday to Saturday"
+          }
         ]
       }
     },
     {
-      "type": "photo-text",
-      "anchor": "meet-your-jeweler",
+      "type": "statement",
+      "anchor": "the-workshop",
+      "content": {
+        "heading": "The workshop",
+        "text": "A quiet bench, a little fire, and two sessions that end with a ring you made yourself, guided by a master jeweler with twenty-five years at the bench. Choose a design, then cast and polish it in real gold or silver. No experience needed.",
+        "link": {
+          "label": "How the two sessions work",
+          "href": "/workshop"
+        }
+      }
+    },
+    {
+      "type": "feature",
+      "variant": "photo-left",
+      "anchor": "your-guide",
       "content": {
         "image": {
-          "src": "/images/examples/vase-and-pears.jpg",
-          "alt": "Stand-in picture until the real one arrives: a pale vase and two pears in soft window light"
+          "src": "/images/stock/bench-square.webp",
+          "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
         },
-        "heading": "Meet your jeweler",
+        "number": "01",
+        "eyebrow": "Your guide",
+        "heading": "A master jeweler beside you",
         "paragraphs": [
-          "Christian Watts started at a jeweler's bench at 13. Twenty-five years later he runs Choice Jewelers in Colorado Springs, and he opened Jewelry Creation Studios so people could make their own.",
-          "[[photo of Christian at the bench]]"
+          "Christian Watts has spent twenty-five years at the bench. You do the making; he makes sure every step goes right, so your piece comes out as fine jewelry."
         ],
-        "action": { "label": "About Christian", "href": "/about" }
+        "link": {
+          "label": "About Christian",
+          "href": "/about"
+        }
       }
     },
     {
-      "type": "highlights",
-      "anchor": "more-ways",
+      "type": "feature",
+      "variant": "photo-right",
+      "anchor": "your-group",
       "content": {
-        "heading": "Two more ways to make it yours",
-        "items": [
+        "image": {
+          "src": "/images/stock/torch-square.webp",
+          "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+        },
+        "number": "02",
+        "eyebrow": "Your group only",
+        "heading": "A private class, made for your people",
+        "paragraphs": [
+          "No strangers at the bench: just your group, up to six, Monday to Saturday. Book as little as three days ahead."
+        ],
+        "link": {
+          "label": "See designs and prices",
+          "href": "/designs"
+        }
+      }
+    },
+    {
+      "type": "step-columns",
+      "anchor": "how-it-works",
+      "content": {
+        "eyebrow": "How it works",
+        "heading": "Four steps from idea to ring",
+        "aside": "No experience needed. $249 per ring, plus materials.",
+        "steps": [
           {
-            "title": "Make your wedding bands",
-            "body": "Make your own rings, or make each other's."
+            "lead": "Choose your design.",
+            "body": "Browse the designs, pick your metal and stones, and see your price right away."
           },
           {
-            "title": "Give a workshop",
-            "body": "A gift certificate arrives by email, ready to print."
+            "lead": "Book your sessions.",
+            "body": "Pick your times online. Most pieces take two visits to the studio."
+          },
+          {
+            "lead": "Make it.",
+            "body": "Set your stones, pour the metal and polish your piece, with Christian guiding you."
+          },
+          {
+            "lead": "Wear it home.",
+            "body": "Leave with fine jewelry you made yourself."
           }
         ]
       }
     },
     {
-      "type": "faq",
+      "type": "image-tiles",
+      "anchor": "ways-to-make",
+      "content": {
+        "eyebrow": "Ways to make",
+        "heading": "Come as you are",
+        "tiles": [
+          {
+            "image": {
+              "src": "/images/stock/bench-tile.webp",
+              "alt": "Stock photo: a jeweler's fingers holding a small gold ring against a polishing wheel"
+            },
+            "title": "For yourself",
+            "body": "A ring that marks a moment, made by the person who’ll wear it.",
+            "link": {
+              "label": "See the designs",
+              "href": "/designs"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/bands-tile.webp",
+              "alt": "Stock photo: two gold wedding bands side by side"
+            },
+            "title": "For two",
+            "body": "Make your wedding bands, or each other’s, side by side at the bench.",
+            "link": {
+              "label": "Make your wedding bands",
+              "href": "/wedding-bands"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/bands-detail-tile.webp",
+              "alt": "Stock photo: sprigs of baby's breath against a warm background"
+            },
+            "title": "As a gift",
+            "body": "A gift certificate for the workshop. They choose the design and the day.",
+            "link": {
+              "label": "Gift certificates",
+              "href": "/gift-certificates"
+            }
+          },
+          {
+            "image": {
+              "src": "/images/stock/torch-tile.webp",
+              "alt": "Stock photo: a ring glowing under a torch flame"
+            },
+            "title": "With friends",
+            "body": "Your group only, up to six rings in one booking.",
+            "link": {
+              "label": "How the workshop works",
+              "href": "/workshop"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "photo-band",
+      "anchor": "gift-certificates",
+      "content": {
+        "image": {
+          "src": "/images/stock/bands-band.webp",
+          "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+        },
+        "eyebrow": "Gift certificates",
+        "heading": "The gift that becomes jewelry",
+        "body": "Give a private workshop. It arrives by email, ready to print. They choose the design and the day.",
+        "link": {
+          "label": "Give a workshop",
+          "href": "/gift-certificates"
+        }
+      }
+    },
+    {
+      "type": "questions",
       "anchor": "questions",
       "content": {
         "heading": "Questions people ask",
+        "link": {
+          "label": "All questions and answers",
+          "href": "/questions"
+        },
         "items": [
           {
             "question": "Do I need any experience?",
@@ -110,10 +255,22 @@
       }
     },
     {
-      "type": "closing-cta",
+      "type": "closing-photo",
+      "variant": "photo",
       "content": {
-        "heading": "Ready to make something you'll wear for life?",
-        "action": { "label": "Book a workshop", "href": "/book" }
+        "image": {
+          "src": "/images/stock/torch-band.webp",
+          "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench",
+          "focus": "right"
+        },
+        "eyebrow": "Reserve",
+        "heading": "Come to the bench",
+        "body": "Private workshops for your group, Monday to Saturday. Book at least three days ahead.",
+        "action": {
+          "label": "Book a workshop",
+          "href": "/book"
+        },
+        "callLead": "Or call"
       }
     }
   ]

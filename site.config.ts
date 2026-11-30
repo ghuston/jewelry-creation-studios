@@ -56,7 +56,7 @@ export const siteConfig = {
      * Colors the automatic reply email uses inline (an email cannot read the site's CSS). Wiring, not brand: they keep
      * their value when src/content/brand.json changes. CLIENT: match the brand's green, ink, ink2, rust and line.
      */
-    emailColors: { green: "#7d5e0e", ink: "#111111", ink2: "#3f3f3f", rust: "#7d5e0e", line: "#d9d6d0" },
+    emailColors: { green: "#7e6128", ink: "#111111", ink2: "#5a5e63", rust: "#9a3b1e", line: "#e2e0db" },
     /** Cloudflare Turnstile site key for the contact form. Public by design: it ships in the page. */
     turnstileSiteKey: null as string | null,
     /**

@@ -634,3 +634,26 @@ wrote the contracts and integrated; Sonnet built seven parts in parallel worktre
 | Commits | 26 plus 6 merge commits |
 | Time in checks | about 30 minutes (`check:fast` per commit and in 9 worktrees, 3 full checks, 6 builds, 2 a11y runs, 2 fixture spec runs, 1 Lighthouse CI run, 2 pixel comparisons) |
 | Time waiting on CI | 0 (auto-merge queued) |
+
+---
+
+From docs/STATUS.md, moved 2026-11-30 (design run), unchanged:
+
+## Last run: Setup and content (2026-11-30)
+
+Site build, autonomous, one Sonnet session inline (`superpowers:executing-plans`), one PR. PROCESS rule 1 (design first) was
+set aside by Grant for this run: setup and words first, design after.
+- Settings from the deck, the voice guide, ten pages from existing blocks, booking, gift card, catalog and pricing
+  settings, the template's sample pages and items removed, structured data with the address and phone.
+- Found on the way, all fixed: the contact form sent fields the Worker refuses once the form file loses them, so no note
+  could have been sent; `/blog` on a site with no blog built a page with two main landmarks; the launch gate misread the
+  opening-hours arrays as placeholders. Tests that pinned the template's own content now use fixtures.
+- Checks run: `check:fast`, the build, `test:a11y` and `test:lighthouse` all pass; `check:placeholders` fails on purpose.
+- New dependencies: none.
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 1 hour (09:33 to about 10:30, PR open) |
+| Commits | 5 |
+| Time in checks | about 15 minutes (`check:fast` 3 times, 4 builds, `test:a11y` 3 times, Lighthouse once) |
+| Time waiting on CI | 0 (PR not yet open) |

@@ -25,19 +25,20 @@ export type Facts = {
 export type Person = { name: string; email: string; phone: string };
 
 const sessionsBlock = (v: Facts): string => v.sessions.join("\n");
-const partyLine = (v: Facts): string[] => (v.party > 1 ? [`Party size: ${v.party}`] : []);
+// The party of this site's services is the number of rings; how many people come is a question of the booking form.
+const partyLine = (v: Facts): string[] => (v.party > 1 ? [`Rings: ${v.party}`] : []);
 const moneyLines = (v: Facts): string[] => [...(v.paid ? [`Paid now: ${v.paid}`] : []), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])];
 const itemLine = (v: Facts): string[] => (v.item ? [`For: ${v.item}`] : []);
 
-const detailsBlock = (v: Facts): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...moneyLines(v), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
+const detailsBlock = (v: Facts, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...moneyLines(v), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
 
 export const bookingEmails = {
-  /** To the visitor when the calendar holds their time. The calendar file is attached. */
-  visitor(v: Facts & { firstName: string; changeWording: string; policy: string }): { subject: string; text: string } {
+  /** To the visitor when the calendar holds their time. The calendar file is attached. `choices` is their answers to choice questions. */
+  visitor(v: Facts & { firstName: string; choices: string[]; changeWording: string; policy: string }): { subject: string; text: string } {
     const lines = [
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       v.paid ? `Thank you. Your payment of ${v.paid} went through and your booking with ${v.business} is confirmed.` : `Thank you. Your booking with ${v.business} is confirmed.`,
-      detailsBlock(v),
+      detailsBlock(v, v.choices),
       "The attached file will add it to your calendar.",
       v.changeWording,
       v.policy,

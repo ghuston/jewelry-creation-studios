@@ -1,8 +1,10 @@
 import { bookingWords } from "@/content/booking";
 import { catalogWords } from "@/content/catalog";
+import { siteChrome } from "@/content/site-chrome";
 import { bookingItemHref } from "@/lib/booking";
 import type { CatalogView } from "@/blocks/types";
 import { Text } from "@/components/ui/Text";
+import { Button } from "./Button";
 import { CatalogDraftTag, EstimateTag } from "./CatalogCard";
 import { cardPrice, factsOf, pricingFor, type ItemView } from "./catalog-data";
 import { Container } from "./Container";
@@ -31,7 +33,7 @@ export function CatalogItemView({
   const price = cardPrice(view, pricing);
   const bookHref = bookingItemHref(view.slug);
   return (
-    <article className="relative overflow-x-clip pb-16 pt-10 md:pb-24 md:pt-14">
+    <article className="hl-item relative overflow-x-clip pb-16 pt-10 md:pb-24 md:pt-14">
       <Glow variant="green" className="hl-glow-hero" />
       <ViewItemTracker slug={view.slug} name={view.name} />
       <Container className="relative z-10">
@@ -45,7 +47,9 @@ export function CatalogItemView({
           {view.draft ? <CatalogDraftTag /> : null}
         </div>
         <div className="mt-6 grid items-start gap-10 split:grid-cols-[7fr_5fr] split:gap-14">
-          <ItemPhotos photos={view.photos} />
+          <div className="split:sticky split:top-28">
+            <ItemPhotos photos={view.photos} />
+          </div>
           <div>
             {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
             <h1
@@ -72,11 +76,6 @@ export function CatalogItemView({
               </dl>
             ) : null}
             <div className="mt-10">
-              {bookHref === null ? null : (
-                <div className="mb-6">
-                  <TextLink href={bookHref}>{bookingWords.bookATime}</TextLink>
-                </div>
-              )}
               <QuoteBuilder
                 pricing={pricingFor(pricing, view.slug)}
                 items={[
@@ -115,6 +114,12 @@ export function CatalogItemView({
                   </div>
                 </div>
               </noscript>
+              <div className="mt-6">
+                {/* With booking on, the address carries the piece; until then the booking page says how to book. */}
+                <Button href={bookHref ?? siteChrome.book.href} fullWidthOnMobile>
+                  {bookingWords.bookATime}
+                </Button>
+              </div>
             </div>
           </div>
         </div>

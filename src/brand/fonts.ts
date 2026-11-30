@@ -16,6 +16,10 @@ export type CuratedFont = {
    * render pixel-identically (measured, with the reason beside the entry).
    */
   keepVariable?: true;
+  /** The one weight this font is drawn at in its role, when that is not the role's own weights in DESIGN_FACES. */
+  weight?: number;
+  /** One optical size to pin instead of loading the whole opsz axis (about half the file). Only for a font drawn large. */
+  opsz?: number;
 };
 
 /**
@@ -32,6 +36,7 @@ export const CURATED_FONTS: Record<FontRole, CuratedFont[]> = {
     { id: "dm-sans", family: "DM Sans", label: "DM Sans" },
     { id: "plus-jakarta-sans", family: "Plus Jakarta Sans", label: "Plus Jakarta Sans" },
     { id: "fraunces", family: "Fraunces", label: "Fraunces" },
+    { id: "newsreader", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300, opsz: 60 },
   ],
   body: [
     { id: "inter", family: "Inter", label: "Inter" },
@@ -48,6 +53,7 @@ export const CURATED_FONTS: Record<FontRole, CuratedFont[]> = {
     { id: "fraunces", family: "Fraunces", label: "Fraunces", axes: ["opsz"], keepVariable: true },
     { id: "lora", family: "Lora", label: "Lora" },
     { id: "playfair-display", family: "Playfair Display", label: "Playfair Display" },
+    { id: "newsreader-light", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300, opsz: 60 },
   ],
 };
 
@@ -69,8 +75,11 @@ const VARIABLES: Record<FontRole, string> = { display: "--hl-outfit", body: "--f
 const EXPORTS: Record<FontRole, string> = { display: "outfit", body: "inter", accent: "newsreader" };
 
 const importName = (family: string) => family.replace(/\s+/g, "_");
-const pinnedWeight = (role: FontRole, font: CuratedFont) =>
-  DESIGN_FACES[role].weights.length === 1 && !font.keepVariable ? DESIGN_FACES[role].weights[0] : null;
+const pinnedWeight = (role: FontRole, font: CuratedFont) => {
+  if (font.keepVariable) return null;
+  if (font.weight !== undefined) return font.weight;
+  return DESIGN_FACES[role].weights.length === 1 ? DESIGN_FACES[role].weights[0] : null;
+};
 
 /**
  * True when the role pins one weight and the font keeps an extra axis (opsz). next/font/google can pin a weight only by
@@ -95,7 +104,7 @@ export function requestFor(role: FontRole, font: CuratedFont, data: AxisData): s
   const axes = (font.axes ?? []).map((tag) => {
     const axis = data.axes?.find((entry) => entry.tag === tag);
     if (!axis) throw new Error(`${font.family} has no ${tag} axis`);
-    return [tag, `${axis.min}..${axis.max}`] as const;
+    return [tag, tag === "opsz" && font.opsz !== undefined ? String(font.opsz) : `${axis.min}..${axis.max}`] as const;
   });
   const sorted = [...axes, ["wght", String(weight)] as const].sort(([a], [b]) => {
     const aLower = a.charCodeAt(0) > 96;
@@ -147,7 +156,9 @@ function localCalls(role: FontRole, font: CuratedFont, preload: boolean, comment
   // Under Turbopack the CSS variable names a local font's family after the JS binding, not the declared family, so
   // the export is the family name itself (CSS matches family names without regard to case). One word only.
   if (!/^[A-Z][A-Za-z]+$/.test(font.family)) throw new Error(`${font.family}: a locally loaded family must be one word`);
-  const binding = font.family[0].toLowerCase() + font.family.slice(1);
+  // The display role's family gets its own name, so one family can fill both the display and the accent role.
+  const family = role === "display" ? `${font.family}Display` : font.family;
+  const binding = family[0].toLowerCase() + family.slice(1);
   const weight = pinnedWeight(role, font);
   const style = DESIGN_FACES[role].style;
   const call = (face: (typeof entry.faces)[number], name: string, variable: string, isMain: boolean) => `${isMain ? `/** ${comment} */\nexport ` : ""}const ${name} = localFont({
@@ -155,7 +166,7 @@ function localCalls(role: FontRole, font: CuratedFont, preload: boolean, comment
   weight: "${weight}",
   style: "${style}",
   declarations: [
-    { prop: "font-family", value: "${font.family}" },
+    { prop: "font-family", value: "${family}" },
     { prop: "unicode-range", value: ${JSON.stringify(face.unicodeRange)} },
   ],
   variable: "${variable}",
@@ -184,9 +195,9 @@ export function fontsModule(choice: Record<FontRole, string>): string {
   const body = find("body", choice.body);
   const accent = find("accent", choice.accent);
   const roles: [FontRole, CuratedFont, boolean, string][] = [
-    ["display", display, true, "Display and UI: headings, nav, buttons, eyebrows, labels. One variable file (weights 400 to 700 used)."],
+    ["display", display, true, display.weight === undefined ? "Display and UI: headings, nav, buttons, eyebrows, labels. One variable file (weights 400 to 700 used)." : `Display: headings in ${display.family}, at the one weight the design uses (${display.weight}).`],
     ["body", body, true, "Body text. One variable file (weights 400, 600 and 700 used)."],
-    ["accent", accent, false, accent.keepVariable ? `The second voice: ${accent.family} italic only, never roman. The full variable file (see keepVariable in src/brand/fonts.ts).` : `The second voice: ${accent.family} italic only, never roman, at the one weight the design uses (400).`],
+    ["accent", accent, false, accent.keepVariable ? `The second voice: ${accent.family} italic only, never roman. The full variable file (see keepVariable in src/brand/fonts.ts).` : `The second voice: ${accent.family} italic only, never roman, at the one weight the design uses (${accent.weight ?? 400}).`],
   ];
   const googleNames = [...new Set(roles.filter(([role, font]) => !needsLocalFiles(role, font)).map(([, font]) => importName(font.family)))].sort();
   const usesLocal = roles.some(([role, font]) => needsLocalFiles(role, font));

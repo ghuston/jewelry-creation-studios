@@ -309,13 +309,13 @@ The colors, fonts and logo. src/app/palette.css and src/lib/fonts.ts are generat
 - **accent:** `rust`. The accent color is `rust`.
 - **neutrals:** `silver`, `silver2`, `white`, `ink`, `ink2`, `line`. Text and background colors that Huston Logic sets; they are not changed by chat.
 
-**Contrast rule.** Every foreground and background pair the design puts together must keep its contrast: 15 text pairs need 4.5 to 1, and 7 pairs (large text, icons, control edges, the focus ring) need 3 to 1. A color that fails is refused with the nearest one that works.
+**Contrast rule.** Every foreground and background pair the design puts together must keep its contrast: 16 text pairs need 4.5 to 1, and 7 pairs (large text, icons, control edges, the focus ring) need 3 to 1. A color that fails is refused with the nearest one that works.
 
 **Fonts** (`fonts`). Each role takes one of its listed fonts, by id. The first of each role is the template default.
 
-- `display`: outfit (Outfit), manrope (Manrope), sora (Sora), dm-sans (DM Sans), plus-jakarta-sans (Plus Jakarta Sans), fraunces (Fraunces)
+- `display`: outfit (Outfit), manrope (Manrope), sora (Sora), dm-sans (DM Sans), plus-jakarta-sans (Plus Jakarta Sans), fraunces (Fraunces), newsreader (Newsreader (light))
 - `body`: inter (Inter), source-sans-3 (Source Sans 3), work-sans (Work Sans), nunito-sans (Nunito Sans), figtree (Figtree), lora (Lora)
-- `accent`: newsreader (Newsreader), fraunces (Fraunces), lora (Lora), playfair-display (Playfair Display)
+- `accent`: newsreader (Newsreader), fraunces (Fraunces), lora (Lora), playfair-display (Playfair Display), newsreader-light (Newsreader (light))
 
 **Logo** (`logo`). null (the business name is shown as text) or { src, alt, width, height }: an uploaded photo like /images/uploads/k3x9q2mz.webp with real alt text, at least 160 by 80 pixels, between square and 6 times wider than tall.
 
@@ -1219,5 +1219,448 @@ Lets a visitor book a time: they choose one of your services, say how many peopl
 {
   "heading": "A short heading that invites someone to book",
   "intro": "A sentence that says what happens when they choose a time."
+}
+```
+
+## Hero with photo slideshow (`slideshow-hero`)
+
+The top of the home page: three full-screen photos that crossfade slowly behind a large headline, with a button and a second link. It has a pause button.
+
+**Where it can go:** first on the page, once. This is one of this site's own blocks.
+
+**Needs JavaScript:** The pause button, and the second and third photo, which load only after the page is ready.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Full screen, words at the bottom left over a dark gradient.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `kicker` | Small italic line above the headline | yes | up to 60 characters |
+| `title` | Headline. The page's one main heading, in white. | yes | up to 70 characters |
+| `titleAccent` | Last words of the headline. Shown in gold italic after the headline. | no | up to 30 characters |
+| `line` | Line under the rule | yes | up to 90 characters |
+| `action` | Button | yes | button words up to 30 characters, and a link |
+| `link` | Second link | yes | button words up to 40 characters, and a link |
+| `slides` | Photos | yes | 3 to 3 items |
+| `slides[].image` | Wide photo. The first photo loads first; the other two after the page is ready. | yes | a picture under /images/ with real alt text, shape 3:2 |
+| `slides[].phone` | Photo for phones. Without one, the wide photo is cropped. | no | a picture under /images/ with real alt text, shape 4:5 |
+
+**Motion:** No entrance motion. The first block is the first paint, so it shows at once and never waits on motion. It carries the page's one focal animation (slideshow): Three photos of the bench crossfade on an 18 second loop. It has a pause button and is off under reduced motion.
+
+**Example:**
+
+```json
+{
+  "kicker": "A small line in gold italic",
+  "title": "A headline that says what this place is.",
+  "titleAccent": "Two words.",
+  "line": "One line that says what it is and where",
+  "action": {
+    "label": "A short button label",
+    "href": "/contact"
+  },
+  "link": {
+    "label": "A second link",
+    "href": "/contact"
+  },
+  "slides": [
+    {
+      "image": {
+        "src": "/images/stock/torch-wide.webp",
+        "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+      },
+      "phone": {
+        "src": "/images/stock/torch-phone.webp",
+        "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/stock/bench-wide.webp",
+        "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/stock/bands-wide.webp",
+        "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+      }
+    }
+  ]
+}
+```
+
+## Facts row (`facts-row`)
+
+A quiet row of short facts, each a large value with a line under it. It can open with the Google rating, which is set in one place (src/content/google-rating.json).
+
+**Where it can go:** anywhere, once. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Four across on wide screens, two across on phones, on the surface color.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `rating` | Open with the Google rating | no | yes or no |
+| `facts` | Facts | yes | 2 to 4 items |
+| `facts[].value` | Value | yes | up to 20 characters |
+| `facts[].label` | Line under it | yes | up to 60 characters |
+
+**Motion:** No entrance motion. A full-width band: rising into place would open a gap against the block above it.
+
+**Example:**
+
+```json
+{
+  "rating": true,
+  "facts": [
+    {
+      "value": "A fact",
+      "label": "a line that explains it"
+    },
+    {
+      "value": "A number",
+      "label": "what the number counts"
+    },
+    {
+      "value": "A time",
+      "label": "what takes that long"
+    }
+  ]
+}
+```
+
+## Statement (`statement`)
+
+One large paragraph in the headline font under a small heading, with a link if wanted. Good for saying what the place is in a breath.
+
+**Where it can go:** anywhere, up to 2 times. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `drop-cap` (default): The first letter is a large rust capital.
+- `plain`: A full-size heading at the left and the text, a little smaller, at the right. One column on phones.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `heading` | Small heading | yes | up to 60 characters |
+| `text` | Text | yes | up to 420 characters |
+| `link` | Link | no | button words up to 50 characters, and a link |
+
+**Motion:** Rises gently into place as it scrolls into view (it shows at once for visitors who prefer reduced motion).
+
+**Example:**
+
+```json
+{
+  "heading": "A small heading",
+  "text": "A sentence or two in large type that says what this place is, written so it can be read in one breath.",
+  "link": {
+    "label": "A link that says where it goes",
+    "href": "/contact"
+  }
+}
+```
+
+## Feature with a photo to the edge (`feature`)
+
+A large photo that runs to the edge of the page beside a heading, text and a link. The photo opens and drifts gently as the page scrolls.
+
+**Where it can go:** anywhere, up to 4 times. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `photo-left` (default): The photo runs to the left edge on wide screens. On phones it is above the words.
+- `photo-right`: The photo runs to the right edge on wide screens. On phones it is above the words.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `image` | Photo. Cropped close to square on wide screens, taller on phones. | yes | a picture under /images/ with real alt text, shape 1:1 |
+| `number` | Number under the photo. Like 01. Shown with the small line above the heading as the photo's caption. | no | up to 2 characters |
+| `eyebrow` | Small line above the heading | no | up to 40 characters |
+| `heading` | Heading | yes | up to 70 characters |
+| `paragraphs` | Paragraphs | yes | 1 to 3 items, each up to 400 characters |
+| `link` | Link | no | button words up to 50 characters, and a link |
+
+**Motion:** No entrance motion. The photo has its own scroll-driven opening and drift (hl-feature-*, off under reduced motion).
+
+**Example:**
+
+```json
+{
+  "image": {
+    "src": "/images/stock/bench-square.webp",
+    "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
+  },
+  "number": "01",
+  "eyebrow": "A small line",
+  "heading": "A heading for this part of the story",
+  "paragraphs": [
+    "A few sentences that say what the photo cannot, in plain words."
+  ],
+  "link": {
+    "label": "A link that says where it goes",
+    "href": "/contact"
+  }
+}
+```
+
+## Steps in columns (`step-columns`)
+
+Two to four numbered steps side by side on a quiet band, under a heading, with a short line beside it if wanted.
+
+**Where it can go:** anywhere, once. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Gold numerals in two to four columns on the surface color; one column on phones.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `eyebrow` | Small line above the heading | no | up to 40 characters |
+| `heading` | Heading | yes | up to 70 characters |
+| `aside` | Line beside the heading | no | up to 120 characters |
+| `steps` | Steps | yes | 2 to 4 items |
+| `steps[].lead` | Opening words | yes | up to 80 characters |
+| `steps[].body` | Text | yes | up to 280 characters |
+
+**Motion:** No entrance motion. A full-width band: rising into place would open a gap against the block above it.
+
+**Example:**
+
+```json
+{
+  "eyebrow": "A small line",
+  "heading": "A heading for the steps",
+  "aside": "A short line that answers the first worry.",
+  "steps": [
+    {
+      "lead": "The first step.",
+      "body": "A sentence that describes the first step."
+    },
+    {
+      "lead": "The second step.",
+      "body": "A sentence that describes the second step."
+    },
+    {
+      "lead": "The third step.",
+      "body": "A sentence that describes the third step."
+    },
+    {
+      "lead": "The fourth step.",
+      "body": "A sentence that describes the fourth step."
+    }
+  ]
+}
+```
+
+## Image tiles (`image-tiles`)
+
+Three or four tall photos, each with a title, a line and a link that says where it goes, under a centered heading.
+
+**Where it can go:** anywhere, once. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Side by side on wide screens; a strip that scrolls sideways on phones.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `eyebrow` | Small line above the heading | no | up to 40 characters |
+| `heading` | Heading | yes | up to 60 characters |
+| `tiles` | Tiles | yes | 3 to 4 items |
+| `tiles[].image` | Photo | yes | a picture under /images/ with real alt text, shape 4:5 |
+| `tiles[].title` | Title | yes | up to 40 characters |
+| `tiles[].body` | Text | yes | up to 140 characters |
+| `tiles[].link` | Link | yes | button words up to 40 characters, and a link |
+
+**Motion:** Rises gently into place as it scrolls into view (it shows at once for visitors who prefer reduced motion).
+
+**Example:**
+
+```json
+{
+  "eyebrow": "A small line",
+  "heading": "A short heading",
+  "tiles": [
+    {
+      "image": {
+        "src": "/images/stock/bench-tile.webp",
+        "alt": "Stock photo: a jeweler's hands polishing a gold ring"
+      },
+      "title": "One way",
+      "body": "A sentence about the first way.",
+      "link": {
+        "label": "Where this goes",
+        "href": "/contact"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/stock/bands-tile.webp",
+        "alt": "Stock photo: two gold bands side by side"
+      },
+      "title": "Another way",
+      "body": "A sentence about the second way.",
+      "link": {
+        "label": "Where this one goes",
+        "href": "/contact"
+      }
+    },
+    {
+      "image": {
+        "src": "/images/stock/torch-tile.webp",
+        "alt": "Stock photo: a torch flame heating a ring"
+      },
+      "title": "A third way",
+      "body": "A sentence about the third way.",
+      "link": {
+        "label": "And where this goes",
+        "href": "/contact"
+      }
+    }
+  ]
+}
+```
+
+## Photo band (`photo-band`)
+
+A photo across the whole page with a few words and one link over a dark gradient.
+
+**Where it can go:** anywhere, once. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Words at the left over a gradient; at the bottom on phones.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `image` | Photo. Leave the left side quiet: the words sit there (at the bottom on phones). | yes | a picture under /images/ with real alt text, shape 16:9 |
+| `eyebrow` | Small line above the heading | no | up to 40 characters |
+| `heading` | Heading | yes | up to 60 characters |
+| `body` | Text | yes | up to 220 characters |
+| `link` | Link | yes | button words up to 40 characters, and a link |
+
+**Motion:** No entrance motion. A full-width band: rising into place would open a gap against the block above it.
+
+**Example:**
+
+```json
+{
+  "image": {
+    "src": "/images/stock/bands-band.webp",
+    "alt": "Stock photo: two gold bands beside sprigs of baby's breath"
+  },
+  "eyebrow": "A small line",
+  "heading": "A heading over the photo",
+  "body": "A sentence or two that says what this is, kept short so it reads easily over a photo.",
+  "link": {
+    "label": "A link that says where it goes",
+    "href": "/contact"
+  }
+}
+```
+
+## Questions beside a heading (`questions`)
+
+A heading at the left and questions at the right that open to show their answers, with a link under the heading if wanted.
+
+**Where it can go:** anywhere, up to 3 times. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `default` (default): Two columns on wide screens, one on phones. Works without JavaScript.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `heading` | Heading | yes | up to 60 characters |
+| `link` | Link under the heading | no | button words up to 40 characters, and a link |
+| `items` | Questions | yes | 1 to 12 items |
+| `items[].question` | Question | yes | up to 140 characters |
+| `items[].answer` | Answer | yes | up to 900 characters |
+
+**Motion:** Rises gently into place as it scrolls into view (it shows at once for visitors who prefer reduced motion).
+
+**Example:**
+
+```json
+{
+  "heading": "A heading for the questions",
+  "link": {
+    "label": "A link that says where it goes",
+    "href": "/contact"
+  },
+  "items": [
+    {
+      "question": "A question a visitor might ask?",
+      "answer": "A plain answer that describes itself."
+    },
+    {
+      "question": "Another question a visitor might ask?",
+      "answer": "A second plain answer."
+    }
+  ]
+}
+```
+
+## Closing call to action on dark (`closing-photo`)
+
+The last block on a page: a large centered heading and one button on black, over a darkened photo if one is given, with the studio's phone number if wanted.
+
+**Where it can go:** last on the page, once. This is one of this site's own blocks.
+
+**Variants** (set with `variant`; the first is used when it is left out):
+
+- `photo` (default): Over the photo, darkened by 70%.
+- `plain`: On plain black.
+
+**Fields** (inside `content`):
+
+| Field | What it is | Required | Limits |
+| --- | --- | --- | --- |
+| `image` | Photo. Darkened behind the words. Used by the photo variant. | no | a picture under /images/ with real alt text, shape 16:9 |
+| `eyebrow` | Small line above the heading | no | up to 40 characters |
+| `heading` | Heading | yes | up to 60 characters |
+| `body` | Text | no | up to 220 characters |
+| `action` | Button | yes | button words up to 40 characters, and a link |
+| `callLead` | Words before the phone number. Like Or call. The number comes from the business details. Leave out for no phone line. | no | up to 40 characters |
+
+**Motion:** No entrance motion. A full-width band: rising into place would open a gap against the block above it.
+
+**Example:**
+
+```json
+{
+  "image": {
+    "src": "/images/stock/torch-band.webp",
+    "alt": "Stock photo: a jeweler's torch flame heating a ring on a worn workbench",
+    "focus": "right"
+  },
+  "eyebrow": "A small line",
+  "heading": "A short invitation",
+  "body": "One or two plain sentences that say what happens next.",
+  "action": {
+    "label": "A button label",
+    "href": "/contact"
+  },
+  "callLead": "Or call"
 }
 ```

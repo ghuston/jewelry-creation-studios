@@ -25,18 +25,31 @@ test("every curated font is a variable Google font with a latin subset (and ital
 
 test("the curated lists are the ruled ones, defaults first", () => {
   const ids = (role: (typeof FONT_ROLES)[number]) => CURATED_FONTS[role].map((f) => f.id);
-  assert.deepEqual(ids("display"), ["outfit", "manrope", "sora", "dm-sans", "plus-jakarta-sans", "fraunces"]);
+  assert.deepEqual(ids("display"), ["outfit", "manrope", "sora", "dm-sans", "plus-jakarta-sans", "fraunces", "newsreader"]);
   assert.deepEqual(ids("body"), ["inter", "source-sans-3", "work-sans", "nunito-sans", "figtree", "lora"]);
-  assert.deepEqual(ids("accent"), ["newsreader", "fraunces", "lora", "playfair-display"]);
+  assert.deepEqual(ids("accent"), ["newsreader", "fraunces", "lora", "playfair-display", "newsreader-light"]);
 });
 
 test("fontsModule starts with the generated-file header", () => {
   assert.match(fontsModule({ display: "outfit", body: "inter", accent: "newsreader" }), /^\/\/ Generated from src\/content\/brand\.json by `npm run sync:config`; do not edit by hand\.\n/);
 });
 
-test("fontsModule for the defaults is the committed src/lib/fonts.ts", () => {
+test("fontsModule for the site's choice (brand.json) is the committed src/lib/fonts.ts", () => {
   const committed = readFileSync(new URL("../lib/fonts.ts", import.meta.url), "utf8");
-  assert.equal(fontsModule({ display: "outfit", body: "inter", accent: "newsreader" }), committed);
+  const { fonts } = JSON.parse(readFileSync(new URL("../content/brand.json", import.meta.url), "utf8")) as { fonts: Parameters<typeof fontsModule>[0] };
+  assert.equal(fontsModule(fonts), committed);
+});
+
+test("one family in the display and the accent role, each pinned at its own weight, gets two family names", () => {
+  const out = fontsModule({ display: "newsreader", body: "inter", accent: "newsreader-light" });
+  assert.match(out, /export const newsreaderDisplay = localFont\(\{\n  src: "..\/brand\/font-files\/display-newsreader-latin.woff2",\n  weight: "300",\n  style: "normal",/);
+  assert.match(out, /export const newsreader = localFont\(\{\n  src: "..\/brand\/font-files\/accent-newsreader-light-latin.woff2",\n  weight: "300",\n  style: "italic",/);
+  const families = [...out.matchAll(/\{ prop: "font-family", value: "([^"]+)" \}/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(families)], ["NewsreaderDisplay", "Newsreader"]);
+  const names = [...out.matchAll(/^(?:export )?const (\w+) = localFont/gm)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, "two fonts share a binding");
+  assert.match(out, /variable: "--hl-outfit",/);
+  assert.match(out, /variable: "--font-newsreader",/);
 });
 
 test("display and body keep their variable file; the accent is pinned at the design's one weight", () => {
@@ -90,18 +103,21 @@ test("every font that needs local files has them, and they are the bytes the tab
   assert.deepEqual(readdirSync(new URL("./font-files/", import.meta.url)).sort(), listed, "a file in src/brand/font-files/ is not in the table");
 });
 
-test("only the accent pins a weight, and every curated font carries the design's weights", () => {
+test("only the accent and a font with its own weight pin a weight, and every curated font carries the weights it is drawn in", () => {
   for (const role of FONT_ROLES) {
     for (const font of CURATED_FONTS[role]) {
       const entry = data[font.family];
-      for (const weight of DESIGN_FACES[role].weights) assert.ok(entry.weights.includes(String(weight)), `${font.family} has no ${weight}`);
-      if (needsLocalFiles(role, font)) assert.equal(role, "accent");
+      for (const weight of font.weight === undefined ? DESIGN_FACES[role].weights : [font.weight]) assert.ok(entry.weights.includes(String(weight)), `${font.family} has no ${weight}`);
+      if (needsLocalFiles(role, font)) assert.ok(role === "accent" || font.weight !== undefined);
     }
   }
   assert.equal(
     requestFor("accent", CURATED_FONTS.accent[0], data.Newsreader),
     "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap",
   );
+  const light = CURATED_FONTS.display.find((font) => font.id === "newsreader");
+  assert.ok(light);
+  assert.equal(requestFor("display", light, data.Newsreader), "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@60,300&display=swap");
 });
 
 test("fontsModule keeps the export names and CSS variables whatever the choice", () => {

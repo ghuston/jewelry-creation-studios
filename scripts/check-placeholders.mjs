@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { stockPhotoProblems } from "./stock-photos.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const srcDir = join(root, "src");
@@ -19,7 +20,9 @@ function walk(dir) {
 }
 
 function scan(file) {
-  const lines = readFileSync(file, "utf8").split("\n");
+  const text = readFileSync(file, "utf8");
+  problems.push(...stockPhotoProblems(relative(root, file), text));
+  const lines = text.split("\n");
   lines.forEach((line, i) => {
     for (const match of line.matchAll(/\[\[([^\]]+)\]\]/g)) {
       problems.push(`${relative(root, file)}:${i + 1}  [[${match[1]}]]`);

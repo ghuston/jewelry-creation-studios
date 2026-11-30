@@ -45,6 +45,16 @@ export function facts(deps: BookingDeps, booking: Booking): Facts {
 }
 
 const notes = (booking: Booking): string[] => booking.answers.map((answer) => `${answer.label}: ${answer.text}`);
+/**
+ * The answers the visitor's own email may repeat: those of choice questions, whose text can only be one of the form's
+ * options. What a person types in an answer never goes back out, because the address on a booking can be anyone's.
+ */
+function choices(deps: BookingDeps, booking: Booking): string[] {
+  return booking.answers.flatMap(({ label, text }) => {
+    const chosen = deps.form.fields.some((field) => field.type === "dropdown" && field.label === label && (field.options ?? []).includes(text));
+    return chosen ? [`${label}${label.endsWith("?") ? "" : ":"} ${text}`] : [];
+  });
+}
 const person = (booking: Booking) => ({ name: booking.name, email: booking.email, phone: booking.phone });
 
 /** The calendar file for the visitor: one event per session. */
@@ -65,7 +75,7 @@ export function calendarFile(deps: BookingDeps, booking: Booking): { filename: s
 }
 
 export function visitorEmail(deps: BookingDeps, siteEmail: string, booking: Booking): OutgoingEmail {
-  const { subject, text } = bookingEmails.visitor({ ...facts(deps, booking), firstName: autoReplyFirstName(booking.name), changeWording: deps.settings.changeWording, policy: deps.settings.policy });
+  const { subject, text } = bookingEmails.visitor({ ...facts(deps, booking), firstName: autoReplyFirstName(booking.name), choices: choices(deps, booking), changeWording: deps.settings.changeWording, policy: deps.settings.policy });
   return { from: fromPerson(deps, siteEmail), replyTo: siteEmail, headers: REPLY_HEADERS, ...routed(deps, siteEmail, booking.email, subject), text, attachments: [calendarFile(deps, booking)] };
 }
 

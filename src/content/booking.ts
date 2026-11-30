@@ -5,8 +5,8 @@
  * src/content/booking.json.
  */
 export const bookingWords = {
-  /** On a catalog piece's page, beside the quote. */
-  bookATime: "Book a time",
+  /** On a catalog piece's page, under the quote. */
+  bookATime: "Book this design",
   /** The service step. */
   serviceLegend: "What would you like to book?",
   free: "Free",
@@ -57,7 +57,7 @@ export const bookingWords = {
   chosenAnnounce: (label: string, index: number, count: number) => (index < count ? `${label} chosen. Session ${index + 1} of ${count} is next.` : `${label} chosen. Your details come next.`),
   /** Said and shown when a change clears the times already chosen. */
   clearedByService: "Your times were cleared because the service changed.",
-  clearedByParty: "Your times were cleared because the party size changed.",
+  clearedByParty: "Your times were cleared because the number of rings changed.",
   taken: "That time was just taken. Please choose another.",
   /** The details step. */
   detailsHeading: "Your details",
