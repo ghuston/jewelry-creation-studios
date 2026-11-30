@@ -39,7 +39,9 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
 
-1. Review and merge the PR. Then, for this repo: "Allow auto-merge" on, the "Protect main" ruleset applied
+1. Review and merge the PR. First turn on Dependency graph (GitHub, this repo, Settings, Advanced Security) and re-run the
+   failed `dependency-review` check: it is a required check and fails with "Dependency review is not supported on this
+   repository" until the graph is on. Then, for this repo: "Allow auto-merge" on, the "Protect main" ruleset applied
    (`docs/ruleset-protect-main.json`, `docs/pipeline/client-onboarding-checklist.md`). Decide whether the repo moves to
    the `huston-logic` org (PROCESS rule 13).
 2. Hosting: connect Workers Builds to the repo in Huston Logic's Cloudflare account; the Worker is named
@@ -74,6 +76,8 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 12. Decide the privacy wording with Christian (`docs/TRACKING.md`, "Privacy page wording"), and whether the old workshop
     page on choice-jewelers.com links to the new site at launch.
 13. Start the design run (PROCESS rule 1): the home page and one inner page mocked up and approved, then the design built.
+    It also decides what the blocks cannot do today: the header "Book a workshop" button, the "by Choice Jewelers" link in
+    smaller type, and links inside Highlights and Q&A blocks.
 14. Optional, later: the owner's chat editor and uploads (`docs/EDITING.md`), and Cloudflare Web Analytics (on in the
     config, switched on in the dashboard).
 
