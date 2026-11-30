@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlockRenderer } from "@/blocks/BlockRenderer";
+import { Button } from "@/components/hl/Button";
+import { PageHero } from "@/components/hl/PageHero";
 import { PostArticle } from "@/components/hl/PostArticle";
+import { TextLink } from "@/components/hl/TextLink";
+import { bookCallHref } from "@/components/ui/BookCallButton";
 import { blog } from "@/content/blog";
+import { notFound as notFoundWords } from "@/content/contact";
 import { BLOG_PATH, extraPageNumbers, indexPath, postData, postPages, postPath } from "@/lib/blog";
 import { getItem, getItems } from "@/lib/collections";
 import { pageMetadata } from "@/lib/metadata";
@@ -38,9 +43,13 @@ function indexFor(number: number) {
   return { page, total };
 }
 
+/** A site with no blog page has no blog, but the build still needs the /blog address: it shows the "Page not found" words, noindex. */
+const noBlog = () => getPage(BLOG_PATH) === undefined;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const target = targetFor((await params).path);
   if (target === undefined) return {};
+  if (target.kind === "index" && noBlog()) return { title: { absolute: notFoundWords.title }, robots: { index: false, follow: false } };
   if (target.kind === "post") {
     const post = getItem("posts", target.slug);
     if (!post) return {};
@@ -66,6 +75,17 @@ export default async function BlogRoute({ params }: Props) {
     const post = getItem("posts", target.slug);
     if (!post) notFound();
     return <PostArticle post={post} />;
+  }
+  if (noBlog()) {
+    // Inside the site's own layout, so no header or footer of its own (the 404 page adds them itself, outside the layout).
+    return (
+      <PageHero title={notFoundWords.heading} intro={notFoundWords.body}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Button href="/">{notFoundWords.homeLabel}</Button>
+          <TextLink href={bookCallHref()}>{notFoundWords.callLabel}</TextLink>
+        </div>
+      </PageHero>
+    );
   }
   const { page } = indexFor(target.number);
   // Keyed by index page: moving between two pages gives fresh block wrappers, so each page gets its entrance.

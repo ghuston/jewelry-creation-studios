@@ -128,6 +128,8 @@ async function fillDetails(flow: Locator) {
   await flow.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
   await flow.getByLabel("Email", { exact: true }).fill("ada@example.org");
   await flow.getByLabel("Phone", { exact: false }).fill("555 0142");
+  // The booking form's own required questions come from src/content/forms/booking.json: fill each required one that is not above.
+  await flow.getByLabel("Which design are you making?", { exact: false }).fill("Stackable ring");
 }
 
 async function bookWorkshop(page: Page, flow: Locator) {

@@ -92,5 +92,11 @@ const giftCardThanks = ["/gift-cards/thanks"].filter(() => existsSync(join(proce
 /** The booking thank-you page is built only while booking is on (finish-build removes it otherwise), so it is listed only when the build in `out/` has it. */
 const bookingThanks = ["/booking/thanks"].filter(() => existsSync(join(process.cwd(), "out", "booking", "thanks.html")));
 
+/**
+ * The blog route always builds /blog (the build needs one address there). On a site with no blog page that file is the
+ * "Page not found" page, noindex, so the scans list it as a noindex page and only when the build in `out/` has it.
+ */
+const blogStandIn = pageRoutes.includes("/blog") ? [] : ["/blog"].filter(() => existsSync(join(process.cwd(), "out", "blog.html")));
+
 /** Real pages that stay out of the sitemap (noindex): the thanks page, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
-export const noindexRoutes = ["/contact/thanks", ...giftCardThanks, ...bookingThanks, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];
+export const noindexRoutes = ["/contact/thanks", ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];

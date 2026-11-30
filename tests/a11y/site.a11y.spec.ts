@@ -98,17 +98,17 @@ for (const path of pages) {
   });
 }
 
-test("/services has no violations with every FAQ answer open", async ({ page }, testInfo) => {
-  await page.goto("/services", { waitUntil: "networkidle" });
+test("/questions has no violations with every FAQ answer open", async ({ page }, testInfo) => {
+  await page.goto("/questions", { waitUntil: "networkidle" });
   const summaries = page.locator("details > summary");
   const count = await summaries.count();
-  expect(count, "Expected FAQ <details> on /services").toBeGreaterThan(0);
+  expect(count, "Expected FAQ <details> on /questions").toBeGreaterThan(0);
   for (let i = 0; i < count; i++) await summaries.nth(i).click();
   await expect(page.locator("details[open]")).toHaveCount(count);
   // Clicking the FAQs scrolled the page, so this is a scrolled pass: same single exception as above.
-  await expectNoViolations(page, "/services (all FAQs open)", {
+  await expectNoViolations(page, "/questions (all FAQs open)", {
     scrolled: true,
-    skipTargetSize: skipsTargetSizeWhenScrolled("/services", testInfo.project.name),
+    skipTargetSize: skipsTargetSizeWhenScrolled("/questions", testInfo.project.name),
   });
 });
 

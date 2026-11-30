@@ -98,15 +98,17 @@ function Form({ urlTopic }: { urlTopic: string | null }) {
       const value = data.get(field);
       return typeof value === "string" ? value : "";
     };
+    const has = (id: string) => definition.fields.some((field) => field.id === id);
     const answers: ContactInput = {
       need: needValue ?? "",
       topic,
       name: text("name"),
       email: text("email"),
       message: text("message"),
-      business: text("business"),
-      tools: text("tools"),
-      website: text("website"),
+      // A field the form file does not have is not sent: the Worker refuses keys the form does not define.
+      ...(has("business") ? { business: text("business") } : {}),
+      ...(has("tools") ? { tools: text("tools") } : {}),
+      ...(has("website") ? { website: text("website") } : {}),
       source: text("source"),
     };
 
