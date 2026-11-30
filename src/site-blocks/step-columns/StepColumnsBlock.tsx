@@ -27,7 +27,7 @@ export function StepColumnsBlock({ content, anchor, headingId }: BlockProps<Cont
         <ol role="list" className={`grid gap-7 lg:gap-9 ${COLUMNS[content.steps.length] ?? ""}`}>
           {content.steps.map((step, index) => (
             <li key={index} className="border-t border-hairline pt-4.5 md:pt-6.5">
-              <span aria-hidden="true" className="block font-display text-step text-gold">
+              <span aria-hidden="true" className="block font-display text-step text-gold-deep">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <p className="mt-4 text-item font-medium text-ink">

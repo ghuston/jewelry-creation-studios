@@ -112,13 +112,12 @@ test("/questions has no violations with every FAQ answer open", async ({ page },
   });
 });
 
-test("the open mobile menu has no violations", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "mobile", "The menu button only exists at phone width.");
+test("the open menu has no violations", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const button = page.locator("header button[aria-expanded]");
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
-  await expectNoViolations(page, "/ (mobile menu open)");
+  await expectNoViolations(page, "/ (menu open)");
 });
 
 test("known issues are still needed", async ({ page }, testInfo) => {

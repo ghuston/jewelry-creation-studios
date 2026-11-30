@@ -58,8 +58,9 @@
     font-weight: var(--hl-weight-display);
   }
 
-  /* A small uppercase heading is a label: Inter, not the heading face. */
-  :is(h2, h3).uppercase {
+  /* A small heading is a label: Inter, not the heading face, which is drawn for large sizes. */
+  :is(h2, h3).uppercase,
+  h3.text-item {
     --font-ui: var(--font-text);
     --font-weight-semibold: 500;
   }

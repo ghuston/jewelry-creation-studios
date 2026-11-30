@@ -18,6 +18,8 @@ export type CuratedFont = {
   keepVariable?: true;
   /** The one weight this font is drawn at in its role, when that is not the role's own weights in DESIGN_FACES. */
   weight?: number;
+  /** One optical size to pin instead of loading the whole opsz axis (about half the file). Only for a font drawn large. */
+  opsz?: number;
 };
 
 /**
@@ -34,7 +36,7 @@ export const CURATED_FONTS: Record<FontRole, CuratedFont[]> = {
     { id: "dm-sans", family: "DM Sans", label: "DM Sans" },
     { id: "plus-jakarta-sans", family: "Plus Jakarta Sans", label: "Plus Jakarta Sans" },
     { id: "fraunces", family: "Fraunces", label: "Fraunces" },
-    { id: "newsreader", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300 },
+    { id: "newsreader", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300, opsz: 60 },
   ],
   body: [
     { id: "inter", family: "Inter", label: "Inter" },
@@ -51,7 +53,7 @@ export const CURATED_FONTS: Record<FontRole, CuratedFont[]> = {
     { id: "fraunces", family: "Fraunces", label: "Fraunces", axes: ["opsz"], keepVariable: true },
     { id: "lora", family: "Lora", label: "Lora" },
     { id: "playfair-display", family: "Playfair Display", label: "Playfair Display" },
-    { id: "newsreader-light", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300 },
+    { id: "newsreader-light", family: "Newsreader", label: "Newsreader (light)", axes: ["opsz"], weight: 300, opsz: 60 },
   ],
 };
 
@@ -102,7 +104,7 @@ export function requestFor(role: FontRole, font: CuratedFont, data: AxisData): s
   const axes = (font.axes ?? []).map((tag) => {
     const axis = data.axes?.find((entry) => entry.tag === tag);
     if (!axis) throw new Error(`${font.family} has no ${tag} axis`);
-    return [tag, `${axis.min}..${axis.max}`] as const;
+    return [tag, tag === "opsz" && font.opsz !== undefined ? String(font.opsz) : `${axis.min}..${axis.max}`] as const;
   });
   const sorted = [...axes, ["wght", String(weight)] as const].sort(([a], [b]) => {
     const aLower = a.charCodeAt(0) > 96;

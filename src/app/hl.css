@@ -22,6 +22,8 @@
   --hl-fs-quote: 24px;
 
   /* Gallery: the closing band, the photo bands and the footer. Fixed values, outside the 13 brand tokens. */
+  /* The step numerals: the gold taken far enough toward the gold text color to reach 3:1 on the surface band. */
+  --hl-gold-deep: color-mix(in srgb, var(--hl-green-edge) 70%, var(--hl-green));
   --hl-dark: #0b0b0b;
   --hl-paper: #f4f3f0;
   --hl-mist: #b4b7bb;
@@ -68,6 +70,7 @@
   --color-rust: var(--hl-rust);
   --color-hairline: var(--hl-line);
   --color-gold: var(--hl-green-edge);
+  --color-gold-deep: var(--hl-gold-deep);
   --color-dark: var(--hl-dark);
   --color-paper: var(--hl-paper);
   --color-mist: var(--hl-mist);
@@ -102,7 +105,7 @@
   --text-fact: clamp(24px, 2.1vw, 30px);
   --text-fact--line-height: 1.1;
   --text-fact--letter-spacing: -0.015em;
-  --text-kicker: clamp(19px, 1.8vw, 26px);
+  --text-kicker: clamp(24px, 1.8vw, 26px);
   --text-kicker--line-height: 1.3;
   --text-eyebrow: 11px;
   --text-eyebrow--line-height: 1.4;
@@ -244,6 +247,14 @@
 
   .text-question {
     --font-weight-semibold: var(--hl-weight-strong);
+  }
+
+  /* Figures and small panel headings that are paragraphs in the template's blocks take the heading face too. */
+  .text-h3,
+  .text-card-title {
+    --font-ui: var(--font-display);
+    --font-weight-bold: var(--hl-weight-display);
+    font-family: var(--font-display);
   }
 
   /* A form field sits on the surface color; its border stays the muted text color, because a hairline is under 3:1. */
@@ -494,9 +505,24 @@
     min-height: clamp(560px, calc(100svh - var(--hl-header)), 800px);
   }
 
+  /* Two veils: a light one over the whole photo, and a dark one that belongs to the words, so it covers exactly them at any
+     width or text size. Together they keep white at 4.5:1 and large gold at 3:1 on the brightest photo. */
   .hl-hero-veil {
-    background:
-      linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 86%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 64%, transparent) 60%, color-mix(in srgb, var(--hl-dark) 12%, transparent) 100%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 30%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 12%, transparent) 70%);
+  }
+
+  .hl-hero-words {
+    isolation: isolate;
+  }
+
+  .hl-hero-words::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -240px auto -80px 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background: linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 82%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 68%, transparent) calc(100% - 240px), color-mix(in srgb, var(--hl-dark) 34%, transparent) calc(100% - 130px), color-mix(in srgb, var(--hl-dark) 10%, transparent) calc(100% - 50px), color-mix(in srgb, var(--hl-dark) 0%, transparent) 100%);
   }
 
   .hl-photo-band {
@@ -560,18 +586,18 @@
       min-height: clamp(600px, calc(100svh - var(--hl-header)), 940px);
     }
 
-    .hl-hero-veil {
-      background:
-        linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 90%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 74%, transparent) 30%, color-mix(in srgb, var(--hl-dark) 40%, transparent) 60%, color-mix(in srgb, var(--hl-dark) 10%, transparent) 100%),
-        linear-gradient(90deg, color-mix(in srgb, var(--hl-dark) 62%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 50%, transparent) 30%, color-mix(in srgb, var(--hl-dark) 0%, transparent) 60%);
+    .hl-hero-words::before {
+      mask-image: linear-gradient(90deg, rgb(0 0 0) 60%, rgb(0 0 0 / 45%) 92%);
     }
 
     .hl-photo-band {
       min-height: 640px;
     }
 
+    /* The gutter plus the 480px words at full strength, whatever the width. */
     .hl-band-veil {
-      background: linear-gradient(90deg, color-mix(in srgb, var(--hl-veil) 84%, transparent) 0%, color-mix(in srgb, var(--hl-veil) 66%, transparent) 42%, color-mix(in srgb, var(--hl-veil) 5%, transparent) 78%);
+      --hl-band-words: calc(max(0px, (100vw - 1280px) / 2) + 56px + 480px);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--hl-veil) 84%, transparent) 0%, color-mix(in srgb, var(--hl-veil) 70%, transparent) var(--hl-band-words), color-mix(in srgb, var(--hl-veil) 5%, transparent) calc(var(--hl-band-words) + 440px));
     }
 
     .hl-feature-frame {
@@ -605,6 +631,82 @@
       padding-inline: 7vw 6vw;
     }
   }
+}
+
+/* The catalog, quote, booking and gift certificate flows (src/blocks/library and components/hl) in this look: numbered
+   steps between hairlines, square chips and cards, and the estimate in the headline face under a black rule. Styled by structure, so the template's files stay as they are; if a template update moves a step, its number goes
+   and nothing else changes. */
+@layer components {
+  [data-block="booking"] .hl-js-only > .space-y-8,
+  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 {
+    counter-reset: step;
+  }
+
+  [data-block="booking"] .hl-js-only > .space-y-8 > :is(fieldset, [role="group"], section, form),
+  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > * {
+    counter-increment: step;
+  }
+
+  [data-block="booking"] .hl-js-only > .space-y-8 > fieldset > legend::before,
+  [data-block="booking"] .hl-js-only > .space-y-8 > [role="group"] > p:first-child::before,
+  [data-block="booking"] .hl-js-only > .space-y-8 > :is(section, form) > h3::before,
+  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > fieldset > legend::before,
+  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > div > label:first-child::before {
+    content: counter(step, decimal-leading-zero) / "";
+    display: inline-block;
+    margin-right: 12px;
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--hl-rust);
+  }
+
+  [data-block="booking"] .hl-js-only > .space-y-8 > form {
+    border-color: var(--hl-ink);
+  }
+}
+
+/* Outside the layers, so these win over the utilities the template's markup carries. */
+[data-block="booking"] .hl-js-only > .space-y-8 > fieldset > legend,
+[data-block="booking"] .hl-js-only > .space-y-8 > [role="group"] > p:first-child,
+[data-block="booking"] .hl-js-only > .space-y-8 > :is(section, form) > h3,
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > fieldset > legend,
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > div > label:first-child {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > * + * {
+  margin-top: 28px;
+  border-top: 1px solid var(--hl-line);
+  padding-top: 28px;
+}
+
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > div:has(> div > p[aria-live]) {
+  border-top-color: var(--hl-ink);
+}
+
+/* On a piece's page the request for a quote is the second action; "Book this design" under it is the first. */
+.hl-item .hl-js-only button[aria-expanded].rounded-btn {
+  background: var(--hl-white);
+  box-shadow: inset 0 0 0 1px var(--hl-ink);
+  color: var(--hl-ink);
+}
+
+/* A legend inside its box, not on its border. */
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > fieldset > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > fieldset > legend + * {
+  clear: both;
+  margin-top: 0;
 }
 
 /* The hero's crossfade: the page's one focal animation. Three photos share an 18 second loop, a third of it each. The first

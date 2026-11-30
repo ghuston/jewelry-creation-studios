@@ -42,7 +42,6 @@ export function HeroSlides({ slides }: { slides: readonly Slide[] }) {
                 alt={slide.image.alt}
                 width={1800}
                 height={1200}
-                decoding="async"
                 fetchPriority={index === 0 ? "high" : "low"}
                 onLoad={index === 0 ? undefined : () => setArrived((count) => count + 1)}
                 className={`size-full object-cover ${FOCUS[slide.image.focus ?? "center"]}`}
@@ -57,7 +56,7 @@ export function HeroSlides({ slides }: { slides: readonly Slide[] }) {
           type="button"
           onClick={() => setPaused(!paused)}
           aria-label={paused ? siteBlockWords.playPhotos : siteBlockWords.pausePhotos}
-          className="hl-slides-toggle absolute right-5.5 top-5.5 z-10 grid size-11 cursor-pointer place-items-center bg-dark/60 text-white focus-visible:outline-white md:right-6.5"
+          className="hl-slides-toggle absolute right-5.5 top-5.5 z-10 grid size-11 cursor-pointer place-items-center border border-white/40 bg-dark/60 text-white focus-visible:outline-white md:right-6.5"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
             <path d={paused ? "M8 5l11 7-11 7z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"} />

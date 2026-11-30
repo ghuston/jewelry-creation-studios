@@ -117,7 +117,7 @@ test("only the accent and a font with its own weight pin a weight, and every cur
   );
   const light = CURATED_FONTS.display.find((font) => font.id === "newsreader");
   assert.ok(light);
-  assert.equal(requestFor("display", light, data.Newsreader), "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&display=swap");
+  assert.equal(requestFor("display", light, data.Newsreader), "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@60,300&display=swap");
 });
 
 test("fontsModule keeps the export names and CSS variables whatever the choice", () => {

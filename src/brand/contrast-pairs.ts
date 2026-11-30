@@ -43,6 +43,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "ink2", bg: "white", min: 3, where: "form field border and unselected choice chip border on white" },
   { fg: "green", bg: "silver", min: 4.5, where: "eyebrow text, text links and step numbers on the page background" },
   { fg: "green", bg: "white", min: 4.5, where: "links and eyebrow text on white cards" },
+  { fg: "green", bg: "silver2", min: 4.5, where: "eyebrow text on the surface band" },
   { fg: "green", bg: "silver", min: 3, where: "list dot on the page background" },
   { fg: "silver", bg: "ink", min: 4.5, where: "primary button label, selected choice chip label, the site notice's text, link and (in silver) its focus ring, and the podcast player's provider name" },
   { fg: "green", bg: "tint", min: 4.5, where: "the date on a post card's tint panel (no photo)" },

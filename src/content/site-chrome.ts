@@ -4,6 +4,8 @@
  */
 export const siteChrome = {
   byline: "by Choice Jewelers",
+  /** Read out after the name on the wordmark, which links home. */
+  homeLabel: "home",
   menuPanelLabel: "Main",
   /** The two standing links at the right of the header. On a phone the button shows only its first word; the rest is read out. */
   prices: { label: "Designs and prices", href: "/designs" },
