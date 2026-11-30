@@ -18,10 +18,10 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   `src/content/google-rating.json`. It is never in structured data.
 - **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales
   (`selling: false`). Tags (GA4, Google Ads, Meta) have no IDs.
-- **Catalog:** 324 designs from Christian's export are in as drafts (`src/content/collections/catalog/`, photos in
+- **Catalog:** 324 designs from Christian's export are in and set live (`src/content/collections/catalog/`, photos in
   `public/images/catalog/`: 1,220 photos, each with a card). Five filters (`catalog.json`); two option groups, metal and
   stones, with an amount per design for each choice (`pricing.json`); each design's base price is the $249 workshop fee.
-  Two designs use metal only. Drafts do not show on the live site. The mapping used is `docs/catalog-import-mapping.json`;
+  Two designs use metal only. They show on `/designs` once this is merged (Grant asked for live, 2026-11-30). The mapping used is `docs/catalog-import-mapping.json`;
   the raw export stays in `choice-jewelers-catalog/` (git ignores it through the `.gitignore` inside that folder; it
   holds customer names, so never delete that file).
 - **Not live:** Workers Builds is connected (seen on the design PR, 2026-11-30), so a merge into `main` deploys to the
@@ -77,9 +77,9 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 9. Tag IDs: GA4, Google Ads (account ID and the Lead and Purchase labels) and the Meta Pixel. Put them in
    `site.config.ts`, test each tag, then update the privacy page (`docs/TRACKING.md`, "Set up one site", steps 1 to 11;
    `docs/LAUNCH-CHECKLIST.md` D12 to D15).
-10. The catalog: the 324 designs are in as drafts. Look at them on a preview (drafts show outside production), decide which
-    go live and set their status (by the owner's chat editor, or `status` in each file), then one real quote on the preview
-    (`docs/EDITING.md`, "Catalog"). The repo grew by about 81 MB of photos; decide whether that is acceptable before launch.
+10. The catalog: the 324 designs are live. Look at `/designs` on the preview, have Christian check the prices (D-32's 10K
+    amount of $249 looks high), then one real quote on the preview (`docs/EDITING.md`, "Catalog"). To hide a design, set it
+    to archived (the owner's chat editor, or `status` in its file). The repo grew by about 81 MB of photos; decide whether that is acceptable before launch.
 11. Christian: answer every placeholder, confirm the booking numbers above, approve the copy and the tagline, and confirm
     the Google rating and count (they change; `src/content/google-rating.json`).
 12. Photos from Christian. Three stock photos (Unsplash) stand in, cropped into 14 files in `public/images/stock/`: the torch,
@@ -98,7 +98,7 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 - Home shows Choice Jewelers' Google rating (4.9, 90 reviews) and says whose reviews they are.
 - Bookings, gift certificate sales and payments are off until the calendar and Stripe are connected and tested.
 - Gift certificates are $249 (one workshop) and $498 (workshop for two), with no expiry.
-- 324 designs are imported as drafts; an estimate is the $249 workshop fee plus an amount for the metal and one for the stones.
+- 324 designs are imported and live; an estimate is the $249 workshop fee plus an amount for the metal and one for the stones.
 - A sterling silver ring with no stones has no materials charge (the deck said "with cubic zirconia"; fixed).
 - Stock photos stand in for Christian's; the site cannot launch while any remain.
 
@@ -107,7 +107,7 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 
 Live-site change, autonomous, one Sonnet session inline (`superpowers:executing-plans`), one PR.
 - Ported template PR 42 (per-piece amounts that add to the base price) first; STATUS.md left out of the port.
-- Imported 324 designs as drafts with 1,220 photos (`docs/catalog-import-mapping.json`); none skipped. The site's estimate
+- Imported 324 designs with 1,220 photos, first as drafts, then set live at Grant's word (`docs/catalog-import-mapping.json`); none skipped. The site's estimate
   equals the CSV's figure for all 3,872 metal and stone combinations. Five filters, metal and stones groups.
 - Copy fix: "a sterling silver ring with no stones has no materials charge" in the deck and on three pages. The deck is in
   `incoming/`, which git ignores, so only the three pages are in the PR.
