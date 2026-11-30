@@ -18,7 +18,7 @@ export function SlideshowHeroBlock({ content, anchor, headingId, primary }: Bloc
           <p className="font-voice text-kicker italic text-gold">
             <Text>{content.kicker}</Text>
           </p>
-          <Heading id={headingId} className="mt-3.5 max-w-headline text-hero">
+          <Heading id={headingId} className="mt-3.5 max-w-headline text-wrap text-hero">
             <Text>{content.title}</Text>
             {content.titleAccent ? (
               <>

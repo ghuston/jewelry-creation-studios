@@ -47,7 +47,7 @@ export function facts(deps: BookingDeps, booking: Booking): Facts {
 const notes = (booking: Booking): string[] => booking.answers.map((answer) => `${answer.label}: ${answer.text}`);
 /**
  * The answers the visitor's own email may repeat: those of choice questions, whose text can only be one of the form's
- * options. What a person types never goes back out, because the address on a booking can be anyone's.
+ * options. What a person types in an answer never goes back out, because the address on a booking can be anyone's.
  */
 function choices(deps: BookingDeps, booking: Booking): string[] {
   return booking.answers.flatMap(({ label, text }) => {

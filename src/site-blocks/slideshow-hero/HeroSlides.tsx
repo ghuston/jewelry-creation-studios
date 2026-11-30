@@ -11,7 +11,7 @@ export type Slide = { image: SlideImage; phone?: SlideImage };
 /**
  * The hero's photos. The first is in the HTML and asked for first. The others are added only once the page has loaded,
  * and the crossfade (hl-signature-slideshow in hl.css) starts only when both have arrived, so a photo that fails leaves
- * the first one standing. Under reduced motion the others are never fetched. The button pauses and resumes.
+ * the first one standing. Only the first photo is announced; the others come and go behind it. Under reduced motion the others are never fetched. The button pauses and resumes.
  */
 export function HeroSlides({ slides }: { slides: readonly Slide[] }) {
   const [rest, setRest] = useState(false);
@@ -40,6 +40,7 @@ export function HeroSlides({ slides }: { slides: readonly Slide[] }) {
               <img
                 src={slide.image.src}
                 alt={slide.image.alt}
+                aria-hidden={index > 0 ? "true" : undefined}
                 width={1800}
                 height={1200}
                 fetchPriority={index === 0 ? "high" : "low"}
@@ -56,7 +57,7 @@ export function HeroSlides({ slides }: { slides: readonly Slide[] }) {
           type="button"
           onClick={() => setPaused(!paused)}
           aria-label={paused ? siteBlockWords.playPhotos : siteBlockWords.pausePhotos}
-          className="hl-slides-toggle absolute right-5.5 top-5.5 z-10 grid size-11 cursor-pointer place-items-center border border-white/40 bg-dark/60 text-white focus-visible:outline-white md:right-6.5"
+          className="hl-slides-toggle absolute right-5.5 top-5.5 z-10 grid size-11 cursor-pointer place-items-center border border-white/40 bg-dark/80 text-white focus-visible:-outline-offset-4 focus-visible:outline-white md:right-6.5"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="currentColor">
             <path d={paused ? "M8 5l11 7-11 7z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"} />

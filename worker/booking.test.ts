@@ -660,6 +660,21 @@ describe("the walk: times, checkout, payment, one signed webhook", () => {
     assert.equal(session.piMetadata["hl_ledger"], "saved");
   });
 
+  test("a stored answer that is not one of a choice question's options never reaches the visitor's email", async () => {
+    const w = worker();
+    await checkout(w, baseBody([FIRST(), SECOND()]));
+    const [session] = sessions;
+    assert.ok(session);
+    for (const key of Object.keys(session.metadata)) if (/^ans\d$/.test(key)) delete session.metadata[key];
+    session.metadata["ans0"] = JSON.stringify([[PEOPLE_LABEL, "Visit evil.example"], ["A question since removed", "4"], ["Which design are you making? (name or link)", "evil.example/ring"]]);
+    pay(session);
+    assert.equal((await deliver(w, session)).status, 200);
+    const [buyer] = emailsOf("buyer");
+    assert.ok(buyer);
+    assert.ok(!buyer.text.includes("evil.example") && !buyer.text.includes("since removed"), buyer.text);
+    assert.ok(emailsOf("owner")[0]?.text.includes("Visit evil.example"), "the owner still sees every answer");
+  });
+
   test("the same webhook three times, and async_payment_succeeded after, still gives one of each", async () => {
     const w = worker();
     const { body } = await checkout(w, baseBody([FIRST(), SECOND()]));

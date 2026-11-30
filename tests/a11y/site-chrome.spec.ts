@@ -61,6 +61,27 @@ test.describe("the menu panel", () => {
   });
 });
 
+test("the menu button, wordmark and booking button never overlap", async ({ page }) => {
+  for (const width of [320, 360, 390, 768, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const boxes = [menuButton(page), page.locator("header a[href='/']"), page.locator("header > div > div").last().locator("a").last()];
+    const [menu, wordmark, book] = await Promise.all(boxes.map((box) => box.boundingBox()));
+    expect(menu && wordmark && menu.x + menu.width <= wordmark.x, `menu and wordmark at ${width}`).toBe(true);
+    expect(wordmark && book && wordmark.x + wordmark.width <= book.x, `wordmark and button at ${width}`).toBe(true);
+  }
+});
+
+test("without JavaScript there is no dead menu button, and the footer lists the pages", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(menuButton(page)).toBeHidden();
+  await expect(page.locator("footer a[href='/workshop']")).toBeVisible();
+  await expect(page.locator(".hl-slide")).toHaveCount(1);
+  await context.close();
+});
+
 test.describe("the hero slideshow", () => {
   test("has a pause button that stops and starts it", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference", baseURL });

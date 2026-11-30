@@ -10,15 +10,17 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 - **Site:** jewelrycreationstudios.com, a client site of Christian Watts (Choice Jewelers), made from
   `huston-logic/site-template`. Repo `ghuston/jewelry-creation-studios` (PROCESS rule 13 says client repos live in the
   `huston-logic` org: moving it there is a Needs Grant item).
-- **Built:** setup and words only, in a plain placeholder look (white, black, one gold accent, the template's fonts).
-  No design is picked yet (PROCESS rule 1), so a design run comes next. Ten pages from existing blocks: Home,
-  The Workshop, Designs, Wedding Bands, Gift Certificates, Book, Questions, About, Contact, Privacy. Build input:
-  `incoming/copy-deck.md`. Voice: `docs/VOICE-GUIDE.md`.
+- **Built:** ten pages in the approved design, "Final 1 · Gallery" (`docs/STYLE-GUIDE.md`): Home, The Workshop, Designs,
+  Wedding Bands, Gift Certificates, Book, Questions, About, Contact, Privacy. Words: the design-run message for Home,
+  `incoming/copy-deck.md` for the rest. Voice: `docs/VOICE-GUIDE.md`. Nine blocks of this site's own are in
+  `src/site-blocks/`; the header and footer are in `src/components/site/`.
+- **Google rating:** 4.9 and 90 reviews, Choice Jewelers', shown in Home's facts row. The one place to update it is
+  `src/content/google-rating.json`. It is never in structured data.
 - **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales
   (`selling: false`). The catalog has settings and no designs. Tags (GA4, Google Ads, Meta) have no IDs.
 - **Not live:** nothing is deployed. Workers Builds, the domain, email and every account are still to do.
-- **Launch gate:** `npm run check:placeholders` fails on purpose. 17 `[[placeholders]]` wait on Christian, plus the
-  Turnstile site key. Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
+- **Launch gate:** `npm run check:placeholders` fails on purpose. 16 `[[placeholders]]` wait on Christian, plus the
+  Turnstile site key and 15 uses of the stock photos (the gate fails while any content file uses `public/images/stock/`). Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
   cannot see them: the booking start times (11 AM to 7 PM), the 30-minute gap, the 90 days ahead and Christian's holiday
   dates. They are set to the deck's values in `src/content/booking.json` and must be confirmed.
 - **Booking and payments, as set:** both services are priced at $249 per ring, but their payment is "nothing online, the
@@ -28,12 +30,14 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   the content check refuses a live page with either while booking and payments are off. Add each block when its feature
   is on (`docs/BOOKING.md`, `docs/PAYMENTS.md`).
 
-- **Gaps for the design run (a block or component cannot do them today):** the header has no "Book a workshop" button
-  and no "by Choice Jewelers" link in smaller type; the footer line "Jewelry Creation Studios is part of Choice Jewelers"
-  is plain text; Highlights items and Q&A blocks cannot carry links, so the deck's links to /wedding-bands,
-  /gift-certificates, /questions and "Ask about a custom design" are missing. Do not deploy publicly yet: `/book` and
-  `/gift-certificates` describe actions their pages cannot do until booking and payments are on, and `/designs` shows no
-  designs until the catalog is imported.
+- **Gaps for the design run:** closed. The header has the "Book a workshop" button; the footer line links to Choice
+  Jewelers; the tiles, the questions block and the custom-design section carry their links. One is explained, not built:
+  "by Choice Jewelers" under the wordmark is part of the link home (as in the mockup), so the link to
+  choice-jewelers.com is the footer's. Do not deploy publicly yet: `/book` and `/gift-certificates` describe actions
+  their pages cannot do until booking and payments are on, and `/designs` shows no designs until the catalog is imported.
+- **Booking question:** "How many people are coming?" (1 to 6, required) is in the booking form; it never changes the
+  price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The template still calls the ring
+  count "party" in the calendar title ("party of 3") and in the Sheet's "Party size" column: there it means rings.
 
 ## Needs Grant
 
@@ -71,39 +75,47 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
     their exact prices, import the designs, then one real quote on the preview (`docs/EDITING.md`, "Catalog"). Today
     `catalog.json` holds four filters taken from the deck and `pricing.json` has no option groups, because the Airtable
     data is not in the repo.
-11. Christian: answer every placeholder, confirm the booking numbers above, approve the copy and the tagline, send photos
-    (finished pieces, people at the bench, the pour, the studio, a portrait).
-12. Decide the privacy wording with Christian (`docs/TRACKING.md`, "Privacy page wording"), and whether the old workshop
-    page on choice-jewelers.com links to the new site at launch.
-13. Start the design run (PROCESS rule 1): the home page and one inner page mocked up and approved, then the design built.
-    It also decides what the blocks cannot do today: the header "Book a workshop" button, the "by Choice Jewelers" link in
-    smaller type, and links inside Highlights and Q&A blocks.
+11. Christian: answer every placeholder, confirm the booking numbers above, approve the copy and the tagline, and confirm
+    the Google rating and count (they change; `src/content/google-rating.json`).
+12. Photos from Christian. Three stock photos (Unsplash) stand in, cropped into 14 files in `public/images/stock/`: the torch,
+    the bench and the two gold bands. They are on Home (hero, features, tiles, gift band, closing) and About. The sizes to
+    replace are in `docs/BLOCKS.md` (hero: a 3:2 and a 4:5 for phones; features 1:1; tiles 4:5; bands 16:9).
+13. Decide the privacy wording with Christian (`docs/TRACKING.md`, "Privacy page wording"); it should now also mention that a
+    booking asks how many people are coming. Decide whether the old workshop page on choice-jewelers.com links here.
 14. Optional, later: the owner's chat editor and uploads (`docs/EDITING.md`), and Cloudflare Web Analytics (on in the
     config, switched on in the dashboard).
 
 ## For the master
 
-- Jewelry Creation Studios is set up and written, in a plain placeholder look; the design run follows.
+- The approved Gallery design is built on all ten pages of Jewelry Creation Studios.
 - Workshop prices are $249 per ring, paid in full online at booking once Stripe is connected; materials are paid at the studio.
+- Booking now asks how many people are coming (1 to 6); the price still follows the number of rings.
+- Home shows Choice Jewelers' Google rating (4.9, 90 reviews) and says whose reviews they are.
 - Bookings, gift certificate sales and payments are off until the calendar and Stripe are connected and tested.
 - Gift certificates are $249 (one workshop) and $498 (workshop for two), with no expiry.
 - The catalog is empty until Christian's design data is imported; the page builds without it.
+- Stock photos stand in for Christian's; the site cannot launch while any remain.
 
-## Last run: Setup and content (2026-11-30)
 
-Site build, autonomous, one Sonnet session inline (`superpowers:executing-plans`), one PR. PROCESS rule 1 (design first) was
-set aside by Grant for this run: setup and words first, design after.
-- Settings from the deck, the voice guide, ten pages from existing blocks, booking, gift card, catalog and pricing
-  settings, the template's sample pages and items removed, structured data with the address and phone.
-- Found on the way, all fixed: the contact form sent fields the Worker refuses once the form file loses them, so no note
-  could have been sent; `/blog` on a site with no blog built a page with two main landmarks; the launch gate misread the
-  opening-hours arrays as placeholders. Tests that pinned the template's own content now use fixtures.
-- Checks run: `check:fast`, the build, `test:a11y` and `test:lighthouse` all pass; `check:placeholders` fails on purpose.
+## Last run: The Gallery design (2026-11-30)
+
+Site build, autonomous, one Opus session inline (`superpowers:executing-plans`), one PR. Plan:
+`docs/superpowers/plans/2026-11-30-gallery-design.md`. Screenshots beside the mockups: `docs/design/`.
+- Tokens, Newsreader 300 (roman and italic) and DM Mono, square corners; header with a menu panel, black footer; nine site
+  blocks; Home's new words; the inner pages restyled; the catalog, quote, booking and gift blocks restyled by CSS; "Book this
+  design"; the people question; a launch gate for stock photos.
+- Reviews: code, accessibility and security once each, then the design critique from screenshots. Fixed: stars that always
+  drew full, a menu that could reopen on Back, a dead menu button without JavaScript, header overlap under 360px, a focus ring
+  that could vanish on a bright photo, forced colors, 36px footer links, an email guard test.
+- Rules that beat the design: gold text over photos (veils are darker), the numerals (a deeper gold), field borders, a hero
+  that fits the screen, no sticky price panel. The full list is in the PR.
+- Checks: `check`, 212 browser accessibility tests and Lighthouse pass (Home 92 for speed, About 96, every other page 100).
+  Accessibility and Lighthouse ran on port 4830, because another project held 4822.
 - New dependencies: none.
 
 | Measure | This run |
 |---|---|
-| Wall-clock time | about 1 hour (09:33 to about 10:30, PR open) |
-| Commits | 5 |
-| Time in checks | about 15 minutes (`check:fast` 3 times, 4 builds, `test:a11y` 3 times, Lighthouse once) |
+| Wall-clock time | about 1 hour 5 minutes (13:06 to 14:10, one short stop for the zip) |
+| Commits | 3 |
+| Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
 | Time waiting on CI | 0 (PR not yet open) |

@@ -124,7 +124,7 @@
   --text-byline: 9px;
   --text-byline--line-height: 1;
   --text-byline--letter-spacing: 0.34em;
-  --text-wordmark: clamp(17px, 5.5vw, 22px);
+  --text-wordmark: clamp(15px, 9.2vw - 14px, 22px);
   --text-wordmark--line-height: 1;
   --text-wordmark--letter-spacing: -0.015em;
   --text-wordmark-wide: 28px;
@@ -245,6 +245,11 @@
     font-weight: var(--hl-weight-display);
   }
 
+  /* Only weight 300 of the display face is loaded, so strong text inside it stays 300 rather than being faked. */
+  .font-display strong {
+    font-weight: inherit;
+  }
+
   .text-question {
     --font-weight-semibold: var(--hl-weight-strong);
   }
@@ -270,7 +275,7 @@
     text-transform: uppercase;
   }
 
-  /* The header's menu panel (HeaderNav): grid rows animate from 0fr to 1fr. Opening takes --duration-panel and closing
+  /* The header's menu panel (SiteMenu): grid rows animate from 0fr to 1fr. Opening takes --duration-panel and closing
      --duration-feedback, because a transition uses the timing of the state it is moving to. */
   .panel {
     display: grid;
@@ -296,6 +301,11 @@
   .panel > .panel-inner {
     min-height: 0;
     overflow: hidden;
+  }
+
+  /* Without JavaScript the button could open nothing, so it is not shown; the footer lists every page. */
+  html:not(.js) .hl-menu-button {
+    visibility: hidden;
   }
 
   /* The menu hangs under the header, over the page, and scrolls inside itself on a short screen. */
@@ -643,7 +653,7 @@
   }
 
   [data-block="booking"] .hl-js-only > .space-y-8 > :is(fieldset, [role="group"], section, form),
-  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > * {
+  :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > :is(fieldset, div:has(> label:first-child)) {
     counter-increment: step;
   }
 
@@ -792,11 +802,11 @@
 
 @keyframes hl-feature-drift {
   from {
-    transform: translateY(-7%);
+    transform: translateY(-6.8%);
   }
 
   to {
-    transform: translateY(7%);
+    transform: translateY(6.8%);
   }
 }
 
@@ -820,6 +830,22 @@
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+/* Forced colors (Windows contrast themes) drops shadows, which draw this design's hairlines and standing underlines. */
+@media (forced-colors: active) {
+  .hl-link .hl-u {
+    text-decoration: underline;
+  }
+
+  .hl-header,
+  .hl-menu[data-open="true"] {
+    border-bottom: 1px solid;
+  }
+
+  .shadow-card {
+    border: 1px solid;
   }
 }
 

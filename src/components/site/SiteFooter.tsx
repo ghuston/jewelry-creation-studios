@@ -9,13 +9,13 @@ import { getMenu } from "@/lib/pages";
 import { getBusiness } from "@/lib/settings";
 import { Wordmark } from "./Wordmark";
 
-const linkClass = "inline-flex min-h-11 items-center font-ui text-small text-paper [--hl-u-color:var(--hl-paper)] focus-visible:outline-white md:min-h-9";
+const linkClass = "inline-flex min-h-11 items-center font-ui text-small text-paper [--hl-u-color:var(--hl-paper)] focus-visible:outline-white";
 
 type FooterLink = { label: string; href: string };
 
 function LinkColumn({ links }: { links: readonly FooterLink[] }) {
   return (
-    <ul>
+    <ul role="list">
       {links.map((link) => (
         <li key={link.href}>
           <HlLink href={link.href} className={linkClass}>
@@ -42,7 +42,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-dark pb-9 pt-14 text-paper md:pb-11 md:pt-22">
       <Container>
-        <div className="grid gap-x-12 gap-y-8 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <Wordmark place="footer" />
             <address className="mt-5 text-small leading-7 text-mist not-italic">
@@ -59,7 +59,7 @@ export function SiteFooter() {
               </HlLink>
             </p>
           </div>
-          <nav aria-label={chrome.footerNavLabel} className="grid gap-y-8 sm:grid-cols-2 sm:gap-x-12 lg:col-span-3 lg:grid-cols-3">
+          <nav aria-label={chrome.footerNavLabel} className="grid gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:col-span-3 lg:gap-x-12">
             <LinkColumn links={pages.slice(0, half)} />
             <LinkColumn links={[...pages.slice(half), ...getMenu("footer")]} />
             <LinkColumn links={reach} />

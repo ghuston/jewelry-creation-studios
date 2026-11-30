@@ -43,6 +43,8 @@
     font-size: var(--hl-fs-body);
     line-height: 1.6;
     font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* A heading draws in Newsreader at its one loaded weight, whatever weight utility a template block names. */
@@ -63,6 +65,7 @@
   h3.text-item {
     --font-ui: var(--font-text);
     --font-weight-semibold: 500;
+    --font-weight-bold: 500;
   }
 
   b,

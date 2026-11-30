@@ -1,3 +1,5 @@
+import { siteBlockWords } from "../content/site-blocks.ts";
+
 /** The Google rating shown in the facts row (src/content/google-rating.json, the one place to update it). Never structured data. */
 export type GoogleRating = { rating: number; reviews: number; business: string };
 
@@ -5,7 +7,7 @@ export type GoogleRating = { rating: number; reviews: number; business: string }
 export function ratingView({ rating, reviews, business }: GoogleRating): { value: string; label: string; share: number } {
   return {
     value: rating.toFixed(1),
-    label: `on Google: ${business}, ${reviews} ${reviews === 1 ? "review" : "reviews"}`,
+    label: siteBlockWords.googleRating(business, reviews),
     share: Math.round(rating * 20) / 100,
   };
 }

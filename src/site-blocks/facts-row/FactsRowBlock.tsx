@@ -18,7 +18,7 @@ export function FactsRowBlock({ content, anchor, headingId }: BlockProps<Content
   return (
     <section id={anchor} aria-label={siteBlockWords.factsLabel} className="scroll-mt-24 border-b border-hairline bg-silver-2">
       <Container className="py-1.5 lg:py-2.5">
-        <ul className={`grid grid-cols-2 gap-x-4 lg:gap-x-0 ${total > 4 ? "lg:grid-cols-5" : total === 4 ? "lg:grid-cols-4" : total === 3 ? "lg:grid-cols-3" : ""}`}>
+        <ul role="list" className={`grid grid-cols-2 gap-x-4 lg:gap-x-0 ${total > 4 ? "lg:grid-cols-5" : total === 4 ? "lg:grid-cols-4" : total === 3 ? "lg:grid-cols-3" : ""}`}>
           {google ? (
             <li className={itemClass}>
               <p className={`${valueClass} flex flex-wrap items-center gap-x-2`}>
