@@ -79,10 +79,11 @@ export class FakeAssets implements AssetsLike {
   }
 }
 
-const REPO = new URL("../../", import.meta.url);
+/** The template's own seed files, copied into fixtures/template so these tests do not follow whichever client site the code is in. */
+const REPO = new URL("fixtures/template/", import.meta.url);
 const template = (path: string): string => readFileSync(new URL(path, REPO), "utf8");
 
-/** The template's own settings files and example items, so the seeded site tracks the real template. Posts are left out (see blogFiles). */
+/** The template's settings files and example items, from fixtures/template. Posts are left out (see blogFiles). */
 function templateDocuments(): Record<string, string> {
   const files: Record<string, string> = {};
   for (const name of ["business", "brand", "notice", "catalog", "pricing", "gift-cards", "booking"]) files[`src/content/${name}.json`] = template(`src/content/${name}.json`);

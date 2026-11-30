@@ -14,7 +14,7 @@ const full = {
 };
 
 const FORBIDDEN = [
-  "address", "geo", "priceRange", "aggregateRating", "rating", "review", "areaServed", "sameAs", "telephone", "contactPoint",
+  "geo", "priceRange", "aggregateRating", "rating", "review", "areaServed", "sameAs", "contactPoint", "openingHoursSpecification",
 ];
 
 describe("buildOrganizationJsonLd", () => {
@@ -109,6 +109,43 @@ describe("buildOrganizationJsonLd", () => {
     assert.deepEqual(Object.keys(data).sort(), [
       "@context", "@id", "@type", "description", "email", "founder", "logo", "name", "url",
     ]);
+  });
+});
+
+describe("buildOrganizationJsonLd with a phone and an address", () => {
+  const place = { ...full, telephone: "(719) 322-4297", addressLines: ["1120 N Circle Dr Ste 12", "Colorado Springs, CO 80909"] };
+
+  it("becomes a LocalBusiness with a postal address and a phone number", () => {
+    const data = buildOrganizationJsonLd(place);
+    assert.ok(data);
+    assert.equal(data["@type"], "LocalBusiness");
+    assert.equal(data.telephone, "(719) 322-4297");
+    assert.deepEqual(data.address, {
+      "@type": "PostalAddress",
+      streetAddress: "1120 N Circle Dr Ste 12",
+      addressLocality: "Colorado Springs",
+      addressRegion: "CO",
+      postalCode: "80909",
+    });
+  });
+
+  it("stays an Organization when the address does not read as street plus city, state and ZIP", () => {
+    for (const addressLines of [[], ["Colorado Springs"], ["1120 N Circle Dr", "Somewhere nice"], ["1120 N Circle Dr", "[[City, ST 12345]]"], null]) {
+      const data = buildOrganizationJsonLd({ ...place, addressLines });
+      assert.ok(data);
+      assert.equal(data["@type"], "Organization");
+      assert.equal("address" in data, false);
+    }
+  });
+
+  it("skips a phone number that is a placeholder or blank", () => {
+    assert.equal("telephone" in (buildOrganizationJsonLd({ ...place, telephone: "[[Phone number]]" }) ?? {}), false);
+    assert.equal("telephone" in (buildOrganizationJsonLd({ ...place, telephone: "  " }) ?? {}), false);
+  });
+
+  it("never adds review stars, ratings or a price range", () => {
+    const text = JSON.stringify(buildOrganizationJsonLd(place));
+    for (const key of ["aggregateRating", "review", "rating", "priceRange"]) assert.equal(text.includes(key), false);
   });
 });
 

@@ -1,9 +1,9 @@
 {
   "currency": "USD",
-  "rounding": 10,
+  "rounding": 1,
   "spread": 0,
-  "note": "Prices are estimates. I confirm the final price after we talk.",
+  "note": "Your price is the workshop fee plus materials for the metal and stones you choose. Sales tax of 8.3% applies to materials. [[Christian to confirm the tax line]]",
   "groups": [],
-  "perPerson": null,
+  "perPerson": { "label": "Workshop fee, per ring", "amount": 249, "min": 1, "max": 6 },
   "exact": {}
 }

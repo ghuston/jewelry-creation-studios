@@ -1,0 +1,101 @@
+{
+  "path": "/questions",
+  "title": "Can I Make My Own Wedding Ring? Questions and Answers",
+  "description": "Can you make your own wedding ring or fine jewelry with no experience? Yes. Answers on cost, time, designs, gifts and booking at Jewelry Creation Studios.",
+  "status": "live",
+  "menu": { "label": "Questions", "order": 50, "places": ["header"] },
+  "blocks": [
+    {
+      "type": "hero",
+      "content": {
+        "title": "Questions, answered",
+        "intro": "Yes, you can make your own wedding ring, and almost any ring you can picture. Here is what people ask before they book."
+      }
+    },
+    {
+      "type": "faq",
+      "anchor": "the-workshop",
+      "content": {
+        "heading": "The workshop",
+        "items": [
+          {
+            "question": "Can I really make my own wedding ring?",
+            "answer": "Yes. You do the making and a master jeweler guides each step, so the ring comes out right."
+          },
+          {
+            "question": "Do I need experience or artistic skill?",
+            "answer": "No. The designs are ready to make and Christian shows you every step."
+          },
+          {
+            "question": "What can I make?",
+            "answer": "Stackable rings, cocktail rings, engagement rings and wedding bands. [[Other piece types to confirm]]"
+          },
+          {
+            "question": "How long does it take?",
+            "answer": "Pieces with stones take two sessions: up to two hours, then three to four hours on another day. Pieces without stones take one session of up to three hours."
+          },
+          {
+            "question": "Why two sessions?",
+            "answer": "Your mold spends the night in the oven between them."
+          },
+          {
+            "question": "Can I change a design or use my own diamond?",
+            "answer": "Often, yes. Ask us first. Custom work is priced separately."
+          },
+          {
+            "question": "Is it safe?",
+            "answer": "[[Christian's answer on safety, age and the waiver]]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "highlights",
+      "anchor": "prices-and-booking",
+      "content": {
+        "heading": "Prices and booking",
+        "items": [
+          {
+            "title": "What does it cost?",
+            "body": "The workshop fee is $249 for each ring you make, plus materials for the design you choose."
+          },
+          {
+            "title": "What is the least I can spend?",
+            "body": "A sterling silver ring with cubic zirconia has no materials charge, so it costs the workshop fee only."
+          },
+          {
+            "title": "Is there sales tax?",
+            "body": "[[Christian to confirm: 8.3% on materials, none on the workshop fee]]"
+          },
+          {
+            "title": "When do I pay?",
+            "body": "The workshop fee when you book, and materials at the studio."
+          },
+          {
+            "title": "How soon can I book?",
+            "body": "As little as three days ahead, Monday to Saturday."
+          },
+          {
+            "title": "How many people can come?",
+            "body": "Up to six, and your group has the studio to itself."
+          },
+          {
+            "title": "Can I give it as a gift?",
+            "body": "Yes. A gift certificate arrives by email, ready to print."
+          },
+          {
+            "title": "Where is the studio?",
+            "body": "Inside Choice Jewelers, 1120 N Circle Dr Ste 12, Colorado Springs."
+          }
+        ]
+      }
+    },
+    {
+      "type": "closing-cta",
+      "content": {
+        "heading": "Still have a question?",
+        "action": { "label": "Contact us", "href": "/contact" }
+      }
+    }
+  ]
+}

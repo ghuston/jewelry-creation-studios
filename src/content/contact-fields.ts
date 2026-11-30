@@ -6,17 +6,17 @@
 export type Need = "website" | "workflow" | "both" | "unsure";
 
 export const needOptions: readonly { value: Need; label: string }[] = [
-  { value: "website", label: "A website" },
-  { value: "workflow", label: "Help with a workflow" },
-  { value: "both", label: "Both" },
-  { value: "unsure", label: "Not sure" },
+  { value: "website", label: "Booking a workshop" },
+  { value: "workflow", label: "A custom design" },
+  { value: "both", label: "A gift certificate" },
+  { value: "unsure", label: "Something else" },
 ];
 
 /** Values of the hidden `topic` field, read from `/contact?topic=`. */
 export const urlTopics = ["website", "workflow", "partner"] as const;
 export type UrlTopic = (typeof urlTopics)[number];
 
-export const sourceOptions: readonly string[] = ["Referral", "Google", "LinkedIn", "Article", "Other"];
+export const sourceOptions: readonly string[] = ["Choice Jewelers", "Google", "Friend or family", "Social media", "Other"];
 
 /** Maximum length of each text field, in characters. The form sets these as `maxLength`, so only a crafted request hits them. */
 export const fieldLimits = {

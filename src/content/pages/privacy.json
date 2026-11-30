@@ -1,21 +1,19 @@
 {
   "path": "/privacy",
-  "title": "Privacy Policy | [[Business name]]",
-  "description": "[[Privacy page SEO description]]",
+  "title": "Privacy Policy | Jewelry Creation Studios",
+  "description": "How Jewelry Creation Studios in Colorado Springs handles your details: the contact form, bookings, payments, cookies, analytics and ad tags.",
   "status": "live",
   "menu": {
     "label": "Privacy",
-    "order": 10,
-    "places": [
-      "legal"
-    ]
+    "order": 30,
+    "places": ["legal"]
   },
   "blocks": [
     {
       "type": "hero",
       "content": {
         "title": "Privacy Policy",
-        "intro": "[[NOTE: This privacy policy is a skeleton. It needs client and legal review before launch; remove this note when it is done.]]"
+        "intro": "[[NOTE: This is draft wording from docs/TRACKING.md. It needs Grant, Christian and legal review before launch; remove this note when it is done.]]"
       }
     },
     {
@@ -24,35 +22,35 @@
         "sections": [
           {
             "heading": "Who we are",
-            "body": "[[Business name, legal name and contact details]]"
+            "body": "Jewelry Creation Studios is part of Choice Jewelers, 1120 N Circle Dr Ste 12, Colorado Springs, CO 80909. Phone (719) 322-4297. Email christian@choiceji.com."
           },
           {
             "heading": "Information we collect",
-            "body": "[[What the contact form, scheduling tool and analytics collect]]"
+            "body": "When you send us a note, we collect your name, your email address and your message. When you book a workshop, we also collect your phone number, the design you are making, your ring size and the occasion if you tell us. When you pay, Stripe takes your card details. We never see or store them."
           },
           {
             "heading": "How we use it",
-            "body": "[[Purposes for using the information]]"
+            "body": "We use your details to answer you, to book your workshop and send your confirmation, to take your payment and to run the studio. We do not sell your details."
           },
           {
             "heading": "Who we share it with",
-            "body": "[[Service providers that process the information, and any other recipients]]"
+            "body": "Your note goes to Christian's inbox and to one Google Sheet we keep. Bookings go on a Google Calendar. Stripe takes payments for workshops and gift certificates. Cloudflare hosts this site and checks that forms are filled in by people. Resend sends our emails. These providers handle your details only to do that job."
           },
           {
-            "heading": "Cookies and analytics",
-            "body": "[[Cookies, analytics and bot-check services in use]]"
+            "heading": "Cookies, analytics and ad tags",
+            "body": "This site uses analytics and advertising measurement tools from Google and Meta. They count visits and show which ads bring visitors. The site also sets its own cookie that remembers which ad or website brought you here, for 90 days. If you send us a message, we keep that with your message. If your browser sends the Global Privacy Control signal, the Google and Meta tools do not load."
           },
           {
             "heading": "How long we keep it",
-            "body": "[[Retention period]]"
+            "body": "We keep notes, bookings and payment records for as long as we need them to run the studio and meet tax and legal duties. After that we delete them. [[Retention period: Christian to confirm]]"
           },
           {
             "heading": "Your choices and rights",
-            "body": "[[How to access, correct or delete information, and any rights that apply]]"
+            "body": "You can ask us what we hold about you, ask us to correct it or ask us to delete it. Write to christian@choiceji.com or call (719) 322-4297. You can also turn on Global Privacy Control in your browser to stop the analytics and ad tags."
           },
           {
             "heading": "Contact",
-            "body": "[[Privacy contact details]]"
+            "body": "Questions about this policy? Write to christian@choiceji.com or call (719) 322-4297."
           }
         ],
         "footnote": "[[Last updated date]]"

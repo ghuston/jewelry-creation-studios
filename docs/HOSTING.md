@@ -20,7 +20,8 @@ Forms add no rate-limit id. Each form counts on the site's existing contact pair
 | Grant's site | 1001 | 1002 | none (editor off) | Taken. |
 | Dylan's site | 1001 | 1002 | none (editor off) | Taken. If it is in the same Cloudflare account as another site on 1001/1002, the two share counters. |
 | Pipeline app copies | picked at install | picked at install | | The Pipeline app picks its own ids when a copy is installed. Do not assign them here. |
-| (next new site) | 2001 | 2002 | 2003 | Next free ids. The contact form takes the first two, the editor the third. |
+| Jewelry Creation Studios | 2001 | 2002 | 2003 (editor off) | Taken. |
+| (next new site) | 2004 | 2005 | 2006 | Next free ids. The contact form takes the first two, the editor the third. |
 
 Grant's site and Dylan's site were built before the register existed and both use 1001/1002. Once they run in the
 same Cloudflare account, move one of them to a new pair and update its row.

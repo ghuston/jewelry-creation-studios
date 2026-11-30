@@ -41,7 +41,7 @@ export const bookingEmails = {
       "The attached file will add it to your calendar.",
       v.changeWording,
       v.policy,
-      "If anything looks wrong, reply to this email. It comes straight to me.",
+      "If anything looks wrong, reply to this email. It comes straight to us.",
       v.business,
     ];
     return { subject: `Your booking with ${v.business}`, text: lines.join("\n\n") };
@@ -51,14 +51,14 @@ export const bookingEmails = {
   waiting(v: Facts & { firstName: string; changeWording: string }): { subject: string; text: string } {
     const lines = [
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
-      `Thank you. Your payment${v.paid ? ` of ${v.paid}` : ""} went through, but I could not confirm your time automatically.`,
-      "I will contact you myself about your booking. Please do not book again.",
+      `Thank you. Your payment${v.paid ? ` of ${v.paid}` : ""} went through, but we could not confirm your time automatically.`,
+      "We will contact you ourselves about your booking. Please do not book again.",
       detailsBlock(v),
       v.changeWording,
-      "If you would like to reach me sooner, reply to this email. It comes straight to me.",
+      "If you would like to reach us sooner, reply to this email. It comes straight to us.",
       v.business,
     ];
-    return { subject: `Your payment to ${v.business}: I will be in touch about your time`, text: lines.join("\n\n") };
+    return { subject: `Your payment to ${v.business}: we will be in touch about your time`, text: lines.join("\n\n") };
   },
 
   /** The note to the owner for every booking. `ledger` is one block of lines from `ledgerLines`. */
@@ -75,7 +75,7 @@ export const bookingEmails = {
       "",
       v.cameFrom,
       `Payment: ${v.payment}`,
-      v.visitorState === "sent" ? "Confirmation to the visitor: sent, with a calendar file" : "Confirmation to the visitor: NOT sent yet. I will try again by itself; if it has not arrived, write to them.",
+      v.visitorState === "sent" ? "Confirmation to the visitor: sent, with a calendar file" : "Confirmation to the visitor: NOT sent yet. The site will try again by itself; if it has not arrived, write to them.",
       ...v.ledger,
       ...(v.late ? ["", "This booking was written to the calendar late, after a first attempt failed. Check that the time is right."] : []),
       ...(v.repairedByThanksPage ? ["", "The payment service's notice never arrived, so the visitor's thank-you page finished this booking."] : []),
@@ -90,8 +90,8 @@ export const bookingEmails = {
   alert(v: Facts & Person & { notes: string[]; payment: string; why: "clash" | "failed"; ledger: string[] }): { subject: string; text: string } {
     const reason =
       v.why === "clash"
-        ? "Someone paid, but the time they chose is no longer free: another event is on the calendar then, or their hold was removed. The sessions I could still keep are on your calendar titled CHECK."
-        : "Someone paid, but I could not write their time to your calendar (Google did not answer). I will keep trying; you will get a normal booking note if it works.";
+        ? "Someone paid, but the time they chose is no longer free: another event is on the calendar then, or their hold was removed. The sessions the site could still keep are on your calendar titled CHECK."
+        : "Someone paid, but the site could not write their time to your calendar (Google did not answer). It will keep trying; you will get a normal booking note if it works.";
     const lines = [
       "ACTION NEEDED: a paid booking needs you.",
       reason,
@@ -117,7 +117,7 @@ export const bookingEmails = {
     return {
       subject: "ACTION NEEDED: a booking payment did not match",
       text: [
-        `A payment of ${v.amount} came in for a booking, but I expected ${v.expected}. I have not confirmed any time.`,
+        `A payment of ${v.amount} came in for a booking, but the site expected ${v.expected}. It has not confirmed any time.`,
         `Payment: ${v.payment}`,
         "Look at it in Stripe and write to the visitor.",
       ].join("\n\n"),

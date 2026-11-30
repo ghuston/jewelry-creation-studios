@@ -137,7 +137,7 @@ function visit(body: { path: string; referrer: string }, cookie?: string): Reque
   });
 }
 
-const contactBody = { need: "website", topic: "", name: "Ada Lovelace", email: "ada@example.org", business: "", message: "Please call me.", tools: "", website: "", source: "", company_fax: "", turnstileToken: "token-abc" };
+const contactBody = { need: "website", topic: "", name: "Ada Lovelace", email: "ada@example.org", message: "Please call me.", source: "", company_fax: "", turnstileToken: "token-abc" };
 const quoteBody = { name: "Ada Lovelace", email: "ada@example.org", message: "Please quote the kitchen.", company_fax: "", turnstileToken: "token-abc" };
 
 function submit(path: "/api/contact" | "/api/forms/quote", body: unknown, cookie: string | null): Request {

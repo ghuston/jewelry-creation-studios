@@ -137,6 +137,8 @@ describe("definitions", () => {
       // The catalog ships no pieces (its examples are for the showcase only), so its folder has no example file.
       if (def.kind === "catalog") continue;
       const path = itemFilePath(def.kind, "example");
+      // A client site removes the template's sample items; only a site that still ships one is held to the example.
+      if (!existsSync(path)) continue;
       const data: unknown = JSON.parse(readFileSync(path, "utf8"));
       const first = def.example[0] as LoadedItem;
       // The shipped post leads with text, not a lead photo: CI audits it, and a photo-led first screen fails Lighthouse on

@@ -11,31 +11,31 @@
  */
 export const siteConfig = {
   business: {
-    name: "[[Business name]]",
+    name: "Jewelry Creation Studios",
     /** Optional. Empty means the business name is used. */
     legalName: "",
-    tagline: "[[Tagline]]",
+    tagline: "Fine jewelry, made by you.",
     /** The positioning line. Feeds the JSON-LD description. */
-    oneLiner: "[[One-line description of the business]]",
+    oneLiner: "Private jewelry making classes in Colorado Springs, where you cast fine jewelry in real gold or silver with a master jeweler beside you.",
     copyrightYear: 2026,
     // CLIENT: replace (IANA time zone, such as "America/Chicago"). The site notice's last day (src/content/notice.json) is
     // judged in this zone at build time. The business's other details (phone, email, address, hours, socials) are in
     // src/content/business.json.
-    timeZone: "UTC",
+    timeZone: "America/Denver",
   },
   owner: {
-    name: "[[Owner name]]",
-    givenName: "[[Owner first name]]",
-    familyName: "[[Owner last name]]",
-    role: "[[Owner role]]",
-    regionLine: "[[Region]]",
+    name: "Christian Watts",
+    givenName: "Christian",
+    familyName: "Watts",
+    role: "Master jeweler",
+    regionLine: "Colorado Springs, Colorado",
   },
   domain: {
     // CLIENT: replace. A real URL is required so the build can run; check:placeholders fails while it is example.com.
-    url: "https://example.com",
+    url: "https://jewelrycreationstudios.com",
     // CLIENT: replace. The Cloudflare Worker's name (wrangler.jsonc `name`). The contact Worker also uses it to tell the
     // production workers.dev host from branch previews.
-    workerName: "[[Worker name]]",
+    workerName: "jewelry-creation-studios",
     previewHostSuffix: ".workers.dev",
     // The branch Workers Builds deploys to production. scripts/finish-build.mjs drops the /blocks showcase from builds of this branch.
     productionBranch: "main",
@@ -43,20 +43,20 @@ export const siteConfig = {
   contact: {
     // CLIENT: replace. From, notify To and Reply-To. null means not set yet: check:placeholders fails, and the contact
     // Worker refuses to send (502) until it is set.
-    siteEmail: null as string | null,
+    siteEmail: "christian@choiceji.com" as string | null,
     /** Display name on the notification email. */
-    fromName: "[[Notification sender name]]",
+    fromName: "Jewelry Creation Studios",
     /** Display name on the automatic reply. */
-    replyFromName: "[[Auto-reply sender name]]",
+    replyFromName: "Christian at Jewelry Creation Studios",
     // CLIENT: replace. null means not chosen yet: check:placeholders fails, the contact page shows a placeholder, and the
     // contact Worker refuses to send (502) because the automatic reply needs a booking link.
-    schedulerUrl: null as string | null,
+    schedulerUrl: "https://jewelrycreationstudios.com/book" as string | null,
     bookingFallbackPath: "/contact#book",
     /**
      * Colors the automatic reply email uses inline (an email cannot read the site's CSS). Wiring, not brand: they keep
      * their value when src/content/brand.json changes. CLIENT: match the brand's green, ink, ink2, rust and line.
      */
-    emailColors: { green: "#1e4fa3", ink: "#1c1917", ink2: "#44403c", rust: "#9a3412", line: "#d6d3d1" },
+    emailColors: { green: "#7d5e0e", ink: "#111111", ink2: "#3f3f3f", rust: "#7d5e0e", line: "#d9d6d0" },
     /** Cloudflare Turnstile site key for the contact form. Public by design: it ships in the page. */
     turnstileSiteKey: null as string | null,
     /**
@@ -92,7 +92,7 @@ export const siteConfig = {
     // CLIENT: replace. Two whole numbers written as strings, unique to this site in its Cloudflare account: bindings with
     // the same id share counters, even across Workers. Take the next free pair from docs/HOSTING.md (new sites start at
     // 2001) and add the row there. 1001 and 1002 are the template's own; `npm run check:config` rejects them on a real site.
-    rateLimitIds: { production: "1001", preview: "1002" },
+    rateLimitIds: { production: "2001", preview: "2002" },
   },
   /**
    * The caps for the forms owners add (docs/superpowers/specs/2026-11-25-forms-and-downloads-design.md, "Settings").
@@ -137,7 +137,7 @@ export const siteConfig = {
       tint: "#e8eefa",
     },
     /** A whole number written as a string, unique in the Cloudflare account (docs/HOSTING.md). 1003 is the template's own. */
-    rateLimitId: "1003",
+    rateLimitId: "2003",
     /** KV namespace ids (32 hex characters): OAuth tokens, and drafts with change times. */
     kv: { oauth: null as string | null, editor: null as string | null },
     /** Pull request checks that never count when judging whether a change is stuck. */

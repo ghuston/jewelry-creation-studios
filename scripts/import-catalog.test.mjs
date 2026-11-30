@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -51,6 +51,13 @@ function setup(csvRows) {
   mkdirSync(join(root, "src"), { recursive: true });
   cpSync(join(repo, "src/content"), join(root, "src/content"), { recursive: true });
   cpSync(join(repo, "public"), join(root, "public"), { recursive: true });
+  // These tests start from a site where no page shows the catalog yet, whatever this site's own pages hold.
+  const pagesDir = join(root, "src/content/pages");
+  for (const file of readdirSync(pagesDir)) {
+    const page = JSON.parse(readFileSync(join(pagesDir, file), "utf8"));
+    const blocks = page.blocks.filter((block) => block.type !== "catalog");
+    if (blocks.length !== page.blocks.length) writeFileSync(join(pagesDir, file), `${JSON.stringify({ ...page, blocks }, null, 2)}\n`);
+  }
   writeFileSync(join(root, "src/content/catalog.json"), `${JSON.stringify(settings, null, 2)}\n`);
   writeFileSync(join(root, "src/content/pricing.json"), `${JSON.stringify(pricing, null, 2)}\n`);
   const photos = join(dir, "photos");

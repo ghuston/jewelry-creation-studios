@@ -11,7 +11,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "[[Default site title]]",
+    default: "Jewelry Creation Studios | Fine jewelry, made by you",
     template: `%s | ${siteConfig.name}`,
   },
   applicationName: siteConfig.name,

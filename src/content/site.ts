@@ -9,7 +9,7 @@ export const siteConfig = {
   oneLiner: base.business.oneLiner,
   copyrightYear: base.business.copyrightYear,
   tagline: base.business.tagline,
-  footerBrandLine: `${base.owner.name} · ${base.owner.regionLine}`,
+  footerBrandLine: `${base.business.name} is part of Choice Jewelers`,
   /** Provider-dependent values, set in `site.config.ts` and re-exported by `providers.ts`. */
   email: providers.email,
   schedulerUrl: providers.schedulerUrl,

@@ -1,38 +1,110 @@
 {
   "path": "/",
-  "title": "[[Home page SEO title]]",
-  "description": "[[Home page SEO description]]",
+  "title": "Jewelry Making Class in Colorado Springs | Jewelry Creation Studios",
+  "description": "Make your own fine jewelry in a private class in Colorado Springs. Cast real gold or silver with a master jeweler beside you. No experience needed.",
   "status": "live",
   "blocks": [
     {
       "type": "hero",
       "content": {
-        "eyebrow": "[[Hero eyebrow]]",
-        "title": "[[Hero headline]]",
-        "intro": "[[Hero subheading]]",
-        "action": {
-          "label": "[[Primary button label]]",
-          "href": "@booking"
-        }
+        "eyebrow": "Jewelry Creation Studios, by Choice Jewelers",
+        "title": "Don't buy your next piece of jewelry. Make it.",
+        "intro": "A private jewelry making class in Colorado Springs. Choose a design, then cast and polish it yourself in real gold or silver, with a master jeweler beside you at every step. No experience needed.",
+        "action": { "label": "See designs and prices", "href": "/designs" }
       }
     },
     {
       "type": "highlights",
       "anchor": "highlights",
       "content": {
-        "heading": "[[Highlights section heading]]",
+        "heading": "Fine jewelry, made by you",
         "items": [
           {
-            "title": "[[Highlight 1 title]]",
-            "body": "[[Highlight 1 description]]"
+            "title": "Real gold and diamonds",
+            "body": "This is fine jewelry, not a craft project. Work in sterling silver or gold, with lab-grown or natural diamonds."
           },
           {
-            "title": "[[Highlight 2 title]]",
-            "body": "[[Highlight 2 description]]"
+            "title": "A master jeweler beside you",
+            "body": "Christian Watts has spent 25 years at the bench. He guides every step, so your piece comes out right."
           },
           {
-            "title": "[[Highlight 3 title]]",
-            "body": "[[Highlight 3 description]]"
+            "title": "No experience needed",
+            "body": "You don't need to draw, design or know a thing about jewelry. If you can follow along, you can do this."
+          },
+          {
+            "title": "Private, just your group",
+            "body": "One group in the studio at a time, up to six people. Come as a couple, with friends or on your own."
+          },
+          {
+            "title": "Your price up front",
+            "body": "Every design shows its price before you book, for the metal and stones you choose."
+          }
+        ]
+      }
+    },
+    {
+      "type": "steps",
+      "anchor": "how-it-works",
+      "content": {
+        "heading": "How it works",
+        "steps": [
+          { "lead": "Choose your design.", "body": "Browse the designs, pick your metal and stones, and see your price right away." },
+          { "lead": "Book your sessions.", "body": "Pick your times online. Most pieces take two visits to the studio." },
+          { "lead": "Make it.", "body": "Set your stones, pour the metal and polish your piece, with Christian guiding you." },
+          { "lead": "Wear it home.", "body": "Leave with fine jewelry you made yourself." }
+        ]
+      }
+    },
+    {
+      "type": "photo-text",
+      "anchor": "meet-your-jeweler",
+      "content": {
+        "image": {
+          "src": "/images/examples/vase-and-pears.jpg",
+          "alt": "Stand-in picture until the real one arrives: a pale vase and two pears in soft window light"
+        },
+        "heading": "Meet your jeweler",
+        "paragraphs": [
+          "Christian Watts started at a jeweler's bench at 13. Twenty-five years later he runs Choice Jewelers in Colorado Springs, and he opened Jewelry Creation Studios so people could make their own.",
+          "[[photo of Christian at the bench]]"
+        ],
+        "action": { "label": "About Christian", "href": "/about" }
+      }
+    },
+    {
+      "type": "highlights",
+      "anchor": "more-ways",
+      "content": {
+        "heading": "Two more ways to make it yours",
+        "items": [
+          {
+            "title": "Make your wedding bands",
+            "body": "Make your own rings, or make each other's."
+          },
+          {
+            "title": "Give a workshop",
+            "body": "A gift certificate arrives by email, ready to print."
+          }
+        ]
+      }
+    },
+    {
+      "type": "faq",
+      "anchor": "questions",
+      "content": {
+        "heading": "Questions people ask",
+        "items": [
+          {
+            "question": "Do I need any experience?",
+            "answer": "No. Christian guides every step, and the designs are ready for you to make."
+          },
+          {
+            "question": "How long does it take?",
+            "answer": "Most pieces take two sessions: up to two hours, then three to four hours on another day."
+          },
+          {
+            "question": "What does it cost?",
+            "answer": "$249 for each ring you make, plus the materials for the design you choose."
           }
         ]
       }
@@ -40,13 +112,8 @@
     {
       "type": "closing-cta",
       "content": {
-        "heading": "[[Closing call to action heading]]",
-        "body": "[[Closing call to action text]]",
-        "action": {
-          "label": "[[Closing button label]]",
-          "href": "@booking"
-        },
-        "note": "[[Closing note]]"
+        "heading": "Ready to make something you'll wear for life?",
+        "action": { "label": "Book a workshop", "href": "/book" }
       }
     }
   ]

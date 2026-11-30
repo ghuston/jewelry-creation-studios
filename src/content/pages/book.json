@@ -1,0 +1,29 @@
+{
+  "path": "/book",
+  "title": "Book a Jewelry Making Workshop | Jewelry Creation Studios",
+  "description": "Book a jewelry making workshop at Jewelry Creation Studios in Colorado Springs. Pick your sessions online, Monday to Saturday, as little as three days ahead.",
+  "status": "live",
+  "menu": { "label": "Book", "order": 10, "places": ["footer"] },
+  "blocks": [
+    {
+      "type": "hero",
+      "content": {
+        "title": "Book a jewelry making workshop",
+        "intro": "Pick your sessions below. Your group has the studio to itself. If you haven't chosen a design yet, start there, because it decides whether you need one session or two.",
+        "action": { "label": "Choose a design first", "href": "/designs" }
+      }
+    },
+    {
+      "type": "prose",
+      "anchor": "before-you-book",
+      "content": {
+        "heading": "Before you book",
+        "paragraphs": [
+          "Pieces with stones need two sessions on different days. Pieces without stones need one.",
+          "The workshop fee is paid when you book. Materials are paid at the studio.",
+          "Have a gift certificate? [[Use the gift certificate line that matches how codes are redeemed at launch]]"
+        ]
+      }
+    }
+  ]
+}
