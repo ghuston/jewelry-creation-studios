@@ -3,7 +3,13 @@
   "title": "Christian Watts, Master Jeweler in Colorado Springs",
   "description": "Meet Christian Watts, the Colorado Springs master jeweler behind Jewelry Creation Studios and Choice Jewelers, with 25 years at the bench.",
   "status": "live",
-  "menu": { "label": "About", "order": 60, "places": ["header"] },
+  "menu": {
+    "label": "About",
+    "order": 60,
+    "places": [
+      "header"
+    ]
+  },
   "blocks": [
     {
       "type": "hero",
@@ -13,12 +19,13 @@
       }
     },
     {
-      "type": "photo-text",
+      "type": "feature",
+      "variant": "photo-left",
       "anchor": "from-the-bench",
       "content": {
         "image": {
-          "src": "/images/examples/jug-and-cups.jpg",
-          "alt": "Stand-in picture until the real one arrives: a tall blue jug beside two small cups on a table"
+          "src": "/images/stock/bench-square.webp",
+          "alt": "Stock photo: a jeweler's hands polishing a gold ring over a wooden bench"
         },
         "heading": "From the bench to the studio",
         "paragraphs": [
@@ -45,10 +52,14 @@
       }
     },
     {
-      "type": "closing-cta",
+      "type": "closing-photo",
+      "variant": "plain",
       "content": {
         "heading": "Come make something.",
-        "action": { "label": "Book a workshop", "href": "/book" }
+        "action": {
+          "label": "Book a workshop",
+          "href": "/book"
+        }
       }
     }
   ]

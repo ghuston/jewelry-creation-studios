@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { siteConfig } from "@/content/site";
 import { fontVariables } from "@/lib/fonts";
+import { dmMono } from "@/lib/site-fonts";
 import { OG_IMAGE_PATH, ogImages, siteName } from "@/lib/metadata";
 import { getBrand } from "@/lib/settings";
 import { CAPTURE_SCRIPT } from "@/tracking/capture-script";
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={fontVariables}>
+    <html lang="en" suppressHydrationWarning className={`${fontVariables} ${dmMono.variable}`}>
       <head>
         <script>{"document.documentElement.classList.add('js')"}</script>
         <script>{CAPTURE_SCRIPT}</script>
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
-          className="sr-only z-50 rounded-md bg-ink px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-50 bg-ink px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to main content
         </a>

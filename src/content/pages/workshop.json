@@ -3,18 +3,27 @@
   "title": "Make Your Own Gold Ring in Colorado Springs | Jewelry Creation Studios",
   "description": "How the workshop works: choose a design, set your stones, pour the gold and polish your ring over two sessions with a master jeweler in Colorado Springs.",
   "status": "live",
-  "menu": { "label": "The Workshop", "order": 20, "places": ["header"] },
+  "menu": {
+    "label": "The Workshop",
+    "order": 20,
+    "places": [
+      "header"
+    ]
+  },
   "blocks": [
     {
       "type": "hero",
       "content": {
         "title": "Make your own gold ring in Colorado Springs",
         "intro": "You do the making. We bring the design, the tools, the gold and 25 years of know-how. Here is what happens, how long it takes and what it costs.",
-        "action": { "label": "See designs and prices", "href": "/designs" }
+        "action": {
+          "label": "See designs and prices",
+          "href": "/designs"
+        }
       }
     },
     {
-      "type": "steps",
+      "type": "step-columns",
       "anchor": "sessions",
       "content": {
         "heading": "Two sessions, one piece of fine jewelry",
@@ -43,7 +52,9 @@
       "anchor": "without-stones",
       "content": {
         "heading": "Making a piece without stones?",
-        "paragraphs": ["A plain band or a piece with no stones can be made in one session of up to three hours."]
+        "paragraphs": [
+          "A plain band or a piece with no stones can be made in one session of up to three hours."
+        ]
       }
     },
     {
@@ -62,6 +73,7 @@
     },
     {
       "type": "highlights",
+      "variant": "three-column",
       "anchor": "what-you-can-make",
       "content": {
         "heading": "What you can make",
@@ -95,10 +107,14 @@
       }
     },
     {
-      "type": "closing-cta",
+      "type": "closing-photo",
+      "variant": "plain",
       "content": {
         "heading": "Pick your design, then pick your day.",
-        "action": { "label": "See designs and prices", "href": "/designs" }
+        "action": {
+          "label": "See designs and prices",
+          "href": "/designs"
+        }
       }
     }
   ]

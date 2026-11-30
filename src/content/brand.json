@@ -1,19 +1,19 @@
 {
   "colors": {
     "silver": "#ffffff",
-    "silver2": "#f4f2ee",
+    "silver2": "#f6f5f2",
     "white": "#ffffff",
     "ink": "#111111",
-    "ink2": "#3f3f3f",
-    "green": "#7d5e0e",
-    "greenDeep": "#513b00",
-    "greenEdge": "#9a814e",
-    "tint": "#f1ede5",
-    "glow": "#dcd2be",
-    "mint": "#e6dfd1",
-    "rust": "#7d5e0e",
-    "line": "#d9d6d0"
+    "ink2": "#5a5e63",
+    "green": "#7e6128",
+    "greenDeep": "#5c4517",
+    "greenEdge": "#b8954a",
+    "tint": "#edebe6",
+    "glow": "#edebe6",
+    "mint": "#edebe6",
+    "rust": "#9a3b1e",
+    "line": "#e2e0db"
   },
-  "fonts": { "display": "outfit", "body": "inter", "accent": "newsreader" },
+  "fonts": { "display": "newsreader", "body": "inter", "accent": "newsreader-light" },
   "logo": null
 }

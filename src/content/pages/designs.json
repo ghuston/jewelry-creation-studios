@@ -3,12 +3,18 @@
   "title": "Ring Making Workshop in Colorado Springs: Designs and Prices",
   "description": "Browse the designs you can make in our Colorado Springs ring making workshop. Choose your metal and stones and see your price before you book.",
   "status": "live",
-  "menu": { "label": "Designs", "order": 10, "places": ["header"] },
+  "menu": {
+    "label": "Designs",
+    "order": 10,
+    "places": [
+      "header"
+    ]
+  },
   "blocks": [
     {
       "type": "hero",
       "content": {
-        "title": "Choose the piece you'll make",
+        "title": "Choose the piece you’ll make",
         "intro": "Every design here can be made in our ring making workshop in Colorado Springs. Pick your metal and stones to see your price, then book your sessions."
       }
     },
@@ -20,20 +26,27 @@
       }
     },
     {
-      "type": "prose",
+      "type": "statement",
+      "variant": "plain",
       "anchor": "custom",
       "content": {
         "heading": "Don't see what you have in mind?",
-        "paragraphs": [
-          "We can change a design or create a new one for you to make. Tell us what you're picturing and we'll tell you what's possible and what it would cost."
-        ]
+        "text": "We can change a design or create a new one for you to make. Tell us what you're picturing and we'll tell you what's possible and what it would cost.",
+        "link": {
+          "label": "Ask about a custom design",
+          "href": "/contact"
+        }
       }
     },
     {
-      "type": "closing-cta",
+      "type": "closing-photo",
+      "variant": "plain",
       "content": {
         "heading": "Found your design?",
-        "action": { "label": "Book a workshop", "href": "/book" }
+        "action": {
+          "label": "Book a workshop",
+          "href": "/book"
+        }
       }
     }
   ]

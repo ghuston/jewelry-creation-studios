@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Footer } from "./Footer";
-import { Header } from "./Header";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { Notice } from "./Notice";
 
 /**
@@ -10,11 +10,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <Notice />
-      <Header />
+      <SiteHeader />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

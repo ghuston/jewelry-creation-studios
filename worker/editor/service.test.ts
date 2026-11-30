@@ -415,7 +415,7 @@ test("overview, page, catalog and guide read the site", async () => {
   assert.equal(missing.isError, undefined);
 
   const catalog = await t.editor.catalog();
-  assert.match(catalog.text, /A page opens with one of: hero\./);
+  assert.match(catalog.text, /A page opens with one of: hero[,.]/);
   assert.match(catalog.text, /At most 20 blocks a page, and at most 6 pages in the header menu/);
   assert.match(catalog.text, /faq: Questions and answers/);
 

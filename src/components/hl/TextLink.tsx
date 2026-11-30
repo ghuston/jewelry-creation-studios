@@ -9,11 +9,11 @@ type TextLinkProps = {
   className?: string;
 };
 
-/** Text link (§7.10). Standalone links are green Outfit 500 with a 44px target; the slow rust underline draws on hover and focus. */
+/** Text link (§7.10). Standalone links are ink Inter 500 over a standing rule, with a 44px target; the slow rust underline draws on hover and focus. */
 export function TextLink({ href, children, inline = false, className = "" }: TextLinkProps) {
   const style = inline
     ? "text-inherit underline decoration-ink/35 underline-offset-quarter-em"
-    : "inline-flex min-h-11 items-center font-ui font-medium text-green";
+    : "hl-link inline-flex min-h-11 items-center font-ui text-link font-medium";
   return (
     <HlLink href={href} className={`${style} ${className}`}>
       <ArrowLabel>{children}</ArrowLabel>

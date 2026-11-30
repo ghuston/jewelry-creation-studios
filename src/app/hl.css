@@ -12,24 +12,43 @@
   --hl-glow-scale: 1;
 
   /* §3 type scale: the sizes that change on phones (< 768px). The clamp() sizes need no override. */
-  --hl-fs-h3: 36px;
-  --hl-fs-step: 40px;
-  --hl-fs-item: 22px;
-  --hl-fs-lede: 20px;
-  --hl-fs-body: 18px;
-  --hl-fs-blurb: 19px;
+  --hl-fs-hero: clamp(52px, 7.8vw, 112px);
+  --hl-fs-h3: 40px;
+  --hl-fs-step: 60px;
+  --hl-fs-item: 19px;
+  --hl-fs-lede: 18px;
+  --hl-fs-body: 17px;
+  --hl-fs-blurb: 18px;
   --hl-fs-quote: 24px;
+
+  /* Gallery: the closing band, the photo bands and the footer. Fixed values, outside the 13 brand tokens. */
+  --hl-dark: #0b0b0b;
+  --hl-paper: #f4f3f0;
+  --hl-mist: #b4b7bb;
+  --hl-veil: #0e0b09;
+  --hl-header: 68px;
+
+  /* The weights Newsreader and Inter are loaded at. */
+  --hl-weight-display: 300;
+  --hl-weight-strong: 600;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --hl-header: 88px;
+  }
 }
 
 @media (max-width: 767px) {
   :root {
     --hl-glow-scale: 0.55;
-    --hl-fs-h3: 28px;
-    --hl-fs-step: 30px;
-    --hl-fs-item: 20px;
-    --hl-fs-lede: 18px;
-    --hl-fs-body: 17px;
-    --hl-fs-blurb: 17px;
+    --hl-fs-hero: clamp(42px, 13.3vw, 52px);
+    --hl-fs-h3: 34px;
+    --hl-fs-step: 46px;
+    --hl-fs-item: 18px;
+    --hl-fs-lede: 17px;
+    --hl-fs-body: 16px;
+    --hl-fs-blurb: 16px;
     --hl-fs-quote: 20px;
   }
 }
@@ -48,65 +67,106 @@
   --color-mint: var(--hl-mint);
   --color-rust: var(--hl-rust);
   --color-hairline: var(--hl-line);
+  --color-gold: var(--hl-green-edge);
+  --color-dark: var(--hl-dark);
+  --color-paper: var(--hl-paper);
+  --color-mist: var(--hl-mist);
 
   /* §3 type scale. text-hero, text-h2-two, text-h2 and text-page-title carry the guide's clamp() sizes. */
-  --text-hero: clamp(40px, 4.15vw, 60px);
-  --text-hero--line-height: 1;
-  --text-hero--letter-spacing: -0.025em;
-  --text-h2-two: clamp(32px, 3.5vw, 50px);
+  --text-hero: var(--hl-fs-hero);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.015em;
+  --text-closing: clamp(44px, 5.6vw, 80px);
+  --text-closing--line-height: 1;
+  --text-closing--letter-spacing: -0.015em;
+  --text-h2-two: clamp(38px, 3.9vw, 56px);
   --text-h2-two--line-height: 1.04;
-  --text-h2-two--letter-spacing: -0.025em;
-  --text-h2: clamp(30px, 3vw, 44px);
-  --text-h2--line-height: 1.08;
-  --text-h2--letter-spacing: -0.02em;
-  --text-page-title: clamp(36px, 3.6vw, 52px);
-  --text-page-title--line-height: 1.04;
-  --text-page-title--letter-spacing: -0.025em;
+  --text-h2-two--letter-spacing: -0.015em;
+  --text-h2: clamp(38px, 3.9vw, 56px);
+  --text-h2--line-height: 1.04;
+  --text-h2--letter-spacing: -0.015em;
+  --text-page-title: clamp(44px, 5.3vw, 76px);
+  --text-page-title--line-height: 1;
+  --text-page-title--letter-spacing: -0.015em;
+  --text-statement: clamp(30px, 3.2vw, 46px);
+  --text-statement--line-height: 1.3;
+  --text-statement--letter-spacing: -0.015em;
   --text-h3: var(--hl-fs-h3);
-  --text-h3--line-height: 1.1;
-  --text-h3--letter-spacing: -0.03em;
+  --text-h3--line-height: 1.05;
+  --text-h3--letter-spacing: -0.015em;
   --text-step: var(--hl-fs-step);
-  --text-step--line-height: 1.05;
-  --text-step--letter-spacing: -0.025em;
+  --text-step--line-height: 1;
+  --text-step--letter-spacing: -0.015em;
   --text-item: var(--hl-fs-item);
-  --text-item--line-height: 1.25;
-  --text-item--letter-spacing: -0.01em;
-  --text-eyebrow: 16px;
-  --text-eyebrow--line-height: 1.3;
-  --text-nav: 15.5px;
+  --text-item--line-height: 1.3;
+  --text-fact: clamp(24px, 2.1vw, 30px);
+  --text-fact--line-height: 1.1;
+  --text-fact--letter-spacing: -0.015em;
+  --text-kicker: clamp(19px, 1.8vw, 26px);
+  --text-kicker--line-height: 1.3;
+  --text-eyebrow: 11px;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.28em;
+  --text-mono: clamp(11px, 0.84vw, 12px);
+  --text-mono--line-height: 1.5;
+  --text-mono--letter-spacing: 0.06em;
+  --text-nav: 13px;
   --text-nav--line-height: 1;
-  --text-btn: 17px;
-  --text-btn--line-height: 1;
+  --text-bar: 12px;
+  --text-bar--line-height: 1;
+  --text-bar--letter-spacing: 0.18em;
+  --text-bar-small: 11px;
+  --text-bar-small--line-height: 1;
+  --text-bar-small--letter-spacing: 0.16em;
+  --text-byline: 9px;
+  --text-byline--line-height: 1;
+  --text-byline--letter-spacing: 0.34em;
+  --text-wordmark: clamp(17px, 5.5vw, 22px);
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.015em;
+  --text-wordmark-wide: 28px;
+  --text-wordmark-wide--line-height: 1;
+  --text-wordmark-wide--letter-spacing: -0.015em;
+  --text-menu: clamp(28px, 3vw, 40px);
+  --text-menu--line-height: 1.15;
+  --text-menu--letter-spacing: -0.015em;
+  --text-link: 14px;
+  --text-link--line-height: 1.3;
+  --text-link--letter-spacing: 0.04em;
+  --text-btn: 14px;
+  --text-btn--line-height: 1.2;
+  --text-btn--letter-spacing: 0.12em;
   --text-lede: var(--hl-fs-lede);
-  --text-lede--line-height: 1.5;
+  --text-lede--line-height: 1.7;
   --text-body: var(--hl-fs-body);
-  --text-body--line-height: 1.6;
+  --text-body--line-height: 1.75;
   --text-blurb: var(--hl-fs-blurb);
-  --text-blurb--line-height: 1.4;
+  --text-blurb--line-height: 1.7;
   --text-small: 14px;
   --text-small--line-height: 1.45;
-  --text-tag: 13px;
+  --text-tag: 12px;
   --text-tag--line-height: 1;
   --text-quote: var(--hl-fs-quote);
   --text-quote--line-height: 1.4;
   --text-quote--letter-spacing: -0.005em;
 
   /* Steps the primitives used to write as text-[17px] and so on; every size keeps its pixels. */
-  --text-list: 17px;
-  --text-list--line-height: 1.55;
-  --text-control: 17px;
-  --text-label: 15px;
-  --text-chip: 16px;
-  --text-card-title: 28px;
-  --text-card-title--line-height: 1.25;
-  --text-card-title--letter-spacing: -0.03em;
-  --text-subhead: 24px;
-  --text-subhead--line-height: 1.25;
-  --text-question: 20px;
-  --text-question--line-height: 1.375;
+  --text-list: 15px;
+  --text-list--line-height: 1.65;
+  --text-control: 16px;
+  --text-label: 14px;
+  --text-chip: 14px;
+  --text-card-title: clamp(30px, 2.8vw, 40px);
+  --text-card-title--line-height: 1.05;
+  --text-card-title--letter-spacing: -0.015em;
+  --text-subhead: clamp(26px, 2.1vw, 30px);
+  --text-subhead--line-height: 1.1;
+  --text-subhead--letter-spacing: -0.015em;
+  --text-question: clamp(17px, 1.35vw, 19px);
+  --text-question--line-height: 1.4;
 
   /* Widths: max-w-page, max-w-measure, max-w-intro, max-w-narrow, max-w-answer, max-w-faq, max-w-heading, max-w-title. */
-  --container-page: 1320px;
+  --container-page: 1280px;
   --container-measure: 64ch;
   --container-intro: 60ch;
   --container-narrow: 48ch;
@@ -114,6 +174,14 @@
   --container-faq: 760px;
   --container-heading: 17em;
   --container-title: 18em;
+  --container-headline: 14ch;
+  --container-statement: 1000px;
+  --container-closing: 900px;
+  --container-band: 480px;
+  --container-feature: 640px;
+  --container-copy: 30em;
+  --container-line: 32em;
+  --container-aside: 24em;
 
   /* Photo shapes (width / height): aspect-photo-3-2, -4-3, -4-5. The square and 16:9 use Tailwind's own. */
   --aspect-photo-3-2: 3 / 2;
@@ -135,24 +203,27 @@
 
 @theme {
   /* §4 radius: rounded-field, rounded-btn, rounded-card, rounded-door, rounded-panel, rounded-pill. */
-  --radius-field: 10px;
-  --radius-btn: 12px;
-  --radius-card: 14px;
-  --radius-door: 18px;
-  --radius-panel: 22px;
-  --radius-pill: 999px;
+  --radius-field: 0px;
+  --radius-btn: 0px;
+  --radius-card: 0px;
+  --radius-door: 0px;
+  --radius-panel: 0px;
+  --radius-pill: 0px;
 
-  /* §4 shadows (tinted with the deep brand color, so they follow brand.json): shadow-card, shadow-lift, shadow-chip, shadow-door. */
-  --shadow-card: 0 30px 50px -30px color-mix(in srgb, var(--hl-green-deep) 50%, transparent), 0 2px 6px color-mix(in srgb, var(--hl-green-deep) 6%, transparent);
-  --shadow-lift: 0 14px 28px -22px color-mix(in srgb, var(--hl-ink) 45%, transparent);
-  --shadow-chip: 0 18px 30px -18px color-mix(in srgb, var(--hl-green-deep) 55%, transparent);
-  --shadow-door: 0 40px 60px -40px color-mix(in srgb, var(--hl-green-deep) 55%, transparent);
+  /* §4 shadows: none. A panel or a photo box is marked by a hairline, drawn as a ring so it takes no space. */
+  --shadow-card: 0 0 0 1px var(--hl-line);
+  --shadow-lift: 0 0 0 1px var(--hl-line);
+  --shadow-chip: 0 0 0 1px var(--hl-line);
+  --shadow-door: 0 0 0 1px var(--hl-line);
 
-  /* §3 fonts: font-ui (Outfit, src/lib/fonts.ts), font-text (Inter) and font-voice (Newsreader italic), the last two
-     declared in src/lib/fonts.ts. */
-  --font-ui: var(--hl-outfit), ui-sans-serif, system-ui, sans-serif;
+  /* §3 fonts: font-ui is Inter, except on a heading, where the base layer (globals.css) points it at Newsreader. So the
+     template's blocks (font-ui on headings and on labels alike) take the design with no change. font-display is Newsreader
+     anywhere (the statement, numerals, the wordmark), font-voice its italic, font-label DM Mono (src/lib/site-fonts.ts). */
+  --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-text: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--hl-outfit), Georgia, serif;
   --font-voice: var(--font-newsreader), Georgia, serif;
+  --font-label: var(--hl-mono), ui-monospace, monospace;
 }
 
 /* underline-offset-quarter-em: the text link underline sits a quarter em below the baseline. */
@@ -161,7 +232,34 @@
 }
 
 @layer components {
-  /* The mobile menu (HeaderNav): grid rows animate from 0fr to 1fr. Opening takes --duration-panel and closing
+  /* §3 steps that carry more than a size: buttons and eyebrows are uppercase everywhere they are used. */
+  .text-btn {
+    text-transform: uppercase;
+  }
+
+  .font-display,
+  .font-voice {
+    font-weight: var(--hl-weight-display);
+  }
+
+  .text-question {
+    --font-weight-semibold: var(--hl-weight-strong);
+  }
+
+  /* A form field sits on the surface color; its border stays the muted text color, because a hairline is under 3:1. */
+  .rounded-field {
+    --hl-white: var(--hl-silver-2);
+  }
+
+  .text-eyebrow,
+  .text-bar,
+  .text-bar-small,
+  .text-byline,
+  .text-mono {
+    text-transform: uppercase;
+  }
+
+  /* The header's menu panel (HeaderNav): grid rows animate from 0fr to 1fr. Opening takes --duration-panel and closing
      --duration-feedback, because a transition uses the timing of the state it is moving to. */
   .panel {
     display: grid;
@@ -189,16 +287,32 @@
     overflow: hidden;
   }
 
+  /* The menu hangs under the header, over the page, and scrolls inside itself on a short screen. */
+  .hl-menu {
+    box-shadow: 0 1px 0 var(--hl-line);
+  }
+
+  .hl-menu[data-open="true"] > .panel-inner {
+    max-height: calc(100dvh - var(--hl-header));
+    overflow-y: auto;
+  }
+
   /* §7.10 the slow underline: draws left to right on hover and focus, retracts to the right. */
   .hl-u {
-    background: linear-gradient(var(--hl-u-color, var(--hl-rust)), var(--hl-u-color, var(--hl-rust))) no-repeat right 100% / 0 1.5px;
-    padding-bottom: 3px;
+    background: linear-gradient(var(--hl-u-color, var(--hl-rust)), var(--hl-u-color, var(--hl-rust))) no-repeat right 100% / 0 1px;
+    padding-bottom: 4px;
     transition: background-size var(--duration-underline) var(--ease-underline);
+  }
+
+  /* A standing text link keeps a rule under it; the rust one draws over it. */
+  .hl-link .hl-u {
+    padding-bottom: 6px;
+    box-shadow: 0 1px 0 currentColor;
   }
 
   :is(a, button):is(:hover, :focus-visible) .hl-u {
     background-position: left 100%;
-    background-size: 100% 1.5px;
+    background-size: 100% 1px;
   }
 
   /* §7.10 arrows: inline SVG; the arrow alone nudges 3px in its direction. */
@@ -235,7 +349,7 @@
 
   .hl-lift:is(:hover, :focus-visible) {
     transform: translateY(-2px);
-    box-shadow: 0 20px 32px -22px color-mix(in srgb, var(--hl-ink) 50%, transparent);
+    box-shadow: 0 0 0 1px var(--hl-ink);
   }
 
   /* The catalog gallery (src/blocks/library/catalog). Without JavaScript the filter bar is not drawn and every card lists. With
@@ -264,7 +378,7 @@
 
   .hl-card:is(:hover, :has(a:focus-visible)) .hl-card-frame {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lift);
+    box-shadow: 0 0 0 1px var(--hl-ink);
   }
 
   .hl-card:has(a:focus-visible) .hl-card-frame {
@@ -272,9 +386,9 @@
     outline-offset: 3px;
   }
 
-  /* §2 glows: radial gradients on a positioned, non-interactive element. No images, no blur filter. Place one
-     per seam by giving it absolute offsets; scale is 55% on phones. */
+  /* §2 glows: the template's renderer still places them; this design draws none. */
   .hl-glow {
+    display: none;
     position: absolute;
     z-index: 0;
     border-radius: 50%;
@@ -314,35 +428,28 @@
     margin-left: -650px;
   }
 
-  /* §4 fading dividers: how lists of ideas are separated (no boxes). */
+  /* §4 dividers: how lists of ideas are separated (no boxes). Plain hairlines in this design. */
   .hl-divider-v {
     width: 1px;
     align-self: stretch;
-    background: linear-gradient(color-mix(in srgb, var(--hl-ink) 0%, transparent), color-mix(in srgb, var(--hl-ink) 22%, transparent) 30%, color-mix(in srgb, var(--hl-ink) 22%, transparent) 70%, color-mix(in srgb, var(--hl-ink) 0%, transparent));
+    background: var(--hl-line);
   }
 
   .hl-divider-h {
     height: 1px;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--hl-ink) 22%, transparent) 60%, color-mix(in srgb, var(--hl-ink) 0%, transparent));
+    background: var(--hl-line);
   }
 
-  /* §7.1 header: silver at 97% with a hairline under it. No blur behind it, so the page never shows through. */
+  /* §7.1 header: white with a hairline under it. No blur behind it, so the page never shows through. */
   .hl-header {
-    background: color-mix(in srgb, var(--hl-silver) 97%, transparent);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--hl-ink) 6%, transparent);
-  }
-
-  /* §7.26 footer: a 120px fade from the page's silver into silver-2, so there is no hard edge at its top. */
-  .hl-footer {
-    background:
-      linear-gradient(var(--hl-silver), var(--hl-silver-2) 120px) top / 100% 120px no-repeat,
-      var(--hl-silver-2);
+    background: var(--hl-silver);
+    box-shadow: 0 1px 0 var(--hl-line);
   }
 
   /* §7.1 the current page's link keeps its underline drawn. */
   [aria-current="page"] .hl-u {
     background-position: left 100%;
-    background-size: 100% 1.5px;
+    background-size: 100% 1px;
   }
 
   /* §7.27 placeholder: `[[...]]` renders as a visible chip (Placeholder.tsx). It is a development marker, so it
@@ -356,6 +463,238 @@
     font: inherit;
     font-style: normal;
     overflow-wrap: anywhere;
+  }
+}
+
+/* This site's own blocks (src/site-blocks, docs/STYLE-GUIDE.md §7). */
+@layer components {
+  /* An h2 drawn as an eyebrow: Inter again, not the heading face. */
+  .hl-eyebrow {
+    --font-ui: var(--font-text);
+    font-family: var(--font-text);
+    font-weight: 500;
+  }
+
+  /* The template's text section, laid out like the questions on wide screens: heading at the left, text at the right. */
+  @media (min-width: 1024px) {
+    [data-block="prose"] > section > div {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      column-gap: 64px;
+    }
+
+    [data-block="prose"] > section > div > h2 + div {
+      margin-top: 0.4em;
+    }
+  }
+
+  /* The hero fills the screen under the header, never taller than the design's 940px (800px on phones), and grows if its
+     words need more. */
+  .hl-hero {
+    min-height: clamp(560px, calc(100svh - var(--hl-header)), 800px);
+  }
+
+  .hl-hero-veil {
+    background:
+      linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 86%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 64%, transparent) 60%, color-mix(in srgb, var(--hl-dark) 12%, transparent) 100%);
+  }
+
+  .hl-photo-band {
+    min-height: 600px;
+  }
+
+  .hl-band-veil {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--hl-veil) 88%, transparent) 0%, color-mix(in srgb, var(--hl-veil) 74%, transparent) 55%, color-mix(in srgb, var(--hl-veil) 5%, transparent) 100%);
+  }
+
+  .hl-closing-veil {
+    background: color-mix(in srgb, var(--hl-veil) 70%, transparent);
+  }
+
+  .hl-drop-cap::first-letter {
+    float: left;
+    margin: 0.07em 0.13em 0 0;
+    font-size: 2.7em;
+    line-height: 0.8;
+    color: var(--hl-rust);
+  }
+
+  /* The feature's photo frame. overflow: clip, not hidden: a hidden box is a scroll container, and the photo's view
+     timeline would then follow the frame instead of the page. */
+  .hl-feature-frame {
+    position: relative;
+    height: 440px;
+    overflow: clip;
+  }
+
+  .hl-feature-photo {
+    position: absolute;
+    top: -8%;
+    left: 0;
+    width: 100%;
+    height: 116%;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  .hl-feature-words {
+    padding-inline: 22px;
+  }
+
+  /* The tiles: a strip that scrolls sideways on phones, a grid from 768px up. */
+  .hl-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 22px;
+  }
+
+  .hl-strip > * {
+    flex: none;
+    width: 262px;
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 768px) {
+    .hl-hero {
+      min-height: clamp(600px, calc(100svh - var(--hl-header)), 940px);
+    }
+
+    .hl-hero-veil {
+      background:
+        linear-gradient(0deg, color-mix(in srgb, var(--hl-dark) 90%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 74%, transparent) 30%, color-mix(in srgb, var(--hl-dark) 40%, transparent) 60%, color-mix(in srgb, var(--hl-dark) 10%, transparent) 100%),
+        linear-gradient(90deg, color-mix(in srgb, var(--hl-dark) 62%, transparent) 0%, color-mix(in srgb, var(--hl-dark) 50%, transparent) 30%, color-mix(in srgb, var(--hl-dark) 0%, transparent) 60%);
+    }
+
+    .hl-photo-band {
+      min-height: 640px;
+    }
+
+    .hl-band-veil {
+      background: linear-gradient(90deg, color-mix(in srgb, var(--hl-veil) 84%, transparent) 0%, color-mix(in srgb, var(--hl-veil) 66%, transparent) 42%, color-mix(in srgb, var(--hl-veil) 5%, transparent) 78%);
+    }
+
+    .hl-feature-frame {
+      height: 560px;
+    }
+
+    .hl-feature-words {
+      padding-inline: 56px;
+    }
+
+    .hl-strip {
+      display: grid;
+      overflow: visible;
+    }
+
+    .hl-strip > * {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hl-feature-frame {
+      height: 720px;
+    }
+
+    .hl-feature-words[data-side="left"] {
+      padding-inline: 6vw 7vw;
+    }
+
+    .hl-feature-words[data-side="right"] {
+      padding-inline: 7vw 6vw;
+    }
+  }
+}
+
+/* The hero's crossfade: the page's one focal animation. Three photos share an 18 second loop, a third of it each. The first
+   one's static pose is where its keyframes start, so the loop begins with no jump. Paused by its button (data-paused). */
+.hl-slide {
+  opacity: 0;
+}
+
+.hl-slide:first-child {
+  opacity: 1;
+  transform: scale(1.0305);
+}
+
+.hl-slides[data-running] .hl-slide {
+  animation: hl-signature-slideshow var(--duration-slideshow) linear infinite backwards;
+}
+
+.hl-slides[data-running] .hl-slide:nth-child(1) {
+  animation-delay: calc(var(--duration-slideshow) * -0.06);
+}
+
+.hl-slides[data-running] .hl-slide:nth-child(2) {
+  animation-delay: calc(var(--duration-slideshow) * 0.27333);
+}
+
+.hl-slides[data-running] .hl-slide:nth-child(3) {
+  animation-delay: calc(var(--duration-slideshow) * 0.60667);
+}
+
+.hl-slides[data-paused] .hl-slide {
+  animation-play-state: paused;
+}
+
+@keyframes hl-signature-slideshow {
+  0% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  33% {
+    opacity: 1;
+  }
+
+  40% {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+}
+
+/* The feature's scroll effect: the frame opens and the photo drifts inside it, driven by the browser's own view timeline
+   (no listener, no script). A browser without it shows the open frame and the still photo. */
+@supports (animation-timeline: view()) {
+  .hl-feature-frame {
+    animation: hl-feature-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+
+  .hl-feature-photo {
+    animation: hl-feature-drift linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes hl-feature-reveal {
+  from {
+    clip-path: inset(10% 8%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes hl-feature-drift {
+  from {
+    transform: translateY(-7%);
+  }
+
+  to {
+    transform: translateY(7%);
   }
 }
 
@@ -391,6 +730,10 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .hl-slides-toggle {
+    display: none;
   }
 
   .hl-lift:is(:hover, :focus-visible),
