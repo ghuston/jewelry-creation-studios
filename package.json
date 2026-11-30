@@ -1,0 +1,67 @@
+{
+  "name": "site-template",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 4821",
+    "build": "next build && node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/finish-build.mjs",
+    "build:launch": "npm run check:config && npm run check:placeholders && next build && node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/finish-build.mjs",
+    "start": "node scripts/preview.mjs",
+    "preview": "node scripts/preview.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+    "check:placeholders": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-placeholders.mjs",
+    "sync:config": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-config.mjs",
+    "check:config": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-config.mjs --check",
+    "blocks:catalog": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/blocks-catalog.mjs",
+    "check:content": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-content.mjs",
+    "check:design": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-design.mjs",
+    "compare:screens": "node scripts/compare-screenshots.mjs",
+    "check:scope": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-change-scope.mjs",
+    "check:process": "node scripts/check-process.mjs",
+    "report:changes": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/change-report.mjs",
+    "strip:images": "node scripts/strip-image-metadata.mjs",
+    "import:catalog": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-catalog.mjs",
+    "fixture:catalog": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/catalog-fixture.mjs",
+    "test:scripts": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/*.test.mjs\"",
+    "test:worker": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"worker/*.test.ts\" \"worker/payments/*.test.ts\" \"worker/gift-cards/*.test.ts\" \"worker/booking/*.test.ts\" \"worker/editor/*.test.ts\" \"worker/uploads/*.test.ts\" \"src/lib/*.test.ts\" \"src/blocks/*.test.ts\" \"src/collections/*.test.ts\" \"src/forms/*.test.ts\" \"src/catalog/*.test.ts\" \"src/brand/*.test.ts\" \"src/settings/*.test.ts\" \"src/tracking/*.test.ts\" \"src/gift-cards/*.test.ts\" \"src/payments/*.test.ts\" \"src/booking/*.test.ts\"",
+    "test:a11y": "playwright test",
+    "test:lighthouse": "lhci autorun",
+    "test:tracking": "playwright test -c playwright.tracking.config.ts",
+    "check": "npm run check:fast && npm run build",
+    "check:fast": "npm run check:config && npm run check:process && npm run lint && npm run typecheck && npm run test:worker && npm run test:scripts && npm run check:content && npm run check:design"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.2.4",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "wrangler": "4.163.0"
+  },
+  "overrides": {
+    "playwright-core": "1.65.0",
+    "basic-ftp": "6.2.6",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.1",
+      "@isaacs/nonrecursive-glob-match": "1.0.3"
+    }
+  },
+  "description": "Marketing website (static export for Cloudflare Workers).",
+  "engines": {
+    "node": ">=22.19",
+    "npm": ">=10.9.2 <11"
+  }
+}
