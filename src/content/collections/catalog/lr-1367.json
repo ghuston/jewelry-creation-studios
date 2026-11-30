@@ -1,0 +1,49 @@
+{
+  "status": "draft",
+  "name": "LR-1367",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1367-1.webp",
+      "alt": "Render of design LR-1367 in white gold: a small flower of stones with curved rows of stones on a split band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1367-2.webp",
+      "alt": "Render of design LR-1367 in rose gold: a small flower of stones with curved rows of stones on a split band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1367-3.webp",
+      "alt": "Render of design LR-1367 in white gold: a small flower of stones with curved rows of stones on a split band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1367-4.webp",
+      "alt": "Render of design LR-1367 in yellow gold: a small flower of stones with curved rows of stones on a split band, view 4 of 4"
+    }
+  ],
+  "description": "A small flower of stones with curved rows of stones on a split band. It holds about 0.34 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1490
+}

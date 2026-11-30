@@ -6,7 +6,6 @@ import brand from "../content/brand.json" with { type: "json" };
 import business from "../content/business.json" with { type: "json" };
 import notice from "../content/notice.json" with { type: "json" };
 import catalog from "../content/catalog.json" with { type: "json" };
-import pricing from "../content/pricing.json" with { type: "json" };
 import giftCards from "../content/gift-cards.json" with { type: "json" };
 import booking from "../content/booking.json" with { type: "json" };
 import bookingForm from "../content/forms/booking.json" with { type: "json" };
@@ -14,6 +13,9 @@ import quote from "../content/forms/quote.json" with { type: "json" };
 import type { ItemFile } from "./schema.ts";
 import { toLoadedItems, validateSite } from "./site-validate.ts";
 import type { SiteInput } from "./site-validate.ts";
+
+// A fixture, not the site's pricing.json: these tests build their own small sites, whatever the real catalog holds.
+const pricing = { currency: "USD", rounding: 1, spread: 0, note: "Fixture note.", groups: [], perPerson: null, exact: {}, amounts: {} };
 
 const repo: Repo = { imageExists: (src) => src.startsWith("/images/"), fileExists: () => true };
 
@@ -158,7 +160,7 @@ describe("catalog rules", () => {
   });
   it("judges filters and options against the settings", () => {
     has(run({ ...good(), items: [piece("tall-jug", { filters: { glaze: ["ash"] } })] }), 'the filter "glaze", which is not in src/content/catalog.json');
-    has(run({ ...good(), items: [piece("tall-jug", { options: ["engraving"] })] }), 'the option group "engraving"');
+    has(run({ ...good(), items: [piece("tall-jug", { options: ["metal"] })] }), 'the option group "metal"');
   });
   it("judges the two settings files and the exact prices", () => {
     has(run({ ...good(), catalog: { itemWord: { singular: "", plural: "x" }, filters: [] } }), "src/content/catalog.json");

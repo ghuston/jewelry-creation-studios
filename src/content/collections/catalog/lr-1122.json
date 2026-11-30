@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "LR-1122",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1122-1.webp",
+      "alt": "Render of design LR-1122 in white gold: five upright bars of small stones between split shoulders, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1122-2.webp",
+      "alt": "Render of design LR-1122 in white gold: five upright bars of small stones between split shoulders, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1122-3.webp",
+      "alt": "Render of design LR-1122 in rose gold: five upright bars of small stones between split shoulders, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1122-4.webp",
+      "alt": "Render of design LR-1122 in yellow gold: five upright bars of small stones between split shoulders, view 4 of 4"
+    }
+  ],
+  "description": "Five upright bars of small stones between split shoulders. It holds about 0.31 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1400
+}

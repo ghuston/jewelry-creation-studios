@@ -1,0 +1,50 @@
+{
+  "status": "draft",
+  "name": "DR-4193",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-4193-1.webp",
+      "alt": "Render of design DR-4193 in yellow gold: a small circle within a circle, with a few stones along the edge, on a slim band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-4193-2.webp",
+      "alt": "Render of design DR-4193 in yellow gold: a small circle within a circle, with a few stones along the edge, on a slim band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-4193-3.webp",
+      "alt": "Render of design DR-4193 in yellow gold: a small circle within a circle, with a few stones along the edge, on a slim band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-4193-4.webp",
+      "alt": "Render of design DR-4193 in yellow gold: a small circle within a circle, with a few stones along the edge, on a slim band, view 4 of 4"
+    }
+  ],
+  "description": "A small circle within a circle, with a few stones along the edge, on a slim band. It holds about 0.02 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 300
+}

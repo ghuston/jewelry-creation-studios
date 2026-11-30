@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "DC LR-0874",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0874-1.webp",
+      "alt": "Render of design DC LR-0874 in rose gold: woven crossing bands dotted with a few small stones"
+    }
+  ],
+  "description": "Woven crossing bands dotted with a few small stones. It holds about 0.09 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 220
+}

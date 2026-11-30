@@ -1,0 +1,51 @@
+{
+  "status": "draft",
+  "name": "ZA RN 5872",
+  "photos": [
+    {
+      "src": "/images/catalog/za-rn-5872-1.webp",
+      "alt": "Render of design ZA RN 5872 in white gold: a band with a diagonal split filled with a row of small stones, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/za-rn-5872-2.webp",
+      "alt": "Design ZA RN 5872 shown on a hand"
+    },
+    {
+      "src": "/images/catalog/za-rn-5872-3.webp",
+      "alt": "Render of design ZA RN 5872 in white gold: a band with a diagonal split filled with a row of small stones, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/za-rn-5872-4.webp",
+      "alt": "Render of design ZA RN 5872 in rose gold: a band with a diagonal split filled with a row of small stones, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/za-rn-5872-5.webp",
+      "alt": "Render of design ZA RN 5872 in yellow gold: a band with a diagonal split filled with a row of small stones, view 5 of 5"
+    }
+  ],
+  "description": "A band with a diagonal split filled with a row of small stones. It holds about 0.05 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 3210
+}

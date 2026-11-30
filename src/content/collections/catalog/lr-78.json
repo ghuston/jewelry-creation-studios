@@ -1,0 +1,58 @@
+{
+  "status": "draft",
+  "name": "LR-78",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-78-1.webp",
+      "alt": "Render of design LR-78 in white gold: a leaf covered in small stones on a slim band, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-78-2.webp",
+      "alt": "Render of design LR-78 in white gold: a leaf covered in small stones on a slim band, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-78-3.webp",
+      "alt": "Render of design LR-78 in white gold: a leaf covered in small stones on a slim band, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-78-4.webp",
+      "alt": "Render of design LR-78 in yellow gold: a leaf covered in small stones on a slim band, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-78-5.webp",
+      "alt": "Render of design LR-78 in yellow gold: a leaf covered in small stones on a slim band, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-78-6.webp",
+      "alt": "Render of design LR-78 in yellow gold: a leaf covered in small stones on a slim band, view 6 of 6"
+    }
+  ],
+  "description": "A leaf covered in small stones on a slim band. It holds about 0.14 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1360
+}

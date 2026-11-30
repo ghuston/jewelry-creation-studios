@@ -1,0 +1,53 @@
+{
+  "status": "draft",
+  "name": "PR-189",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-189-1.webp",
+      "alt": "Render of design PR-189 in yellow gold: a lattice of small stones set at an angle across the band, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-189-2.webp",
+      "alt": "Render of design PR-189 in yellow gold: a lattice of small stones set at an angle across the band, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-189-3.webp",
+      "alt": "Render of design PR-189 in yellow gold: a lattice of small stones set at an angle across the band, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-189-4.webp",
+      "alt": "Render of design PR-189 in yellow gold: a lattice of small stones set at an angle across the band, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-189-5.webp",
+      "alt": "Render of design PR-189 in yellow gold: a lattice of small stones set at an angle across the band, view 5 of 5"
+    }
+  ],
+  "description": "A lattice of small stones set at an angle across the band. It holds about 0.145 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1860
+}

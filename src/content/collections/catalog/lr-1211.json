@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "LR-1211",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1211-1.webp",
+      "alt": "Render of design LR-1211 in white gold: a wide ribbed band with three stone-set bars across the top, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1211-2.webp",
+      "alt": "Render of design LR-1211 in white gold: a wide ribbed band with three stone-set bars across the top, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1211-3.webp",
+      "alt": "Render of design LR-1211 in rose gold: a wide ribbed band with three stone-set bars across the top, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1211-4.webp",
+      "alt": "Render of design LR-1211 in rose gold: a wide ribbed band with three stone-set bars across the top, view 4 of 4"
+    }
+  ],
+  "description": "A wide ribbed band with three stone-set bars across the top. It holds about 0.2 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1410
+}

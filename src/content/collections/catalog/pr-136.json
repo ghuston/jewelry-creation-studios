@@ -1,0 +1,47 @@
+{
+  "status": "draft",
+  "name": "PR-136",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-136-1.webp",
+      "alt": "Render of design PR-136 in yellow gold: a cluster of stones framed by a twisted, infinity-style band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-136-2.webp",
+      "alt": "Render of design PR-136 in yellow gold: a cluster of stones framed by a twisted, infinity-style band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-136-3.webp",
+      "alt": "Render of design PR-136 in yellow gold: a cluster of stones framed by a twisted, infinity-style band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-136-4.webp",
+      "alt": "Render of design PR-136 in yellow gold: a cluster of stones framed by a twisted, infinity-style band, view 4 of 4"
+    }
+  ],
+  "description": "A cluster of stones framed by a twisted, infinity-style band. It holds about 0.15 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1780
+}

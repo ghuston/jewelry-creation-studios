@@ -1,0 +1,45 @@
+{
+  "status": "draft",
+  "name": "R-68",
+  "photos": [
+    {
+      "src": "/images/catalog/r-68-1.webp",
+      "alt": "Render of design R-68 in rose gold: a square frame holding one small stone, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/r-68-2.webp",
+      "alt": "Render of design R-68 in rose gold: a square frame holding one small stone, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/r-68-3.webp",
+      "alt": "Render of design R-68 in rose gold: a square frame holding one small stone, view 3 of 3"
+    }
+  ],
+  "description": "A square frame holding one small stone. It holds about 0.05 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2370
+}

@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "PR-525",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-525-1.webp",
+      "alt": "Render of design PR-525 in yellow gold: a wide plain band with a paved teardrop inlay at the edge"
+    }
+  ],
+  "description": "A wide plain band with a paved teardrop inlay at the edge. It holds about 0.17 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2220
+}

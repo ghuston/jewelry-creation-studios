@@ -1,0 +1,53 @@
+{
+  "status": "draft",
+  "name": "DR-6328",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-6328-1.webp",
+      "alt": "Render of design DR-6328 in white gold: an open square set on its point, its sides covered in small stones, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/dr-6328-2.webp",
+      "alt": "Render of design DR-6328 in white gold: an open square set on its point, its sides covered in small stones, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/dr-6328-3.webp",
+      "alt": "Render of design DR-6328 in white gold: an open square set on its point, its sides covered in small stones, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/dr-6328-4.webp",
+      "alt": "Render of design DR-6328 in white gold: an open square set on its point, its sides covered in small stones, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/dr-6328-5.webp",
+      "alt": "Render of design DR-6328 in white gold: an open square set on its point, its sides covered in small stones, view 5 of 5"
+    }
+  ],
+  "description": "An open square set on its point, its sides covered in small stones. It holds about 0.176 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 820
+}

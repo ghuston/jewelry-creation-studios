@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "DC LR-0668",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0668-1.webp",
+      "alt": "Render of design DC LR-0668 in rose gold: a wrap-around ring with two rows of small stones sweeping across the top"
+    }
+  ],
+  "description": "A wrap-around ring with two rows of small stones sweeping across the top. It holds about 0.38 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 120
+}

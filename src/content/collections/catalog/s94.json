@@ -1,0 +1,42 @@
+{
+  "status": "draft",
+  "name": "S94",
+  "photos": [
+    {
+      "src": "/images/catalog/s94-1.webp",
+      "alt": "Render of design S94 in white gold: a slim band with a fringe of small stone drops along one edge, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s94-2.webp",
+      "alt": "Render of design S94 in white gold: a slim band with a fringe of small stone drops along one edge, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s94-3.webp",
+      "alt": "Render of design S94 in white gold: a slim band with a fringe of small stone drops along one edge, view 3 of 3"
+    }
+  ],
+  "description": "A slim band with a fringe of small stone drops along one edge. It holds about 0.15 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2640
+}

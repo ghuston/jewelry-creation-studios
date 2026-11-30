@@ -1,0 +1,49 @@
+{
+  "status": "draft",
+  "name": "DR-5849",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-5849-1.webp",
+      "alt": "Render of design DR-5849 in yellow gold: a leaf-shaped panel of small stones set at an angle on a plain band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5849-2.webp",
+      "alt": "Render of design DR-5849 in yellow gold: a leaf-shaped panel of small stones set at an angle on a plain band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5849-3.webp",
+      "alt": "Render of design DR-5849 in yellow gold: a leaf-shaped panel of small stones set at an angle on a plain band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5849-4.webp",
+      "alt": "Render of design DR-5849 in yellow gold: a leaf-shaped panel of small stones set at an angle on a plain band, view 4 of 4"
+    }
+  ],
+  "description": "A leaf-shaped panel of small stones set at an angle on a plain band. It holds about 0.12 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 360
+}

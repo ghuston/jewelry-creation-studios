@@ -1,0 +1,38 @@
+{
+  "status": "draft",
+  "name": "PR-543",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-543-1.webp",
+      "alt": "Render of design PR-543 in yellow gold: a heavy band with a square top of nine large stones"
+    }
+  ],
+  "description": "A heavy band with a square top of nine large stones. It holds about 1.4 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2240
+}

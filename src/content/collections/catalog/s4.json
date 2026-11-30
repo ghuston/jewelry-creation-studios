@@ -1,0 +1,43 @@
+{
+  "status": "draft",
+  "name": "S4",
+  "photos": [
+    {
+      "src": "/images/catalog/s4-1.webp",
+      "alt": "Render of design S4 in rose gold: a slim band of small stones rising to a larger center stone, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s4-2.webp",
+      "alt": "Render of design S4 in rose gold: a slim band of small stones rising to a larger center stone, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s4-3.webp",
+      "alt": "Render of design S4 in rose gold: a slim band of small stones rising to a larger center stone, view 3 of 3"
+    }
+  ],
+  "description": "A slim band of small stones rising to a larger center stone. It holds about 0.2 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "wedding-bands"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2420
+}

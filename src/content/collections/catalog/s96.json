@@ -1,0 +1,58 @@
+{
+  "status": "draft",
+  "name": "S96",
+  "photos": [
+    {
+      "src": "/images/catalog/s96-1.webp",
+      "alt": "Render of design S96 in yellow gold: an open heart outlined in small stones on a slim band, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/s96-2.webp",
+      "alt": "Render of design S96 in yellow gold: an open heart outlined in small stones on a slim band, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/s96-3.webp",
+      "alt": "Render of design S96 in yellow gold: an open heart outlined in small stones on a slim band, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/s96-4.webp",
+      "alt": "Render of design S96 in white gold: an open heart outlined in small stones on a slim band, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/s96-5.webp",
+      "alt": "Render of design S96 in white gold: an open heart outlined in small stones on a slim band, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/s96-6.webp",
+      "alt": "Render of design S96 in white gold: an open heart outlined in small stones on a slim band, view 6 of 6"
+    }
+  ],
+  "description": "An open heart outlined in small stones on a slim band. It holds about 0.07 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2660
+}

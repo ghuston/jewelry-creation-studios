@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "DC LR-0881",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0881-1.webp",
+      "alt": "Render of design DC LR-0881 in rose gold: a single round stone held in a swirl of crossing bands, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0881-2.webp",
+      "alt": "Render of design DC LR-0881 in white gold: a single round stone held in a swirl of crossing bands, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0881-3.webp",
+      "alt": "Render of design DC LR-0881 in yellow gold: a single round stone held in a swirl of crossing bands, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0881-4.webp",
+      "alt": "Render of design DC LR-0881 in white gold: a single round stone held in a swirl of crossing bands, view 4 of 4"
+    }
+  ],
+  "description": "A single round stone held in a swirl of crossing bands. It holds about 0.25 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "solitaire"
+    ],
+    "good-for": [
+      "engagement"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 230
+}

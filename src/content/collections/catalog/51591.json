@@ -1,0 +1,47 @@
+{
+  "status": "draft",
+  "name": "51591",
+  "photos": [
+    {
+      "src": "/images/catalog/51591-1.webp",
+      "alt": "Render of design 51591 in white gold: a classic band with a row of five round stones across the top, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/51591-2.webp",
+      "alt": "Render of design 51591 in yellow gold: a classic band with a row of five round stones across the top, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/51591-3.webp",
+      "alt": "Render of design 51591 in white gold: a classic band with a row of five round stones across the top, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/51591-4.webp",
+      "alt": "Render of design 51591 in yellow gold: a classic band with a row of five round stones across the top, view 4 of 4"
+    }
+  ],
+  "description": "A classic band with a row of five round stones across the top. It holds about 1.01 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "engagement"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 10
+}

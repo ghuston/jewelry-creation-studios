@@ -1,0 +1,45 @@
+{
+  "status": "draft",
+  "name": "S229",
+  "photos": [
+    {
+      "src": "/images/catalog/s229-1.webp",
+      "alt": "Render of design S229 in white gold: a slim open ring with a T-bar of small stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s229-2.webp",
+      "alt": "Render of design S229 in white gold: a slim open ring with a T-bar of small stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s229-3.webp",
+      "alt": "Render of design S229 in white gold: a slim open ring with a T-bar of small stones, view 3 of 3"
+    }
+  ],
+  "description": "A slim open ring with a T-bar of small stones. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "open"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2990
+}

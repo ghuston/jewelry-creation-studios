@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "LR-33",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-33-1.webp",
+      "alt": "Render of design LR-33 in yellow gold: a small circle under an arc of stones on a slim band, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-33-2.webp",
+      "alt": "Render of design LR-33 in white gold: a small circle under an arc of stones on a slim band, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-33-3.webp",
+      "alt": "Render of design LR-33 in rose gold: a small circle under an arc of stones on a slim band, view 3 of 3"
+    }
+  ],
+  "description": "A small circle under an arc of stones on a slim band. It holds about 0.055 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1250
+}

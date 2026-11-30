@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "PR-438",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-438-1.webp",
+      "alt": "Render of design PR-438 in yellow gold: a split crossover band with two curved rows of small stones"
+    }
+  ],
+  "description": "A split crossover band with two curved rows of small stones. It holds about 0.37 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2120
+}

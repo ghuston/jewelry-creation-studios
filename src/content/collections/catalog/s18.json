@@ -1,0 +1,43 @@
+{
+  "status": "draft",
+  "name": "S18",
+  "photos": [
+    {
+      "src": "/images/catalog/s18-1.webp",
+      "alt": "Render of design S18 in white gold: a slim band of round settings in graduated sizes, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s18-2.webp",
+      "alt": "Render of design S18 in white gold: a slim band of round settings in graduated sizes, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s18-3.webp",
+      "alt": "Render of design S18 in white gold: a slim band of round settings in graduated sizes, view 3 of 3"
+    }
+  ],
+  "description": "A slim band of round settings in graduated sizes. It holds about 0.32 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "wedding-bands"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2480
+}

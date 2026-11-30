@@ -1,0 +1,54 @@
+{
+  "status": "draft",
+  "name": "PR-037",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-037-1.webp",
+      "alt": "Render of design PR-037 in yellow gold: a bypass band ending in two small four-stone flowers, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-037-2.webp",
+      "alt": "Render of design PR-037 in yellow gold: a bypass band ending in two small four-stone flowers, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-037-3.webp",
+      "alt": "Render of design PR-037 in yellow gold: a bypass band ending in two small four-stone flowers, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-037-4.webp",
+      "alt": "Render of design PR-037 in yellow gold: a bypass band ending in two small four-stone flowers, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-037-5.webp",
+      "alt": "Render of design PR-037 in yellow gold: a bypass band ending in two small four-stone flowers, view 5 of 5"
+    }
+  ],
+  "description": "A bypass band ending in two small four-stone flowers. It holds about 0.13 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1650
+}

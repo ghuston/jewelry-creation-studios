@@ -1,0 +1,55 @@
+{
+  "status": "draft",
+  "name": "S67",
+  "photos": [
+    {
+      "src": "/images/catalog/s67-1.webp",
+      "alt": "Render of design S67 in yellow gold: a slim twisted rope band with a short row of small stones, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/s67-2.webp",
+      "alt": "Render of design S67 in white gold: a slim twisted rope band with a short row of small stones, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/s67-3.webp",
+      "alt": "Render of design S67 in yellow gold: a slim twisted rope band with a short row of small stones, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/s67-4.webp",
+      "alt": "Render of design S67 in white gold: a slim twisted rope band with a short row of small stones, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/s67-5.webp",
+      "alt": "Render of design S67 in white gold: a slim twisted rope band with a short row of small stones, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/s67-6.webp",
+      "alt": "Render of design S67 in yellow gold: a slim twisted rope band with a short row of small stones, view 6 of 6"
+    }
+  ],
+  "description": "A slim twisted rope band with a short row of small stones. It holds about 0.04 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "wedding-bands"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2570
+}

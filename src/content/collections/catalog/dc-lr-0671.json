@@ -1,0 +1,35 @@
+{
+  "status": "draft",
+  "name": "DC LR-0671",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0671-1.webp",
+      "alt": "Render of design DC LR-0671 in rose gold: a round cluster of small stones in a beaded frame on a rope-textured band"
+    }
+  ],
+  "description": "A round cluster of small stones in a beaded frame on a rope-textured band. It holds about 0.13 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 130
+}

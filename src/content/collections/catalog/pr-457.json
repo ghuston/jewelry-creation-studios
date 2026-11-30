@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "PR-457",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-457-1.webp",
+      "alt": "Render of design PR-457 in yellow gold: a wide pinched band with two rows of stones crossing in an X"
+    }
+  ],
+  "description": "A wide pinched band with two rows of stones crossing in an X. It holds about 0.21 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2170
+}

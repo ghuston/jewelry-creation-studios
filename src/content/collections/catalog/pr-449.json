@@ -1,0 +1,35 @@
+{
+  "status": "draft",
+  "name": "PR-449",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-449-1.webp",
+      "alt": "Render of design PR-449 in yellow gold: a multi-strand band crossed by a row of small stones"
+    }
+  ],
+  "description": "A multi-strand band crossed by a row of small stones. It holds about 0.26 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2150
+}

@@ -1,0 +1,38 @@
+{
+  "status": "draft",
+  "name": "PR-453",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-453-1.webp",
+      "alt": "Render of design PR-453 in yellow gold: a band made of hearts all the way around, some set with small stones"
+    }
+  ],
+  "description": "A band made of hearts all the way around, some set with small stones. It holds about 0.36 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2160
+}

@@ -1,0 +1,43 @@
+{
+  "status": "draft",
+  "name": "LR-38",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-38-1.webp",
+      "alt": "Render of design LR-38 in rose gold: a wavy open frame with three small stones down the middle, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-38-2.webp",
+      "alt": "Render of design LR-38 in white gold: a wavy open frame with three small stones down the middle, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-38-3.webp",
+      "alt": "Render of design LR-38 in yellow gold: a wavy open frame with three small stones down the middle, view 3 of 3"
+    }
+  ],
+  "description": "A wavy open frame with three small stones down the middle. It holds about 0.04 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1290
+}

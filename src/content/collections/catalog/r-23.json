@@ -1,0 +1,54 @@
+{
+  "status": "draft",
+  "name": "R-23",
+  "photos": [
+    {
+      "src": "/images/catalog/r-23-1.webp",
+      "alt": "Render of design R-23 in white gold: three slim bands crossing in an X, set with small stones, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/r-23-2.webp",
+      "alt": "Render of design R-23 in white gold: three slim bands crossing in an X, set with small stones, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/r-23-3.webp",
+      "alt": "Render of design R-23 in yellow gold: three slim bands crossing in an X, set with small stones, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/r-23-4.webp",
+      "alt": "Render of design R-23 in yellow gold: three slim bands crossing in an X, set with small stones, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/r-23-5.webp",
+      "alt": "Render of design R-23 in yellow gold: three slim bands crossing in an X, set with small stones, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/r-23-6.webp",
+      "alt": "Render of design R-23 in white gold: three slim bands crossing in an X, set with small stones, view 6 of 6"
+    }
+  ],
+  "description": "Three slim bands crossing in an X, set with small stones. It holds about 0.45 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2300
+}

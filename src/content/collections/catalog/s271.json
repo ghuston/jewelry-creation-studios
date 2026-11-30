@@ -1,0 +1,43 @@
+{
+  "status": "draft",
+  "name": "S271",
+  "photos": [
+    {
+      "src": "/images/catalog/s271-1.webp",
+      "alt": "Render of design S271 in yellow gold: a crescent of small stones with a beaded edge, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s271-2.webp",
+      "alt": "Render of design S271 in yellow gold: a crescent of small stones with a beaded edge, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s271-3.webp",
+      "alt": "Render of design S271 in yellow gold: a crescent of small stones with a beaded edge, view 3 of 3"
+    }
+  ],
+  "description": "A crescent of small stones with a beaded edge. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 3100
+}

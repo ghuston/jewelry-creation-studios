@@ -49,8 +49,10 @@ function setup(csvRows, { header = HEADER, map = mapping, table = pricing } = {}
   const dir = mkdtempSync(join(tmpdir(), "import-catalog-"));
   const root = join(dir, "site");
   mkdirSync(join(root, "src"), { recursive: true });
-  cpSync(join(repo, "src/content"), join(root, "src/content"), { recursive: true });
-  cpSync(join(repo, "public"), join(root, "public"), { recursive: true });
+  // The site's own imported designs and their photos are left out: these tests start from a site with no designs.
+  const skipDesigns = (source) => !source.includes("/collections/catalog") && !source.includes("/public/images/catalog");
+  cpSync(join(repo, "src/content"), join(root, "src/content"), { recursive: true, filter: skipDesigns });
+  cpSync(join(repo, "public"), join(root, "public"), { recursive: true, filter: skipDesigns });
   // These tests start from a site where no page shows the catalog yet, whatever this site's own pages hold.
   const pagesDir = join(root, "src/content/pages");
   for (const file of readdirSync(pagesDir)) {

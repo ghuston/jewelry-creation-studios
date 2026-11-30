@@ -1,0 +1,53 @@
+{
+  "status": "draft",
+  "name": "PR-108",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-108-1.webp",
+      "alt": "Render of design PR-108 in white gold: a wide crossover ring, one side a leafy vine and the other rows of stones, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-108-2.webp",
+      "alt": "Design PR-108 shown on a hand"
+    },
+    {
+      "src": "/images/catalog/pr-108-3.webp",
+      "alt": "Render of design PR-108 in yellow gold: a wide crossover ring, one side a leafy vine and the other rows of stones, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-108-4.webp",
+      "alt": "Render of design PR-108 in rose gold: a wide crossover ring, one side a leafy vine and the other rows of stones, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-108-5.webp",
+      "alt": "Render of design PR-108 in white gold: a wide crossover ring, one side a leafy vine and the other rows of stones, view 5 of 5"
+    }
+  ],
+  "description": "A wide crossover ring, one side a leafy vine and the other rows of stones. It holds about 0.59 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1730
+}

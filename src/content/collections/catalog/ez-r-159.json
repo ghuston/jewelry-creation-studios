@@ -1,0 +1,47 @@
+{
+  "status": "draft",
+  "name": "EZ R-159",
+  "photos": [
+    {
+      "src": "/images/catalog/ez-r-159-1.webp",
+      "alt": "Render of design EZ R-159 in yellow gold: a woven band of two intertwined rows of small stones, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/ez-r-159-2.webp",
+      "alt": "Render of design EZ R-159 in yellow gold: a woven band of two intertwined rows of small stones, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/ez-r-159-3.webp",
+      "alt": "Render of design EZ R-159 in yellow gold: a woven band of two intertwined rows of small stones, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/ez-r-159-4.webp",
+      "alt": "Render of design EZ R-159 in yellow gold: a woven band of two intertwined rows of small stones, view 4 of 4"
+    }
+  ],
+  "description": "A woven band of two intertwined rows of small stones. It holds about 0.33 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "stacking"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1050
+}

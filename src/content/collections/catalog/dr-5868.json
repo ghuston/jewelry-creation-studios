@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "DR-5868",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-5868-1.webp",
+      "alt": "Render of design DR-5868 in yellow gold: a coiled snake set with small stones on a plain band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5868-2.webp",
+      "alt": "Render of design DR-5868 in yellow gold: a coiled snake set with small stones on a plain band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5868-3.webp",
+      "alt": "Render of design DR-5868 in yellow gold: a coiled snake set with small stones on a plain band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5868-4.webp",
+      "alt": "Render of design DR-5868 in yellow gold: a coiled snake set with small stones on a plain band, view 4 of 4"
+    }
+  ],
+  "description": "A coiled snake set with small stones on a plain band. It holds about 0.04 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 400
+}

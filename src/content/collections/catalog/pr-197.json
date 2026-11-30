@@ -1,0 +1,51 @@
+{
+  "status": "draft",
+  "name": "PR-197",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-197-1.webp",
+      "alt": "Render of design PR-197 in yellow gold: a band that spells \"LOVE\", with a round stone cluster as the O, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-197-2.webp",
+      "alt": "Render of design PR-197 in yellow gold: a band that spells \"LOVE\", with a round stone cluster as the O, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-197-3.webp",
+      "alt": "Render of design PR-197 in yellow gold: a band that spells \"LOVE\", with a round stone cluster as the O, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-197-4.webp",
+      "alt": "Render of design PR-197 in yellow gold: a band that spells \"LOVE\", with a round stone cluster as the O, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-197-5.webp",
+      "alt": "Render of design PR-197 in yellow gold: a band that spells \"LOVE\", with a round stone cluster as the O, view 5 of 5"
+    }
+  ],
+  "description": "A band that spells \"LOVE\", with a round stone cluster as the O. It holds about 0.07 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1910
+}

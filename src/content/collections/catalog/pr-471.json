@@ -1,0 +1,34 @@
+{
+  "status": "draft",
+  "name": "PR-471",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-471-1.webp",
+      "alt": "Render of design PR-471 in yellow gold: one large round stone between two sculpted scroll shoulders"
+    }
+  ],
+  "description": "One large round stone between two sculpted scroll shoulders. It holds about 0.84 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "solitaire"
+    ],
+    "good-for": [
+      "engagement"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2190
+}

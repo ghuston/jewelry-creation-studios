@@ -1,0 +1,55 @@
+{
+  "status": "draft",
+  "name": "PR-007",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-007-1.webp",
+      "alt": "Render of design PR-007 in white gold: a band made of a row of open hearts, some outlined in small stones, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-007-2.webp",
+      "alt": "Design PR-007 shown on a hand"
+    },
+    {
+      "src": "/images/catalog/pr-007-3.webp",
+      "alt": "Render of design PR-007 in rose gold: a band made of a row of open hearts, some outlined in small stones, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-007-4.webp",
+      "alt": "Render of design PR-007 in yellow gold: a band made of a row of open hearts, some outlined in small stones, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-007-5.webp",
+      "alt": "Render of design PR-007 in yellow gold: a band made of a row of open hearts, some outlined in small stones, view 5 of 5"
+    }
+  ],
+  "description": "A band made of a row of open hearts, some outlined in small stones. It holds about 0.12 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1640
+}

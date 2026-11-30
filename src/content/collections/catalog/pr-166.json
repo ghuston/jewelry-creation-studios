@@ -1,0 +1,46 @@
+{
+  "status": "draft",
+  "name": "PR-166",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-166-1.webp",
+      "alt": "Render of design PR-166 in yellow gold: a domed band with three short rows of stones across the top, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-166-2.webp",
+      "alt": "Render of design PR-166 in yellow gold: a domed band with three short rows of stones across the top, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-166-3.webp",
+      "alt": "Render of design PR-166 in yellow gold: a domed band with three short rows of stones across the top, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-166-4.webp",
+      "alt": "Render of design PR-166 in yellow gold: a domed band with three short rows of stones across the top, view 4 of 4"
+    }
+  ],
+  "description": "A domed band with three short rows of stones across the top. It holds about 0.1 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1810
+}
