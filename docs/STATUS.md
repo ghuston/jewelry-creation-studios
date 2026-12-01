@@ -27,8 +27,7 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 - **Not live:** Workers Builds is connected (seen on the design PR, 2026-11-30), so a merge into `main` deploys to the
   Worker's workers.dev address, which sends noindex. The public domain still shows Squarespace's "Coming Soon" page. The
   domain, email and the other accounts are still to do.
-- **Launch gate:** `npm run check:placeholders` fails on purpose. 16 `[[placeholders]]` wait on Christian, plus the
-  Turnstile site key and 15 uses of the stock photos (the gate fails while any content file uses `public/images/stock/`). Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
+- **Launch gate:** `npm run check:placeholders` fails on purpose. 16 `[[placeholders]]` wait on Christian, plus 15 uses of the stock photos (the gate fails while any content file uses `public/images/stock/`). Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
   cannot see them: the booking start times (11 AM to 7 PM), the 30-minute gap, the 90 days ahead and Christian's holiday
   dates. They are set to the deck's values in `src/content/booking.json` and must be confirmed.
 - **Booking and payments, as set:** both services are priced at $249 per ring, but their payment is "nothing online, the
@@ -59,10 +58,9 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 3. Domain: point jewelrycreationstudios.com's nameservers at a Cloudflare zone, add the Worker route, and make www
    redirect to the bare domain. The registration stays in Christian's name (`docs/LAUNCH-CHECKLIST.md`,
    `docs/pipeline/client-onboarding-checklist.md`, PROCESS rule 13).
-4. Email: verify a sending domain in Resend and set `RESEND_API_KEY`. Mail goes to christian@choiceji.com, a Choice
-   Jewelers mailbox (`docs/SECRETS.md`).
-5. Turnstile: make the widget, put the public key in `contact.turnstileSiteKey` in `site.config.ts`, set
-   `TURNSTILE_SECRET_KEY` (`docs/pipeline/contact-form.md`, `docs/SECRETS.md`).
+4. Email: verify jewelrycreationstudios.com in Resend (done for the From address) and set `RESEND_API_KEY`. Mail goes to
+   christian@choiceji.com, a Choice Jewelers mailbox (`docs/SECRETS.md`).
+5. Turnstile: the site key is set; set the secret `TURNSTILE_SECRET_KEY` (`docs/pipeline/contact-form.md`, `docs/SECRETS.md`).
 6. Google Sheet and Apps Script for form contacts: the tabs Submissions, Preview, Forms, Forms preview, Gift cards and
    Gift cards preview, Bookings and Bookings preview, each with its header row; paste `docs/apps-script/contact-sheet.gs`;
    set `SHEET_WEBHOOK_URL` and `SHEET_WEBHOOK_SECRET`. The Business, Tools and Website columns of the Submissions tab stay
@@ -100,6 +98,7 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 - Gift certificates are $249 (one workshop) and $498 (workshop for two), with no expiry.
 - 324 designs are imported and live; an estimate is the $249 workshop fee plus an amount for the metal and one for the stones.
 - A sterling silver ring with no stones has no materials charge (the deck said "with cubic zirconia"; fixed).
+- Email is sent from hello@jewelrycreationstudios.com (the verified domain); notifications still go to Christian's Choice Jewelers mailbox, and replies come back to it.
 - Stock photos stand in for Christian's; the site cannot launch while any remain.
 
 

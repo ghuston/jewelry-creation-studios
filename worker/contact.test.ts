@@ -539,6 +539,15 @@ describe("client values come from the config", () => {
     assert.ok(used.length > 0 && used.every((color) => fixtureColors.has(color)), `only config colors appear: ${used.join(", ")}`);
   });
 
+  test("sendFromEmail is the From address; notify To and Reply-To stay siteEmail", async () => {
+    const other = makeWorker({ sendFromEmail: "send@verified.test" });
+    await other.fetch(post(valid), env());
+    assert.equal(called("notify")[0].json?.from, "Example Co <send@verified.test>");
+    assert.deepEqual(called("notify")[0].json?.to, [SITE_EMAIL]);
+    assert.equal(called("reply")[0].json?.from, "Pat Example <send@verified.test>");
+    assert.equal(called("reply")[0].json?.reply_to, SITE_EMAIL);
+  });
+
   test("another config gives another sender, sheet tab and reply", async () => {
     const other = makeWorker({ siteEmail: "team@another.test", fromName: "Another Co", replyFromName: "Sam Other", schedulerUrl: "https://another.test/call", sheetTabs: { production: "Live", preview: "Draft" } });
     await other.fetch(post(valid), env());

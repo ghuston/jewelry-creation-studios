@@ -44,6 +44,9 @@ export const siteConfig = {
     // CLIENT: replace. From, notify To and Reply-To. null means not set yet: check:placeholders fails, and the contact
     // Worker refuses to send (502) until it is set.
     siteEmail: "christian@choiceji.com" as string | null,
+    // The address email is sent From: the Resend-verified domain. Notifications still go To siteEmail and every Reply-To
+    // stays siteEmail. null means send From siteEmail.
+    sendFromEmail: "hello@jewelrycreationstudios.com" as string | null,
     /** Display name on the notification email. */
     fromName: "Jewelry Creation Studios",
     /** Display name on the automatic reply. */
@@ -58,7 +61,7 @@ export const siteConfig = {
      */
     emailColors: { green: "#7e6128", ink: "#111111", ink2: "#5a5e63", rust: "#9a3b1e", line: "#e2e0db" },
     /** Cloudflare Turnstile site key for the contact form. Public by design: it ships in the page. */
-    turnstileSiteKey: null as string | null,
+    turnstileSiteKey: "0x4AAAAAAGai7_wERoYawi-J" as string | null,
     /**
      * Which code saves each submission to the Google Sheet. "apps-script" (the default) posts to a Google Apps Script web
      * app (docs/apps-script/contact-sheet.gs); "service-account" signs in as a Google service account. The choice sets

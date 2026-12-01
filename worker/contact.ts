@@ -101,7 +101,7 @@ function contactSpec(config: WorkerConfig): SubmissionSpec<ContactSubmission> {
     async finish({ env, siteEmail, bookingUrl }, value, mode, id) {
       const reply = autoReplyEmail(config, value, mode, bookingUrl ?? "");
       const recipient = mode === "production" ? value.email : siteEmail;
-      const replyFrom = `${config.replyFromName} <${siteEmail}>`;
+      const replyFrom = `${config.replyFromName} <${config.fromEmail ?? siteEmail}>`;
       const autoReplied = await sendEmail(env.RESEND_API_KEY, { from: replyFrom, to: recipient, replyTo: siteEmail, headers: REPLY_HEADERS, ...reply }, `${id}-reply`, "auto_reply");
       if (!autoReplied) log("auto_reply_failed");
       return { ok: true, autoReply: autoReplied };
@@ -222,7 +222,7 @@ async function handleSubmission<T>(config: WorkerConfig, given: SubmissionSpec<T
     log("config_incomplete");
     return json(502, { ok: false, error: "failed" });
   }
-  const from = `${config.fromName} <${siteEmail}>`;
+  const from = `${config.fromName} <${config.fromEmail ?? siteEmail}>`;
 
   // The destination goes first so the email to the owner can say whether the contact was saved. The email always sends.
   // The visitor sees success only if the contact reached the client somewhere: the destination or the email.

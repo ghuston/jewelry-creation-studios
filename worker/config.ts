@@ -29,6 +29,8 @@ export interface WorkerSiteConfig extends AutoReplyConfig {
   booking?: BookingConfig | null;
   contact: {
     siteEmail: string | null;
+    /** Optional: the verified address mail is sent From. Missing or null means `siteEmail`. */
+    sendFromEmail?: string | null;
     fromName: string;
     replyFromName: string;
     schedulerUrl: string | null;
@@ -106,6 +108,8 @@ export interface WorkerConfig {
   businessName: string;
   /** From, notify To and Reply-To. null until the owner sets it: the Worker then refuses to send (worker/contact.ts). */
   siteEmail: string | null;
+  /** The address every email is sent From (the domain verified with Resend): `contact.sendFromEmail`, else `siteEmail`. Notify To and Reply-To stay `siteEmail`. */
+  fromEmail: string | null;
   fromName: string;
   replyFromName: string;
   /** The booking link in the automatic reply. null until a scheduler is chosen: the Worker then refuses to send. */
@@ -170,6 +174,7 @@ export function buildWorkerConfig(config: WorkerSiteConfig): WorkerConfig {
   return {
     businessName: config.business.name,
     siteEmail: contact.siteEmail,
+    fromEmail: contact.sendFromEmail ?? contact.siteEmail,
     fromName: contact.fromName,
     replyFromName: contact.replyFromName,
     bookingUrl: contact.schedulerUrl,

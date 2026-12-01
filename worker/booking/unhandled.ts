@@ -70,7 +70,7 @@ export async function alertUnhandledBooking(deps: Pick<GiftCardDeps, "config" | 
     return false;
   }
   const subject = `${mode === "production" ? "" : "[Preview] "}ACTION NEEDED: a paid booking could not be taken`;
-  const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.fromName} <${siteEmail}>`, to: siteEmail, replyTo: siteEmail, subject, text: alertText(session) }, `book-${payment?.id ?? session.id}-unhandled`, "booking_unhandled");
+  const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.fromName} <${config.fromEmail ?? siteEmail}>`, to: siteEmail, replyTo: siteEmail, subject, text: alertText(session) }, `book-${payment?.id ?? session.id}-unhandled`, "booking_unhandled");
   if (sent && payment && !(await writeMark(provider, payment.id, "hl_alert", "sent"))) log("mark_failed", { step: "hl_alert" });
   return sent;
 }

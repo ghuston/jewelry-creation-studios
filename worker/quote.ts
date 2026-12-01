@@ -148,7 +148,7 @@ export function quoteSpec(config: WorkerConfig, def: FormDefinition, data: Catal
       const visitor = emailOf(def, value.answers);
       const email = estimateEmail(config, def, data, value, mode, visitor);
       const to = mode === "production" ? visitor : siteEmail;
-      const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.replyFromName} <${siteEmail}>`, to, replyTo: siteEmail, headers: REPLY_HEADERS, ...email }, `${submissionId}-estimate`, "estimate");
+      const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.replyFromName} <${config.fromEmail ?? siteEmail}>`, to, replyTo: siteEmail, headers: REPLY_HEADERS, ...email }, `${submissionId}-estimate`, "estimate");
       if (!sent) log("estimate_email_failed");
       return sent ? { ok: true } : { ok: true, delivered: false };
     },

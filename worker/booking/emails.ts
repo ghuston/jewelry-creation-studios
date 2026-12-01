@@ -24,8 +24,8 @@ function routed(deps: BookingDeps, siteEmail: string, person: string, subject: s
   return deps.mode === "production" ? { to: person, subject } : { to: siteEmail, subject: `[Preview → would go to ${person}] ${subject}` };
 }
 
-const fromPerson = (deps: BookingDeps, siteEmail: string) => `${deps.config.replyFromName} <${siteEmail}>`;
-const fromSite = (deps: BookingDeps, siteEmail: string) => `${deps.config.fromName} <${siteEmail}>`;
+const fromPerson = (deps: BookingDeps, siteEmail: string) => `${deps.config.replyFromName} <${deps.config.fromEmail ?? siteEmail}>`;
+const fromSite = (deps: BookingDeps, siteEmail: string) => `${deps.config.fromName} <${deps.config.fromEmail ?? siteEmail}>`;
 const ownerSubject = (deps: BookingDeps, subject: string) => `${deps.mode === "production" ? "" : "[Preview] "}${subject}`;
 
 export function facts(deps: BookingDeps, booking: Booking): Facts {
