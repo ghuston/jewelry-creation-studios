@@ -124,7 +124,7 @@ export function formSpec(config: WorkerConfig, def: FormDefinition, id: string):
       const to = mode === "production" ? visitor : siteEmail;
       const sent = await sendEmail(
         env.RESEND_API_KEY,
-        { from: `${config.replyFromName} <${siteEmail}>`, to, replyTo: siteEmail, headers: { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All" }, ...email },
+        { from: `${config.replyFromName} <${config.fromEmail ?? siteEmail}>`, to, replyTo: siteEmail, headers: { "Auto-Submitted": "auto-replied", "X-Auto-Response-Suppress": "All" }, ...email },
         `${submissionId}-download`,
         "download",
       );

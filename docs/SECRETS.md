@@ -21,7 +21,7 @@ After changing `destination` or `sheetWriter`, run `npm run sync:config` and com
 
 | Name | What it is | Needed by | Production | Preview |
 | --- | --- | --- | --- | --- |
-| `RESEND_API_KEY` | Resend API key, "Sending access" for the site's domain only. Sends the notification and the automatic reply. | Every destination | `npx wrangler secret put RESEND_API_KEY` | `npx wrangler preview base-config secret put RESEND_API_KEY` |
+| `RESEND_API_KEY` | Resend API key, "Sending access" for the site's domain only. Sends the notification and the automatic reply, From `contact.sendFromEmail` (the Resend-verified domain, `hello@jewelrycreationstudios.com`); notifications go To and Reply-To `contact.siteEmail`. | Every destination | `npx wrangler secret put RESEND_API_KEY` | `npx wrangler preview base-config secret put RESEND_API_KEY` |
 | `TURNSTILE_SECRET_KEY` | The secret key of the site's Cloudflare Turnstile widget. | Every destination | `npx wrangler secret put TURNSTILE_SECRET_KEY` | `npx wrangler preview base-config secret put TURNSTILE_SECRET_KEY` |
 | `INTAKE_SECRET` | The shared secret the Worker sends to the Pipeline app in the `X-Intake-Secret` header. Make it long and random. Must be the same value as the app's copy of it. | `pipeline` | `npx wrangler secret put INTAKE_SECRET` | `npx wrangler preview base-config secret put INTAKE_SECRET` |
 | `SHEET_WEBHOOK_URL` | The Apps Script web-app URL (starts with `https://script.google.com/`). | `sheet` with `apps-script` | `npx wrangler secret put SHEET_WEBHOOK_URL` | `npx wrangler preview base-config secret put SHEET_WEBHOOK_URL` |

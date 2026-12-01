@@ -165,7 +165,8 @@ export const siteConfig = {
   owner: { name: "", givenName: "", familyName: "", role: "", phone: "", regionLine: "" },
   domain: { url: "https://example.com", workerName: "", previewHostSuffix: ".workers.dev" },
   contact: {
-    siteEmail: "",          // From, notify To, Reply-To
+    siteEmail: "",          // notify To, Reply-To (and From, unless sendFromEmail is set)
+    sendFromEmail: null,    // optional: the Resend-verified address mail is sent From
     fromName: "",           // display name for the notification
     replyFromName: "",      // display name for the automatic reply
     schedulerUrl: "",       // also feeds CSP frame-src if it is an embed

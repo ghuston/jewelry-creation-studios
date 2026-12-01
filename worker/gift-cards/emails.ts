@@ -58,8 +58,8 @@ function routed(deps: GiftCardDeps, siteEmail: string, person: string, subject: 
   return deps.mode === "production" ? { to: person, subject } : { to: siteEmail, subject: `[Preview → would go to ${person}] ${subject}` };
 }
 
-const fromPerson = (deps: GiftCardDeps, siteEmail: string) => `${deps.config.replyFromName} <${siteEmail}>`;
-const fromSite = (deps: GiftCardDeps, siteEmail: string) => `${deps.config.fromName} <${siteEmail}>`;
+const fromPerson = (deps: GiftCardDeps, siteEmail: string) => `${deps.config.replyFromName} <${deps.config.fromEmail ?? siteEmail}>`;
+const fromSite = (deps: GiftCardDeps, siteEmail: string) => `${deps.config.fromName} <${deps.config.fromEmail ?? siteEmail}>`;
 const previewMark = (deps: GiftCardDeps) => (deps.mode === "production" ? null : deps.mode);
 
 export function buyerEmail(deps: GiftCardDeps, siteEmail: string, sale: Sale, issuedMs: number, pdf: Uint8Array): OutgoingEmail {
