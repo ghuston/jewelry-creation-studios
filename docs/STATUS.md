@@ -31,20 +31,21 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   cannot see them: the booking start times (11 AM to 7 PM), the 30-minute gap, the 90 days ahead and Christian's holiday
   dates. They are set to the deck's values in `src/content/booking.json` and must be confirmed.
 - **Booking and payments, as set:** both services are priced at $249 per ring, but their payment is "nothing online, the
-  price is paid on the day" because a service cannot take payment while `payments` is `null`. When Stripe is connected,
-  set `payments` in `site.config.ts` and change both services' `payment` to `{ "kind": "full" }`.
+  price is paid on the day" because a service cannot take payment while `payments` is `null`. Payments will be PayPal,
+  not Stripe (Christian's own PayPal account, the Sheet as the only record). The switch-on is Needs Grant, step 8.
+- **Template:** up to date with `huston-logic/site-template` through PR 45: photo views (41), gift certificates spent at
+  booking checkout and a service's unit (44), PayPal as a second payment provider (45). All of it is off here:
+  `payments: null`, `giftCardRedemption: false`, so no PayPal secret is needed. Both services now name their unit,
+  "ring", in `booking.json`; the booking flow reads "How many rings?" (it was "How many rings are you making?").
 - **Pages that wait on a switch:** `/book` has no booking block and `/gift-certificates` has no gift card block, because
   the content check refuses a live page with either while booking and payments are off. Add each block when its feature
   is on (`docs/BOOKING.md`, `docs/PAYMENTS.md`).
-
-- **Gaps for the design run:** closed. The header has the "Book a workshop" button; the footer line links to Choice
-  Jewelers; the tiles, the questions block and the custom-design section carry their links. One is explained, not built:
-  "by Choice Jewelers" under the wordmark is part of the link home (as in the mockup), so the link to
-  choice-jewelers.com is the footer's. Do not point the domain here yet: `/book` and `/gift-certificates` describe actions
-  their pages cannot do until booking and payments are on, and `/designs` shows no designs until they are set live.
+- **Gaps for the design run:** closed. "By Choice Jewelers" under the wordmark is part of the link home (as in the
+  mockup); the link to choice-jewelers.com is the footer's. Do not point the domain here yet: `/book` and
+  `/gift-certificates` describe actions their pages cannot do until booking and payments are on.
 - **Booking question:** "How many people are coming?" (1 to 6, required) is in the booking form; it never changes the
-  price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The template still calls the ring
-  count "party" in the calendar title ("party of 3") and in the Sheet's "Party size" column: there it means rings.
+  price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The ring count is the party, named
+  by the service's unit ("ring"), so the emails and the calendar title say rings.
 
 ## Needs Grant
 
@@ -63,15 +64,40 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 5. Turnstile: the site key is set; set the secret `TURNSTILE_SECRET_KEY` (`docs/pipeline/contact-form.md`, `docs/SECRETS.md`).
 6. Google Sheet and Apps Script for form contacts: the tabs Submissions, Preview, Forms, Forms preview, Gift cards and
    Gift cards preview, Bookings and Bookings preview, each with its header row; paste `docs/apps-script/contact-sheet.gs`;
-   set `SHEET_WEBHOOK_URL` and `SHEET_WEBHOOK_SECRET`. The Business, Tools and Website columns of the Submissions tab stay
-   empty on this site (`docs/SECRETS.md`, `docs/PAYMENTS.md`, `docs/BOOKING.md` step 8).
+   set `SHEET_WEBHOOK_URL` and `SHEET_WEBHOOK_SECRET`. This run changed that file (the template's PayPal and certificate
+   version), so paste the new one over the old code even if you pasted it before, then deploy a new version: Deploy,
+   Manage deployments, the pencil (Edit), Version: New version, Deploy. The web app URL stays the same.
+   The Business, Tools and Website columns of the Submissions tab stay empty on this site (`docs/SECRETS.md`, `docs/PAYMENTS.md`, `docs/BOOKING.md` step 8).
 7. Google Calendar for bookings: service account, share the calendar, a test calendar, the IDs into `booking` in
    `site.config.ts`, `GOOGLE_SERVICE_ACCOUNT_KEY`, then a test booking (`docs/BOOKING.md` sections 3 and 4). Then set
    `taking: true` and add the `booking` block to `/book`.
-8. Stripe: account, restricted key, the webhook with its events, test mode first, one test purchase and one test booking
-   (`docs/PAYMENTS.md`). Then set `payments`, change both services to `{ "kind": "full" }`, turn `selling` on, add the
-   `gift-card` block to `/gift-certificates`, and switch the redeem wording to "Book at jewelrycreationstudios.com and
-   enter your code at checkout." once codes work at checkout.
+8. PayPal (replaces Stripe for this site; `docs/PAYMENTS.md`, "PayPal"). Needs step 6 (the Sheet and Apps Script) and
+   step 7 (the calendar) done first, because redemption needs `payments` and `booking` together. In order:
+   1. Christian has a verified PayPal Business account with his bank linked.
+   2. In his PayPal: Account Settings, Website payments, Website preferences, turn on "PayPal account optional" (guests
+      pay by card without an account). Do the same in the sandbox Business account.
+   3. In the PayPal Developer Dashboard, signed in as Christian: Apps & Credentials, make a Merchant app on the Sandbox
+      tab and another on the Live tab. Each gives a client ID and a secret.
+   4. Set the Worker secrets `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`: live values for production, sandbox values
+      for previews (`docs/SECRETS.md`). A key of the wrong kind is refused and nothing is charged.
+   5. Add the Sheet tabs, each with its header row in row 1, plain text columns: `PayPal orders` and `PayPal orders
+      preview` with `Reference | PayPal order | Started (UTC) | State | Details | Steps`; `Gift card uses` and `Gift card
+      uses preview` with `When (UTC) | Code | Used | Given back | For | Entry | Details`. The `Gift cards` tabs get a 17th
+      header, `Works until`, and the `Bookings` tabs the two certificate columns (`docs/BOOKING.md`). Leave the gift
+      card tabs at least 17 columns wide.
+   6. Paste the new `docs/apps-script/contact-sheet.gs` and deploy a new version of the same web app (step 6 above).
+   7. No certificates were sold before this, so there is nothing to carry over.
+   8. The switch-on PR (I can make it when you say go): in `site.config.ts` set `payments` to
+      `{ provider: "paypal", currency: "usd" }` and `giftCardRedemption` to `true`; run `npm run sync:config` and
+      `npx wrangler types worker/worker-configuration.d.ts`; add the `gift-card` block to `/gift-certificates` and the
+      `booking` block to `/book` (their page files in `src/content/pages/`); change both services' `payment` in
+      `src/content/booking.json` from `{ "kind": "free" }` to `{ "kind": "full" }`; turn `selling` on in
+      `src/content/gift-cards.json` and `taking` on in `booking.json`; switch the redeem wording to "Book at
+      jewelrycreationstudios.com and enter your code at checkout."
+   9. The sandbox walk on that PR's preview (`docs/PAYMENTS.md`, "The sandbox walk": 12 checks, from a first purchase to a
+      declined card). Then you merge.
+   10. One real purchase on the live site as a guest, with a real card and no PayPal account; then refund it in PayPal,
+       write "Refunded" at the start of its Notes cell on the `Gift cards` tab, and check its code is refused.
 9. Tag IDs: GA4, Google Ads (account ID and the Lead and Purchase labels) and the Meta Pixel. Put them in
    `site.config.ts`, test each tag, then update the privacy page (`docs/TRACKING.md`, "Set up one site", steps 1 to 11;
    `docs/LAUNCH-CHECKLIST.md` D12 to D15).
@@ -91,10 +117,12 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 ## For the master
 
 - The approved Gallery design is built on all ten pages of Jewelry Creation Studios.
-- Workshop prices are $249 per ring, paid in full online at booking once Stripe is connected; materials are paid at the studio.
+- Payments will be PayPal, not Stripe: Christian's own PayPal account, guests can pay by card without a PayPal account, and the Google Sheet is the only record.
+- Workshop prices are $249 per ring, paid in full online at booking once PayPal is connected; materials are paid at the studio.
+- A gift certificate will be able to pay for a booking (part or all) once payments are on; it is built and off.
 - Booking now asks how many people are coming (1 to 6); the price still follows the number of rings.
 - Home shows Choice Jewelers' Google rating (4.9, 90 reviews) and says whose reviews they are.
-- Bookings, gift certificate sales and payments are off until the calendar and Stripe are connected and tested.
+- Bookings, gift certificate sales and payments are off until the calendar and PayPal are connected and tested.
 - Gift certificates are $249 (one workshop) and $498 (workshop for two), with no expiry.
 - 324 designs are imported and live; an estimate is the $249 workshop fee plus an amount for the metal and one for the stones.
 - A sterling silver ring with no stones has no materials charge (the deck said "with cubic zirconia"; fixed).
@@ -102,22 +130,21 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 - Stock photos stand in for Christian's; the site cannot launch while any remain.
 
 
-## Last run: The catalog import (2026-11-30)
+## Last run: Port template PRs 41, 44 and 45 (2026-12-01)
 
-Live-site change, autonomous, one Sonnet session inline (`superpowers:executing-plans`), one PR.
-- Ported template PR 42 (per-piece amounts that add to the base price) first; STATUS.md left out of the port.
-- Imported 324 designs with 1,220 photos, first as drafts, then set live at Grant's word (`docs/catalog-import-mapping.json`); none skipped. The site's estimate
-  equals the CSV's figure for all 3,872 metal and stone combinations. Five filters, metal and stones groups.
-- Copy fix: "a sterling silver ring with no stones has no materials charge" in the deck and on three pages. The deck is in
-  `incoming/`, which git ignores, so only the three pages are in the PR.
-- Three tests that used this site's real content as a stand-in for an empty catalog now use fixtures.
-- Reviews: code, accessibility and security once each. No change needed; the one flag (D-32's 10K amount of $249) is the
-  CSV's own figure and your brief's $498.
-- New dependencies: none.
+Live-site change, one Sonnet session inline, one PR. The brief's email From address and Turnstile site key were already
+merged in PR #7, so nothing changed for them (the brief's key was blank; the merged one stays).
+- Ported `0672884..80b0428` of `huston-logic/site-template` as one patch, STATUS files left out. That range is PR 41 (photo
+  views; it was missed by the PR 42 port), PR 44 (certificates spent at booking, a service's unit) and PR 45 (PayPal).
+- Payments stays `null` and `giftCardRedemption` stays `false`; no PayPal secret is needed. The Apps Script file is the template's new version.
+- Kept ours: the glow rule in `hl.css`, the sticky photos in `CatalogItemView`, the we-voice and the how-many-people
+  answer in the booking emails, `sendFromEmail`. Seven conflicts resolved by hand.
+- Both services got `"unit": "ring"`. Our tests now answer this site's two required booking questions; two expectations went back to the template's.
+- New dependencies: none (`package.json` gains one script, `backfill:certificates`, for Stripe certificates; unused here).
 
 | Measure | This run |
 |---|---|
-| Wall-clock time | about 40 minutes (14:20 to about 15:00, PR not yet open) |
-| Commits | 3 |
-| Time in checks | about 12 minutes (`check:fast` 2 times, 3 builds, script tests 3 times) |
+| Wall-clock time | about 12 minutes (15:18 to 15:30, PR not yet open) |
+| Commits | 2 |
+| Time in checks | about 4 minutes (`check:fast` 4 times, worker tests 6 times, 1 full check with the build) |
 | Time waiting on CI | 0 (PR not yet open) |
