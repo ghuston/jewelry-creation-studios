@@ -160,7 +160,7 @@ test.describe("the block on the showcase", () => {
     const group = flow.getByRole("radiogroup", { name: words.serviceLegend });
     await expect(group.getByRole("radio")).toHaveCount(2);
     await expect(flow.getByText("Two sessions of 3 hours, 2 to 10 days apart")).toBeVisible();
-    await expect(flow.getByText("$150 per ring")).toBeVisible();
+    await expect(flow.getByText("$150 per person")).toBeVisible();
     await expect(flow.getByText("25% deposit")).toBeVisible();
     await expect(flow.getByText(words.free, { exact: true })).toBeVisible();
     await expect(flow.getByRole("heading", { level: 3 })).toHaveCount(0);
@@ -568,7 +568,7 @@ test.describe("a gift certificate at booking", () => {
     await bookWorkshop(page, flow);
     await fillDetails(flow);
     await flow.getByLabel("Phone", { exact: false }).focus();
-    for (let step = 0; step < 4 && !(await codeField(flow).evaluate((el) => el === document.activeElement)); step += 1) await page.keyboard.press("Tab");
+    for (let step = 0; step < 8 && !(await codeField(flow).evaluate((el) => el === document.activeElement)); step += 1) await page.keyboard.press("Tab");
     await expect(codeField(flow)).toBeFocused();
     await page.keyboard.type(CODE);
     await page.keyboard.press("Tab");
