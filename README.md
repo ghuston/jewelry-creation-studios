@@ -303,7 +303,7 @@ npm run fixture:catalog -- <n> <dir>
 
 ## Payments and gift cards
 
-A site can sell gift cards. Money goes to the client's own Stripe account, and the site never sees card details. Setup, the
+A site can sell gift cards. Money goes to the client's own Stripe or PayPal account, and the site never sees card details. Setup, the
 test walk, the go-live list and refunds are in [docs/PAYMENTS.md](docs/PAYMENTS.md). The owner's gift card settings are in
 [docs/EDITING.md](docs/EDITING.md), "Gift cards". Payments are off unless `payments` is set in `site.config.ts`.
 
@@ -311,7 +311,7 @@ test walk, the go-live list and refunds are in [docs/PAYMENTS.md](docs/PAYMENTS.
 
 ## Booking
 
-A site can take bookings. Visitors pick a time, and the owner's Google Calendar is the one record of what is booked. Setup, the test walk and how it behaves are in [docs/BOOKING.md](docs/BOOKING.md). The owner's booking settings are in [docs/EDITING.md](docs/EDITING.md), "Booking". Booking is off unless `booking` is set in `site.config.ts`.
+A site can take bookings. Visitors pick a time, and the owner's Google Calendar is the one record of what is booked. Setup, the test walk and how it behaves are in [docs/BOOKING.md](docs/BOOKING.md). The owner's booking settings are in [docs/EDITING.md](docs/EDITING.md), "Booking". Booking is off unless `booking` is set in `site.config.ts`. A booking can be paid in part or in full with a gift certificate once `giftCardRedemption` is `true` there (off by default; see [docs/PAYMENTS.md](docs/PAYMENTS.md), "Gift certificates at booking").
 
 ## Deploy to Cloudflare Workers
 

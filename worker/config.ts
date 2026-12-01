@@ -27,6 +27,8 @@ export interface WorkerSiteConfig extends AutoReplyConfig {
   payments?: PaymentsConfig | null;
   /** Optional so an older fixture still compiles; missing means booking is off. */
   booking?: BookingConfig | null;
+  /** Optional so an older fixture still compiles; missing means gift certificates cannot be spent at booking checkout. */
+  giftCardRedemption?: boolean;
   contact: {
     siteEmail: string | null;
     /** Optional: the verified address mail is sent From. Missing or null means `siteEmail`. */
@@ -39,6 +41,8 @@ export interface WorkerSiteConfig extends AutoReplyConfig {
     sheetWriter: SheetWriter;
     /** The form, gift card and booking tabs are optional so an older fixture still compiles; missing means "Forms", "Forms preview", "Gift cards", "Gift cards preview", "Bookings" and "Bookings preview". */
     sheetTabs: { production: string; preview: string; forms?: string; formsPreview?: string; giftCards?: string; giftCardsPreview?: string; bookings?: string; bookingsPreview?: string };
+    /** PayPal sites only. Optional so an older fixture still compiles; missing means the default names. */
+    paypalTabs?: { orders?: string; ordersPreview?: string; uses?: string; usesPreview?: string };
     /** Optional so a config without it means "sheet". */
     destination?: Destination;
     /** The Pipeline app copy's https origin. Only read when destination is "pipeline". */
@@ -118,6 +122,8 @@ export interface WorkerConfig {
   previewHostSuffix: string;
   sheetWriter: SheetWriter;
   sheetTabs: { production: string; preview: string; forms: string; formsPreview: string; giftCards: string; giftCardsPreview: string; bookings: string; bookingsPreview: string };
+  /** PayPal sites only: the Sheet tabs of PayPal orders and gift card uses. */
+  paypalTabs: { orders: string; ordersPreview: string; uses: string; usesPreview: string };
   destination: Destination;
   /** null when the destination is "sheet" or the owner has not set it. The Worker then saves nothing to the app. */
   pipelineUrl: string | null;
@@ -129,6 +135,8 @@ export interface WorkerConfig {
   payments: PaymentsConfig | null;
   /** null means booking is off: every booking route answers 404 (booking design R1). */
   booking: BookingConfig | null;
+  /** The `giftCardRedemption` setting, and only while payments and booking are both on: false means no certificate is opened, looked up or taken (redemption design G1). */
+  giftCardRedemption: boolean;
   /** `business.timeZone`: every booking rule is local to it. */
   timeZone: string;
   editor: EditorConfig;
@@ -191,6 +199,12 @@ export function buildWorkerConfig(config: WorkerSiteConfig): WorkerConfig {
       bookings: contact.sheetTabs.bookings ?? "Bookings",
       bookingsPreview: contact.sheetTabs.bookingsPreview ?? "Bookings preview",
     },
+    paypalTabs: {
+      orders: contact.paypalTabs?.orders ?? "PayPal orders",
+      ordersPreview: contact.paypalTabs?.ordersPreview ?? "PayPal orders preview",
+      uses: contact.paypalTabs?.uses ?? "Gift card uses",
+      usesPreview: contact.paypalTabs?.usesPreview ?? "Gift card uses preview",
+    },
     destination: contact.destination ?? "sheet",
     pipelineUrl: contact.pipelineUrl ?? null,
     autoReply: buildAutoReply(config),
@@ -198,6 +212,7 @@ export function buildWorkerConfig(config: WorkerSiteConfig): WorkerConfig {
     forms: { ...DEFAULT_FORM_SETTINGS, ...(config.forms ?? {}) },
     payments: config.payments ? { ...config.payments } : null,
     booking: config.booking ? { calendarId: config.booking.calendarId, busyCalendarIds: [...config.booking.busyCalendarIds], previewCalendarId: config.booking.previewCalendarId ?? null } : null,
+    giftCardRedemption: config.giftCardRedemption === true && Boolean(config.payments) && Boolean(config.booking),
     timeZone: config.business.timeZone ?? "UTC",
     editor: buildEditorConfig(config),
   };

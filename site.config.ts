@@ -79,6 +79,8 @@ export const siteConfig = {
       bookings: "Bookings",
       bookingsPreview: "Bookings preview",
     },
+    /** PayPal sites only: the tab of PayPal orders and the tab of gift card uses, each with its preview (docs/PAYMENTS.md, "PayPal"). */
+    paypalTabs: { orders: "PayPal orders", ordersPreview: "PayPal orders preview", uses: "Gift card uses", usesPreview: "Gift card uses preview" },
     /**
      * Where each submission is saved. "sheet" (the default) is the Google Sheet above, the fallback. "pipeline" posts it
      * server to server to the client's Pipeline app copy (`pipelineUrl` + "/intake", secret INTAKE_SECRET). The notification
@@ -163,10 +165,11 @@ export const siteConfig = {
   /**
    * Taking payments (docs/PAYMENTS.md; design: docs/superpowers/specs/2026-11-27-payments-and-gift-cards-design.md, R1 and R2).
    * null means nothing ships: no payments route answers, no Stripe secret is listed, the gift card thank-you page is not
-   * built and a live gift-card block fails the content check. Owner-only file: no chat tool can turn payments on. Two-decimal
+   * built and a live gift-card block fails the content check. "paypal" (docs/superpowers/specs/2026-11-30-paypal-provider-design.md) also
+   * needs contact.destination "sheet" and contact.sheetWriter "apps-script". Owner-only file: no chat tool can turn payments on. Two-decimal
    * currencies only (src/payments/config.ts keeps the same list). After a change run `npm run sync:config`.
    */
-  payments: null as null | { provider: "stripe"; currency: "usd" | "cad" | "gbp" | "eur" | "aud" | "nzd" },
+  payments: null as null | { provider: "stripe" | "paypal"; currency: "usd" | "cad" | "gbp" | "eur" | "aud" | "nzd" },
   /**
    * Booking (docs/BOOKING.md; design: docs/superpowers/specs/2026-11-27-booking-design.md, R1 and R2). null means nothing
    * ships: no booking route answers, wrangler.jsonc has no lock binding or cron, the booking thank-you page is not built and
@@ -176,6 +179,13 @@ export const siteConfig = {
    * Owner-only file: no chat tool can connect a calendar. After a change run `npm run sync:config`.
    */
   booking: null as null | { calendarId: string; busyCalendarIds: string[]; previewCalendarId: string | null },
+  /**
+   * Gift certificates spent at booking checkout (docs/PAYMENTS.md; design: docs/superpowers/specs/2026-11-30-gift-certificate-redemption-design.md,
+   * G1). false means nothing ships: no code field on the booking step, the lookup route answers 404, a sale opens no
+   * account and Bookings rows keep their 18 cells. true needs `payments` and `booking` (`npm run check:config`). Owner-only
+   * file: no chat tool can turn it on. It changes nothing in wrangler.jsonc.
+   */
+  giftCardRedemption: false as boolean,
   /** Published price text. Empty means none is published (not a launch blocker). */
   prices: { website: "" },
   /** Extra origins appended to the CSP in public/_headers. */

@@ -64,7 +64,7 @@ Setting `booking` to `{ calendarId, busyCalendarIds, previewCalendarId }` adds:
 
    Commit the result and open the pull request, as with payments. The same rule applies to `wrangler.jsonc` changes.
 
-7. **Stripe, only if the site takes payment.** Payments must already be set up (PAYMENTS.md, steps 1 to 5). In the Stripe webhook endpoint for `https://<site domain>/api/payments/stripe`, add the event `checkout.session.expired` next to the two gift card events. Do the same on the test-mode endpoint for previews. A free-only site skips this step.
+7. **Stripe, only if the site takes payment** (a PayPal site skips this step; see PAYMENTS.md, "PayPal"). Payments must already be set up (PAYMENTS.md, steps 1 to 5). In the Stripe webhook endpoint for `https://<site domain>/api/payments/stripe`, add the event `checkout.session.expired` next to the two gift card events. Do the same on the test-mode endpoint for previews. A free-only site skips this step.
 
 8. **Google Sheet sites only.** Add two tabs, `Bookings` and `Bookings preview`. Put this header row in row 1 of each tab, in this order:
 
@@ -73,6 +73,8 @@ Setting `booking` to `{ calendarId, busyCalendarIds, previewCalendarId }` adds:
    ```
 
    Then paste the new contents of `docs/apps-script/contact-sheet.gs` into the Apps Script editor in place of the old code, save, and deploy a new version of the same web app, so the address does not change. If a tab has a different name, set the Script Property `TAB_BOOKINGS` (the live tab) or `TAB_BOOKINGS_PREVIEW` (the preview tab) to that name, as [SECRETS.md](SECRETS.md) describes. Set them only when the tabs are named differently. Pipeline sites need nothing here: bookings post to the app the way forms do.
+
+   On a site with gift certificate redemption on, add two more header cells after Notes: `Paid by card` (S) and `Paid by certificate` (T). See [PAYMENTS.md](PAYMENTS.md), "Set up redemption on one site".
 
 9. **The owner's settings.** The owner changes `src/content/booking.json` by chat (services, hours, deposits, policy). See docs/EDITING.md, "Booking". The chat change to turn taking on (`taking: true`) is refused until the calendar is connected (step 6). A service that takes money is refused until payments are set up.
 
@@ -104,6 +106,10 @@ Use test mode only. The preview must be built from a branch with `booking` set, 
   - The site never double-books silently, and never keeps a paid booking with no record.
 - **Changes.** Moving or deleting an event in Google Calendar moves or frees the time. The site reads the calendar again on its next check.
 
+- **PayPal sites.** PayPal's page does not close by itself, so the hold's own 31 minutes decide. The money is taken only when the visitor is
+  back and the holds still keep the times; otherwise nothing is charged and the page says the time is no longer held. A visitor who never
+  comes back loses the hold at the next 15-minute timer. There is no webhook. See PAYMENTS.md, "PayPal".
+
 ## 6. Known limits to confirm on the first real site
 
 - The Google scopes `calendar.events` and `calendar.freebusy` must work with a shared calendar. If Google asks for another scope for free/busy, the first test fails at "times". The fix is one string (`calendar`), listed under Needs Grant in docs/STATUS.md.
@@ -114,3 +120,33 @@ Use test mode only. The preview must be built from a branch with `booking` set, 
 - Visitors cannot reschedule or cancel their own booking. The owner does it in Google Calendar and Stripe.
 - There are no reminders.
 - One booking at a time across all services. There is no staff or room choice.
+
+## 7. Gift certificates (off by default)
+
+A visitor can pay for a booking with a gift certificate, when `giftCardRedemption` is `true` in `site.config.ts`. The rules
+and the set-up are in [PAYMENTS.md](PAYMENTS.md), "Gift certificates at booking".
+
+- **At checkout.** The certificate comes off what is due now first, then what is due later. The card pays the rest. If the
+  certificate covers all of it, no Stripe page opens and the booking is confirmed at once.
+- **The ledger.** On a site with the setting on, each booking row has two more cells: S `Paid by card` and T `Paid by
+  certificate` (for example "$249.00 (ABCD-EFGH-JKMN)"). Sites with the setting off keep the 18 cells.
+- **Log names.** These are the fixed event names. They never hold a code, an account id or an amount.
+  - `certificate_return_failed`: a give-back could not be confirmed. Settling on the next look-up finishes it.
+  - `certificate_spend_failed`: the booking is finished, but its certificate could not be marked used. The next run, or the
+    next look-up, finishes it.
+  - `certificate_kept_for_settling`: a fully covered booking could not confirm that its calendar events were removed, so the
+    value is kept until it is settled.
+  - `certificate_copy_failed`: the Sheet's Used and Balance copy failed. The booking stands.
+  - `certificate_account_failed`: a sale's certificate account could not be opened. The webhook answers 500 and Stripe retries it.
+
+## 8. What a service counts (unit)
+
+By default a service counts people. A service can name its own unit in `src/content/booking.json`:
+
+- `unit`: the word for one, lower case, 2 to 20 characters (letters, spaces or hyphens), such as `"ring"`.
+- `unitPlural`: only when the plural is not regular, such as `"children"`. Otherwise the plural is made for you: "rings",
+  "boxes", "babies".
+
+For example, a service with `"unit": "ring"` shows "2 rings" on the page, in the summary, on Stripe's line, in the emails,
+in the calendar event and in the Sheet cell. Without `unit`, the output is the same as before. The rules are in
+`src/booking/unit.ts`. The chat sets it too (see [EDITING.md](EDITING.md), "Booking").

@@ -48,7 +48,7 @@ export function CatalogItemView({
         </div>
         <div className="mt-6 grid items-start gap-10 split:grid-cols-[7fr_5fr] split:gap-14">
           <div className="split:sticky split:top-28">
-            <ItemPhotos photos={view.photos} />
+            <ItemPhotos photos={view.photos} name={view.name} />
           </div>
           <div>
             {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
