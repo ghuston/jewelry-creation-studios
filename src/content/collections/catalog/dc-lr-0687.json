@@ -1,0 +1,37 @@
+{
+  "status": "live",
+  "name": "DC LR-0687",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0687-1.webp",
+      "alt": "Render of design DC LR-0687 in rose gold: a wide domed ring with stone-set leaf shapes between two rows of small stones"
+    }
+  ],
+  "description": "A wide domed ring with stone-set leaf shapes between two rows of small stones. It holds about 0.48 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 140
+}

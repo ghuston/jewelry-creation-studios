@@ -1,0 +1,47 @@
+{
+  "status": "live",
+  "name": "DR-5893",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-5893-1.webp",
+      "alt": "Render of design DR-5893 in yellow gold: a band with two short overlapping rows of small stones at the front, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5893-2.webp",
+      "alt": "Render of design DR-5893 in yellow gold: a band with two short overlapping rows of small stones at the front, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5893-3.webp",
+      "alt": "Render of design DR-5893 in yellow gold: a band with two short overlapping rows of small stones at the front, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5893-4.webp",
+      "alt": "Render of design DR-5893 in yellow gold: a band with two short overlapping rows of small stones at the front, view 4 of 4"
+    }
+  ],
+  "description": "A band with two short overlapping rows of small stones at the front. It holds about 0.06 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 420
+}

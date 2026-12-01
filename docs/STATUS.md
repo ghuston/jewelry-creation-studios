@@ -17,7 +17,13 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
 - **Google rating:** 4.9 and 90 reviews, Choice Jewelers', shown in Home's facts row. The one place to update it is
   `src/content/google-rating.json`. It is never in structured data.
 - **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales
-  (`selling: false`). The catalog has settings and no designs. Tags (GA4, Google Ads, Meta) have no IDs.
+  (`selling: false`). Tags (GA4, Google Ads, Meta) have no IDs.
+- **Catalog:** 324 designs from Christian's export are in and set live (`src/content/collections/catalog/`, photos in
+  `public/images/catalog/`: 1,220 photos, each with a card). Five filters (`catalog.json`); two option groups, metal and
+  stones, with an amount per design for each choice (`pricing.json`); each design's base price is the $249 workshop fee.
+  Two designs use metal only. They show on `/designs` once this is merged (Grant asked for live, 2026-11-30). The mapping used is `docs/catalog-import-mapping.json`;
+  the raw export stays in `choice-jewelers-catalog/` (git ignores it through the `.gitignore` inside that folder; it
+  holds customer names, so never delete that file).
 - **Not live:** Workers Builds is connected (seen on the design PR, 2026-11-30), so a merge into `main` deploys to the
   Worker's workers.dev address, which sends noindex. The public domain still shows Squarespace's "Coming Soon" page. The
   domain, email and the other accounts are still to do.
@@ -36,7 +42,7 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   Jewelers; the tiles, the questions block and the custom-design section carry their links. One is explained, not built:
   "by Choice Jewelers" under the wordmark is part of the link home (as in the mockup), so the link to
   choice-jewelers.com is the footer's. Do not point the domain here yet: `/book` and `/gift-certificates` describe actions
-  their pages cannot do until booking and payments are on, and `/designs` shows no designs until the catalog is imported.
+  their pages cannot do until booking and payments are on, and `/designs` shows no designs until they are set live.
 - **Booking question:** "How many people are coming?" (1 to 6, required) is in the booking form; it never changes the
   price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The template still calls the ring
   count "party" in the calendar title ("party of 3") and in the Sheet's "Party size" column: there it means rings.
@@ -71,10 +77,9 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 9. Tag IDs: GA4, Google Ads (account ID and the Lead and Purchase labels) and the Meta Pixel. Put them in
    `site.config.ts`, test each tag, then update the privacy page (`docs/TRACKING.md`, "Set up one site", steps 1 to 11;
    `docs/LAUNCH-CHECKLIST.md` D12 to D15).
-10. The catalog: export the Airtable data to a CSV, set the filters (5 to 7) and the metal and stone option groups with
-    their exact prices, import the designs, then one real quote on the preview (`docs/EDITING.md`, "Catalog"). Today
-    `catalog.json` holds four filters taken from the deck and `pricing.json` has no option groups, because the Airtable
-    data is not in the repo.
+10. The catalog: the 324 designs are live. Look at `/designs` on the preview, have Christian check the prices (D-32's 10K
+    amount of $249 looks high), then one real quote on the preview (`docs/EDITING.md`, "Catalog"). To hide a design, set it
+    to archived (the owner's chat editor, or `status` in its file). The repo grew by about 81 MB of photos; decide whether that is acceptable before launch.
 11. Christian: answer every placeholder, confirm the booking numbers above, approve the copy and the tagline, and confirm
     the Google rating and count (they change; `src/content/google-rating.json`).
 12. Photos from Christian. Three stock photos (Unsplash) stand in, cropped into 14 files in `public/images/stock/`: the torch,
@@ -93,29 +98,27 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 - Home shows Choice Jewelers' Google rating (4.9, 90 reviews) and says whose reviews they are.
 - Bookings, gift certificate sales and payments are off until the calendar and Stripe are connected and tested.
 - Gift certificates are $249 (one workshop) and $498 (workshop for two), with no expiry.
-- The catalog is empty until Christian's design data is imported; the page builds without it.
+- 324 designs are imported and live; an estimate is the $249 workshop fee plus an amount for the metal and one for the stones.
+- A sterling silver ring with no stones has no materials charge (the deck said "with cubic zirconia"; fixed).
 - Stock photos stand in for Christian's; the site cannot launch while any remain.
 
 
-## Last run: The Gallery design (2026-11-30)
+## Last run: The catalog import (2026-11-30)
 
-Site build, autonomous, one Opus session inline (`superpowers:executing-plans`), one PR. Plan:
-`docs/superpowers/plans/2026-11-30-gallery-design.md`. Screenshots beside the mockups: `docs/design/`.
-- Tokens, Newsreader 300 (roman and italic) and DM Mono, square corners; header with a menu panel, black footer; nine site
-  blocks; Home's new words; the inner pages restyled; the catalog, quote, booking and gift blocks restyled by CSS; "Book this
-  design"; the people question; a launch gate for stock photos.
-- Reviews: code, accessibility and security once each, then the design critique from screenshots. Fixed: stars that always
-  drew full, a menu that could reopen on Back, a dead menu button without JavaScript, header overlap under 360px, a focus ring
-  that could vanish on a bright photo, forced colors, 36px footer links, an email guard test.
-- Rules that beat the design: gold text over photos (veils are darker), the numerals (a deeper gold), field borders, a hero
-  that fits the screen, no sticky price panel. The full list is in the PR.
-- Checks: `check`, 212 browser accessibility tests and Lighthouse pass (Home 92 for speed, About 96, every other page 100).
-  Accessibility and Lighthouse ran on port 4830, because another project held 4822.
+Live-site change, autonomous, one Sonnet session inline (`superpowers:executing-plans`), one PR.
+- Ported template PR 42 (per-piece amounts that add to the base price) first; STATUS.md left out of the port.
+- Imported 324 designs with 1,220 photos, first as drafts, then set live at Grant's word (`docs/catalog-import-mapping.json`); none skipped. The site's estimate
+  equals the CSV's figure for all 3,872 metal and stone combinations. Five filters, metal and stones groups.
+- Copy fix: "a sterling silver ring with no stones has no materials charge" in the deck and on three pages. The deck is in
+  `incoming/`, which git ignores, so only the three pages are in the PR.
+- Three tests that used this site's real content as a stand-in for an empty catalog now use fixtures.
+- Reviews: code, accessibility and security once each. No change needed; the one flag (D-32's 10K amount of $249) is the
+  CSV's own figure and your brief's $498.
 - New dependencies: none.
 
 | Measure | This run |
 |---|---|
-| Wall-clock time | about 1 hour 5 minutes (13:06 to 14:10, one short stop for the zip) |
-| Commits | 5 |
-| Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
+| Wall-clock time | about 40 minutes (14:20 to about 15:00, PR not yet open) |
+| Commits | 3 |
+| Time in checks | about 12 minutes (`check:fast` 2 times, 3 builds, script tests 3 times) |
 | Time waiting on CI | 0 (PR not yet open) |

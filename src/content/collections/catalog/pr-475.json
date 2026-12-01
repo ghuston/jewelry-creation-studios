@@ -1,0 +1,37 @@
+{
+  "status": "live",
+  "name": "PR-475",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-475-1.webp",
+      "alt": "Render of design PR-475 in yellow gold: two linked hearts, one outlined in small stones"
+    }
+  ],
+  "description": "Two linked hearts, one outlined in small stones. It holds about 0.17 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2200
+}

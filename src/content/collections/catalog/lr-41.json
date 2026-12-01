@@ -1,0 +1,45 @@
+{
+  "status": "live",
+  "name": "LR-41",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-41-1.webp",
+      "alt": "Render of design LR-41 in rose gold: a bypass band with a flower at each end and rows of small stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-41-2.webp",
+      "alt": "Render of design LR-41 in white gold: a bypass band with a flower at each end and rows of small stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-41-3.webp",
+      "alt": "Render of design LR-41 in yellow gold: a bypass band with a flower at each end and rows of small stones, view 3 of 3"
+    }
+  ],
+  "description": "A bypass band with a flower at each end and rows of small stones. It holds about 0.1 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1310
+}

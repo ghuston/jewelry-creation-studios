@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "DR-6658",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-6658-1.webp",
+      "alt": "Render of design DR-6658 in yellow gold: three plain interlocking bands, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6658-2.webp",
+      "alt": "Render of design DR-6658 in yellow gold: three plain interlocking bands, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6658-3.webp",
+      "alt": "Render of design DR-6658 in yellow gold: three plain interlocking bands, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6658-4.webp",
+      "alt": "Render of design DR-6658 in yellow gold: three plain interlocking bands, view 4 of 4"
+    }
+  ],
+  "description": "Three plain interlocking bands. It has no stones, so you can make it in one session. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "wedding-bands",
+      "everyday"
+    ],
+    "stones": [
+      "no-stones"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal"
+  ],
+  "order": 1030
+}

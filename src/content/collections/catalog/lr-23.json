@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "LR-23",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-23-1.webp",
+      "alt": "Render of design LR-23 in rose gold: a small flower of stones between two leaf-shaped loops, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-23-2.webp",
+      "alt": "Render of design LR-23 in yellow gold: a small flower of stones between two leaf-shaped loops, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-23-3.webp",
+      "alt": "Render of design LR-23 in white gold: a small flower of stones between two leaf-shaped loops, view 3 of 3"
+    }
+  ],
+  "description": "A small flower of stones between two leaf-shaped loops. It holds about 0.13 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1190
+}

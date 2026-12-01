@@ -1,0 +1,45 @@
+{
+  "status": "live",
+  "name": "S23",
+  "photos": [
+    {
+      "src": "/images/catalog/s23-1.webp",
+      "alt": "Render of design S23 in white gold: a slim band with a small square of six stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s23-2.webp",
+      "alt": "Render of design S23 in white gold: a slim band with a small square of six stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s23-3.webp",
+      "alt": "Render of design S23 in white gold: a slim band with a small square of six stones, view 3 of 3"
+    }
+  ],
+  "description": "A slim band with a small square of six stones. It holds about 0.08 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2500
+}

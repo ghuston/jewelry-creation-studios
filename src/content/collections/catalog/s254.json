@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "S254",
+  "photos": [
+    {
+      "src": "/images/catalog/s254-1.webp",
+      "alt": "Render of design S254 in white gold: a pointed-oval cluster of stones in a beaded frame, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s254-2.webp",
+      "alt": "Render of design S254 in white gold: a pointed-oval cluster of stones in a beaded frame, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s254-3.webp",
+      "alt": "Render of design S254 in white gold: a pointed-oval cluster of stones in a beaded frame, view 3 of 3"
+    }
+  ],
+  "description": "A pointed-oval cluster of stones in a beaded frame. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 3050
+}

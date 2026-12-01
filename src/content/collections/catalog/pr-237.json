@@ -1,0 +1,53 @@
+{
+  "status": "live",
+  "name": "PR-237",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-237-1.webp",
+      "alt": "Render of design PR-237 in yellow gold: open triangles and paved triangles across a split band, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-237-2.webp",
+      "alt": "Render of design PR-237 in yellow gold: open triangles and paved triangles across a split band, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-237-3.webp",
+      "alt": "Render of design PR-237 in yellow gold: open triangles and paved triangles across a split band, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-237-4.webp",
+      "alt": "Render of design PR-237 in yellow gold: open triangles and paved triangles across a split band, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-237-5.webp",
+      "alt": "Render of design PR-237 in yellow gold: open triangles and paved triangles across a split band, view 5 of 5"
+    }
+  ],
+  "description": "Open triangles and paved triangles across a split band. It holds about 0.1 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1940
+}

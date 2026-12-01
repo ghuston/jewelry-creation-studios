@@ -1,0 +1,42 @@
+{
+  "status": "live",
+  "name": "S235",
+  "photos": [
+    {
+      "src": "/images/catalog/s235-1.webp",
+      "alt": "Render of design S235 in white gold: a twisted rope band with a small pointed cluster of stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s235-2.webp",
+      "alt": "Render of design S235 in white gold: a twisted rope band with a small pointed cluster of stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s235-3.webp",
+      "alt": "Render of design S235 in white gold: a twisted rope band with a small pointed cluster of stones, view 3 of 3"
+    }
+  ],
+  "description": "A twisted rope band with a small pointed cluster of stones. It holds about 0.07 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 3010
+}

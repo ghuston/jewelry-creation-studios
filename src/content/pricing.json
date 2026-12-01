@@ -3,7 +3,4264 @@
   "rounding": 1,
   "spread": 0,
   "note": "Your price is the workshop fee plus materials for the metal and stones you choose. Sales tax of 8.3% applies to materials. [[Christian to confirm the tax line]]",
-  "groups": [],
-  "perPerson": { "label": "Workshop fee, per ring", "amount": 249, "min": 1, "max": 6 },
-  "exact": {}
+  "groups": [
+    {
+      "id": "metal",
+      "name": "Metal",
+      "choices": [
+        {
+          "id": "14k-gold",
+          "label": "14K gold",
+          "add": 0
+        },
+        {
+          "id": "18k-gold",
+          "label": "18K gold",
+          "add": 0
+        },
+        {
+          "id": "10k-gold",
+          "label": "10K gold",
+          "add": 0
+        },
+        {
+          "id": "sterling-silver",
+          "label": "Sterling silver",
+          "add": 0
+        }
+      ]
+    },
+    {
+      "id": "stones",
+      "name": "Stones",
+      "choices": [
+        {
+          "id": "lab-grown-diamonds",
+          "label": "Lab-grown diamonds",
+          "add": 0
+        },
+        {
+          "id": "natural-diamonds",
+          "label": "Natural diamonds",
+          "add": 0
+        },
+        {
+          "id": "cubic-zirconia",
+          "label": "Cubic zirconia",
+          "add": 0
+        }
+      ]
+    }
+  ],
+  "perPerson": {
+    "label": "Workshop fee, per ring",
+    "amount": 249,
+    "min": 1,
+    "max": 6
+  },
+  "exact": {},
+  "amounts": {
+    "51591": {
+      "metal": {
+        "14k-gold": 1715,
+        "18k-gold": 2366,
+        "10k-gold": 1141,
+        "sterling-silver": 256
+      },
+      "stones": {
+        "lab-grown-diamonds": 808,
+        "natural-diamonds": 2222,
+        "cubic-zirconia": 152
+      }
+    },
+    "crg011": {
+      "metal": {
+        "14k-gold": 1232,
+        "18k-gold": 1700,
+        "10k-gold": 820,
+        "sterling-silver": 184
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "crgr011": {
+      "metal": {
+        "14k-gold": 1183,
+        "18k-gold": 1632,
+        "10k-gold": 787,
+        "sterling-silver": 177
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "d-32": {
+      "metal": {
+        "14k-gold": 1020,
+        "18k-gold": 1408,
+        "10k-gold": 249,
+        "sterling-silver": 0
+      }
+    },
+    "dc-lr-0195": {
+      "metal": {
+        "14k-gold": 813,
+        "18k-gold": 1122,
+        "10k-gold": 541,
+        "sterling-silver": 122
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dc-lr-0208": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dc-lr-0262": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "dc-lr-0277": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "dc-lr-0346": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dc-lr-0646": {
+      "metal": {
+        "14k-gold": 1725,
+        "18k-gold": 2380,
+        "10k-gold": 1147,
+        "sterling-silver": 258
+      },
+      "stones": {
+        "lab-grown-diamonds": 232,
+        "natural-diamonds": 638,
+        "cubic-zirconia": 44
+      }
+    },
+    "dc-lr-0654": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "dc-lr-0668": {
+      "metal": {
+        "14k-gold": 1478,
+        "18k-gold": 2040,
+        "10k-gold": 983,
+        "sterling-silver": 221
+      },
+      "stones": {
+        "lab-grown-diamonds": 304,
+        "natural-diamonds": 836,
+        "cubic-zirconia": 57
+      }
+    },
+    "dc-lr-0671": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "dc-lr-0687": {
+      "metal": {
+        "14k-gold": 1725,
+        "18k-gold": 2380,
+        "10k-gold": 1147,
+        "sterling-silver": 258
+      },
+      "stones": {
+        "lab-grown-diamonds": 384,
+        "natural-diamonds": 1056,
+        "cubic-zirconia": 72
+      }
+    },
+    "dc-lr-0717": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dc-lr-0762": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dc-lr-0772": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "dc-lr-0777": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "dc-lr-0829": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "dc-lr-0839": {
+      "metal": {
+        "14k-gold": 1971,
+        "18k-gold": 2720,
+        "10k-gold": 1311,
+        "sterling-silver": 295
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "dc-lr-0853": {
+      "metal": {
+        "14k-gold": 2464,
+        "18k-gold": 3400,
+        "10k-gold": 1639,
+        "sterling-silver": 368
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "dc-lr-0874": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dc-lr-0881": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "dc-lr-0909": {
+      "metal": {
+        "14k-gold": 1232,
+        "18k-gold": 1700,
+        "10k-gold": 820,
+        "sterling-silver": 184
+      },
+      "stones": {
+        "lab-grown-diamonds": 456,
+        "natural-diamonds": 1254,
+        "cubic-zirconia": 86
+      }
+    },
+    "dc-lr-0918": {
+      "metal": {
+        "14k-gold": 1478,
+        "18k-gold": 2040,
+        "10k-gold": 983,
+        "sterling-silver": 221
+      },
+      "stones": {
+        "lab-grown-diamonds": 656,
+        "natural-diamonds": 1804,
+        "cubic-zirconia": 123
+      }
+    },
+    "dc-lr-0919": {
+      "metal": {
+        "14k-gold": 1971,
+        "18k-gold": 2720,
+        "10k-gold": 1311,
+        "sterling-silver": 295
+      },
+      "stones": {
+        "lab-grown-diamonds": 400,
+        "natural-diamonds": 1100,
+        "cubic-zirconia": 75
+      }
+    },
+    "dc-lr-0923": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 344,
+        "natural-diamonds": 946,
+        "cubic-zirconia": 64
+      }
+    },
+    "dc-lr-0984": {
+      "metal": {
+        "14k-gold": 1478,
+        "18k-gold": 2040,
+        "10k-gold": 983,
+        "sterling-silver": 221
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-0280": {
+      "metal": {
+        "14k-gold": 411,
+        "18k-gold": 568,
+        "10k-gold": 274,
+        "sterling-silver": 62
+      },
+      "stones": {
+        "lab-grown-diamonds": 112,
+        "natural-diamonds": 308,
+        "cubic-zirconia": 21
+      }
+    },
+    "dr-4193": {
+      "metal": {
+        "14k-gold": 653,
+        "18k-gold": 901,
+        "10k-gold": 434,
+        "sterling-silver": 98
+      },
+      "stones": {
+        "lab-grown-diamonds": 16,
+        "natural-diamonds": 44,
+        "cubic-zirconia": 3
+      }
+    },
+    "dr-5328": {
+      "metal": {
+        "14k-gold": 1010,
+        "18k-gold": 1394,
+        "10k-gold": 672,
+        "sterling-silver": 151
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "dr-5743": {
+      "metal": {
+        "14k-gold": 734,
+        "18k-gold": 1013,
+        "10k-gold": 488,
+        "sterling-silver": 110
+      },
+      "stones": {
+        "lab-grown-diamonds": 8,
+        "natural-diamonds": 22,
+        "cubic-zirconia": 2
+      }
+    },
+    "dr-5747": {
+      "metal": {
+        "14k-gold": 582,
+        "18k-gold": 802,
+        "10k-gold": 387,
+        "sterling-silver": 87
+      },
+      "stones": {
+        "lab-grown-diamonds": 16,
+        "natural-diamonds": 44,
+        "cubic-zirconia": 3
+      }
+    },
+    "dr-5759": {
+      "metal": {
+        "14k-gold": 734,
+        "18k-gold": 1013,
+        "10k-gold": 488,
+        "sterling-silver": 110
+      },
+      "stones": {
+        "lab-grown-diamonds": 92,
+        "natural-diamonds": 253,
+        "cubic-zirconia": 17
+      }
+    },
+    "dr-5801": {
+      "metal": {
+        "14k-gold": 924,
+        "18k-gold": 1275,
+        "10k-gold": 615,
+        "sterling-silver": 138
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dr-5849": {
+      "metal": {
+        "14k-gold": 1060,
+        "18k-gold": 1462,
+        "10k-gold": 705,
+        "sterling-silver": 158
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "dr-5857": {
+      "metal": {
+        "14k-gold": 998,
+        "18k-gold": 1377,
+        "10k-gold": 664,
+        "sterling-silver": 149
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "dr-5866": {
+      "metal": {
+        "14k-gold": 1047,
+        "18k-gold": 1445,
+        "10k-gold": 697,
+        "sterling-silver": 157
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-5867": {
+      "metal": {
+        "14k-gold": 1010,
+        "18k-gold": 1394,
+        "10k-gold": 672,
+        "sterling-silver": 151
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "dr-5868": {
+      "metal": {
+        "14k-gold": 1047,
+        "18k-gold": 1445,
+        "10k-gold": 697,
+        "sterling-silver": 157
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-5877": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-5893": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-5896": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 16,
+        "natural-diamonds": 44,
+        "cubic-zirconia": 3
+      }
+    },
+    "dr-5897": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "dr-5956": {
+      "metal": {
+        "14k-gold": 419,
+        "18k-gold": 578,
+        "10k-gold": 279,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 8,
+        "natural-diamonds": 22,
+        "cubic-zirconia": 2
+      }
+    },
+    "dr-5957": {
+      "metal": {
+        "14k-gold": 419,
+        "18k-gold": 578,
+        "10k-gold": 279,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 8,
+        "natural-diamonds": 22,
+        "cubic-zirconia": 2
+      }
+    },
+    "dr-5960": {
+      "metal": {
+        "14k-gold": 419,
+        "18k-gold": 578,
+        "10k-gold": 279,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-5965": {
+      "metal": {
+        "14k-gold": 1015,
+        "18k-gold": 1401,
+        "10k-gold": 675,
+        "sterling-silver": 152
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "dr-5966": {
+      "metal": {
+        "14k-gold": 1257,
+        "18k-gold": 1734,
+        "10k-gold": 836,
+        "sterling-silver": 188
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dr-5968": {
+      "metal": {
+        "14k-gold": 1343,
+        "18k-gold": 1853,
+        "10k-gold": 893,
+        "sterling-silver": 201
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "dr-5999": {
+      "metal": {
+        "14k-gold": 468,
+        "18k-gold": 646,
+        "10k-gold": 311,
+        "sterling-silver": 70
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "dr-6010": {
+      "metal": {
+        "14k-gold": 875,
+        "18k-gold": 1207,
+        "10k-gold": 582,
+        "sterling-silver": 131
+      },
+      "stones": {
+        "lab-grown-diamonds": 44,
+        "natural-diamonds": 121,
+        "cubic-zirconia": 8
+      }
+    },
+    "dr-6012": {
+      "metal": {
+        "14k-gold": 1084,
+        "18k-gold": 1496,
+        "10k-gold": 721,
+        "sterling-silver": 162
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "dr-6021": {
+      "metal": {
+        "14k-gold": 616,
+        "18k-gold": 850,
+        "10k-gold": 410,
+        "sterling-silver": 92
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6068": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "dr-6107": {
+      "metal": {
+        "14k-gold": 530,
+        "18k-gold": 731,
+        "10k-gold": 352,
+        "sterling-silver": 79
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dr-6110": {
+      "metal": {
+        "14k-gold": 370,
+        "18k-gold": 510,
+        "10k-gold": 246,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 68,
+        "natural-diamonds": 187,
+        "cubic-zirconia": 13
+      }
+    },
+    "dr-6121": {
+      "metal": {
+        "14k-gold": 379,
+        "18k-gold": 524,
+        "10k-gold": 252,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "dr-6123": {
+      "metal": {
+        "14k-gold": 801,
+        "18k-gold": 1105,
+        "10k-gold": 533,
+        "sterling-silver": 120
+      },
+      "stones": {
+        "lab-grown-diamonds": 8,
+        "natural-diamonds": 22,
+        "cubic-zirconia": 2
+      }
+    },
+    "dr-6124": {
+      "metal": {
+        "14k-gold": 532,
+        "18k-gold": 734,
+        "10k-gold": 354,
+        "sterling-silver": 80
+      },
+      "stones": {
+        "lab-grown-diamonds": 8,
+        "natural-diamonds": 22,
+        "cubic-zirconia": 2
+      }
+    },
+    "dr-6167": {
+      "metal": {
+        "14k-gold": 801,
+        "18k-gold": 1105,
+        "10k-gold": 533,
+        "sterling-silver": 120
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-6168": {
+      "metal": {
+        "14k-gold": 567,
+        "18k-gold": 782,
+        "10k-gold": 377,
+        "sterling-silver": 85
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dr-6176": {
+      "metal": {
+        "14k-gold": 801,
+        "18k-gold": 1105,
+        "10k-gold": 533,
+        "sterling-silver": 120
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "dr-6177": {
+      "metal": {
+        "14k-gold": 448,
+        "18k-gold": 619,
+        "10k-gold": 298,
+        "sterling-silver": 67
+      },
+      "stones": {
+        "lab-grown-diamonds": 16,
+        "natural-diamonds": 44,
+        "cubic-zirconia": 3
+      }
+    },
+    "dr-6202": {
+      "metal": {
+        "14k-gold": 1010,
+        "18k-gold": 1394,
+        "10k-gold": 672,
+        "sterling-silver": 151
+      },
+      "stones": {
+        "lab-grown-diamonds": 36,
+        "natural-diamonds": 99,
+        "cubic-zirconia": 7
+      }
+    },
+    "dr-6203": {
+      "metal": {
+        "14k-gold": 761,
+        "18k-gold": 1051,
+        "10k-gold": 506,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6229": {
+      "metal": {
+        "14k-gold": 596,
+        "18k-gold": 823,
+        "10k-gold": 397,
+        "sterling-silver": 89
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6231": {
+      "metal": {
+        "14k-gold": 692,
+        "18k-gold": 955,
+        "10k-gold": 461,
+        "sterling-silver": 104
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "dr-6235": {
+      "metal": {
+        "14k-gold": 557,
+        "18k-gold": 768,
+        "10k-gold": 370,
+        "sterling-silver": 83
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6244": {
+      "metal": {
+        "14k-gold": 478,
+        "18k-gold": 660,
+        "10k-gold": 318,
+        "sterling-silver": 71
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-6246": {
+      "metal": {
+        "14k-gold": 803,
+        "18k-gold": 1108,
+        "10k-gold": 534,
+        "sterling-silver": 120
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "dr-6248": {
+      "metal": {
+        "14k-gold": 606,
+        "18k-gold": 836,
+        "10k-gold": 403,
+        "sterling-silver": 91
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6252": {
+      "metal": {
+        "14k-gold": 998,
+        "18k-gold": 1377,
+        "10k-gold": 664,
+        "sterling-silver": 149
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6256": {
+      "metal": {
+        "14k-gold": 936,
+        "18k-gold": 1292,
+        "10k-gold": 623,
+        "sterling-silver": 140
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "dr-6257": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 100,
+        "natural-diamonds": 275,
+        "cubic-zirconia": 19
+      }
+    },
+    "dr-6262": {
+      "metal": {
+        "14k-gold": 530,
+        "18k-gold": 731,
+        "10k-gold": 352,
+        "sterling-silver": 79
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dr-6263": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dr-6264": {
+      "metal": {
+        "14k-gold": 2417,
+        "18k-gold": 3335,
+        "10k-gold": 1608,
+        "sterling-silver": 362
+      },
+      "stones": {
+        "lab-grown-diamonds": 116,
+        "natural-diamonds": 319,
+        "cubic-zirconia": 22
+      }
+    },
+    "dr-6265": {
+      "metal": {
+        "14k-gold": 1355,
+        "18k-gold": 1870,
+        "10k-gold": 901,
+        "sterling-silver": 203
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "dr-6266": {
+      "metal": {
+        "14k-gold": 2432,
+        "18k-gold": 3356,
+        "10k-gold": 1618,
+        "sterling-silver": 364
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "dr-6277": {
+      "metal": {
+        "14k-gold": 616,
+        "18k-gold": 850,
+        "10k-gold": 410,
+        "sterling-silver": 92
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "dr-6328": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 141,
+        "natural-diamonds": 387,
+        "cubic-zirconia": 26
+      }
+    },
+    "dr-6332": {
+      "metal": {
+        "14k-gold": 493,
+        "18k-gold": 680,
+        "10k-gold": 328,
+        "sterling-silver": 74
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "dr-6336": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "dr-6348": {
+      "metal": {
+        "14k-gold": 599,
+        "18k-gold": 826,
+        "10k-gold": 398,
+        "sterling-silver": 90
+      },
+      "stones": {
+        "lab-grown-diamonds": 36,
+        "natural-diamonds": 99,
+        "cubic-zirconia": 7
+      }
+    },
+    "dr-6352": {
+      "metal": {
+        "14k-gold": 764,
+        "18k-gold": 1054,
+        "10k-gold": 508,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "dr-6353": {
+      "metal": {
+        "14k-gold": 700,
+        "18k-gold": 966,
+        "10k-gold": 465,
+        "sterling-silver": 105
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "dr-6354": {
+      "metal": {
+        "14k-gold": 1565,
+        "18k-gold": 2159,
+        "10k-gold": 1041,
+        "sterling-silver": 234
+      },
+      "stones": {
+        "lab-grown-diamonds": 68,
+        "natural-diamonds": 187,
+        "cubic-zirconia": 13
+      }
+    },
+    "dr-6357": {
+      "metal": {
+        "14k-gold": 877,
+        "18k-gold": 1210,
+        "10k-gold": 583,
+        "sterling-silver": 131
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "dr-6381": {
+      "metal": {
+        "14k-gold": 1008,
+        "18k-gold": 1391,
+        "10k-gold": 670,
+        "sterling-silver": 151
+      },
+      "stones": {
+        "lab-grown-diamonds": 168,
+        "natural-diamonds": 462,
+        "cubic-zirconia": 32
+      }
+    },
+    "dr-6388-1": {
+      "metal": {
+        "14k-gold": 939,
+        "18k-gold": 1295,
+        "10k-gold": 624,
+        "sterling-silver": 140
+      },
+      "stones": {
+        "lab-grown-diamonds": 101,
+        "natural-diamonds": 277,
+        "cubic-zirconia": 19
+      }
+    },
+    "dr-6388-2": {
+      "metal": {
+        "14k-gold": 1015,
+        "18k-gold": 1401,
+        "10k-gold": 675,
+        "sterling-silver": 152
+      },
+      "stones": {
+        "lab-grown-diamonds": 28,
+        "natural-diamonds": 77,
+        "cubic-zirconia": 5
+      }
+    },
+    "dr-6388-3": {
+      "metal": {
+        "14k-gold": 939,
+        "18k-gold": 1295,
+        "10k-gold": 624,
+        "sterling-silver": 140
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "dr-6391": {
+      "metal": {
+        "14k-gold": 594,
+        "18k-gold": 819,
+        "10k-gold": 395,
+        "sterling-silver": 89
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "dr-6402": {
+      "metal": {
+        "14k-gold": 769,
+        "18k-gold": 1061,
+        "10k-gold": 511,
+        "sterling-silver": 115
+      },
+      "stones": {
+        "lab-grown-diamonds": 296,
+        "natural-diamonds": 814,
+        "cubic-zirconia": 56
+      }
+    },
+    "dr-6403-1": {
+      "metal": {
+        "14k-gold": 1027,
+        "18k-gold": 1418,
+        "10k-gold": 683,
+        "sterling-silver": 154
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "dr-6403-2": {
+      "metal": {
+        "14k-gold": 1027,
+        "18k-gold": 1418,
+        "10k-gold": 683,
+        "sterling-silver": 154
+      },
+      "stones": {
+        "lab-grown-diamonds": 116,
+        "natural-diamonds": 319,
+        "cubic-zirconia": 22
+      }
+    },
+    "dr-6454": {
+      "metal": {
+        "14k-gold": 850,
+        "18k-gold": 1173,
+        "10k-gold": 565,
+        "sterling-silver": 127
+      },
+      "stones": {
+        "lab-grown-diamonds": 192,
+        "natural-diamonds": 528,
+        "cubic-zirconia": 36
+      }
+    },
+    "dr-6487": {
+      "metal": {
+        "14k-gold": 389,
+        "18k-gold": 537,
+        "10k-gold": 259,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "dr-6548": {
+      "metal": {
+        "14k-gold": 1266,
+        "18k-gold": 1748,
+        "10k-gold": 842,
+        "sterling-silver": 189
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "dr-6550": {
+      "metal": {
+        "14k-gold": 1035,
+        "18k-gold": 1428,
+        "10k-gold": 688,
+        "sterling-silver": 155
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "dr-6551": {
+      "metal": {
+        "14k-gold": 1010,
+        "18k-gold": 1394,
+        "10k-gold": 672,
+        "sterling-silver": 151
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "dr-6658": {
+      "metal": {
+        "14k-gold": 1380,
+        "18k-gold": 1904,
+        "10k-gold": 918,
+        "sterling-silver": 0
+      }
+    },
+    "dr-6694": {
+      "metal": {
+        "14k-gold": 1725,
+        "18k-gold": 2380,
+        "10k-gold": 1147,
+        "sterling-silver": 258
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "ez-r-159": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 264,
+        "natural-diamonds": 726,
+        "cubic-zirconia": 50
+      }
+    },
+    "flower-lr-12": {
+      "metal": {
+        "14k-gold": 493,
+        "18k-gold": 680,
+        "10k-gold": 328,
+        "sterling-silver": 74
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "lr-01": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "lr-03": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "lr-04": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "lr-06": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "lr-07": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "lr-08": {
+      "metal": {
+        "14k-gold": 345,
+        "18k-gold": 476,
+        "10k-gold": 229,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 52,
+        "natural-diamonds": 143,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-13": {
+      "metal": {
+        "14k-gold": 345,
+        "18k-gold": 476,
+        "10k-gold": 229,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "lr-14": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 52,
+        "natural-diamonds": 143,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-15": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "lr-17": {
+      "metal": {
+        "14k-gold": 493,
+        "18k-gold": 680,
+        "10k-gold": 328,
+        "sterling-silver": 74
+      },
+      "stones": {
+        "lab-grown-diamonds": 28,
+        "natural-diamonds": 77,
+        "cubic-zirconia": 5
+      }
+    },
+    "lr-19": {
+      "metal": {
+        "14k-gold": 320,
+        "18k-gold": 442,
+        "10k-gold": 213,
+        "sterling-silver": 48
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "lr-22": {
+      "metal": {
+        "14k-gold": 271,
+        "18k-gold": 374,
+        "10k-gold": 180,
+        "sterling-silver": 41
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-23": {
+      "metal": {
+        "14k-gold": 271,
+        "18k-gold": 374,
+        "10k-gold": 180,
+        "sterling-silver": 41
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "lr-24": {
+      "metal": {
+        "14k-gold": 493,
+        "18k-gold": 680,
+        "10k-gold": 328,
+        "sterling-silver": 74
+      },
+      "stones": {
+        "lab-grown-diamonds": 60,
+        "natural-diamonds": 165,
+        "cubic-zirconia": 11
+      }
+    },
+    "lr-26": {
+      "metal": {
+        "14k-gold": 320,
+        "18k-gold": 442,
+        "10k-gold": 213,
+        "sterling-silver": 48
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-28": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "lr-29": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 16,
+        "natural-diamonds": 44,
+        "cubic-zirconia": 3
+      }
+    },
+    "lr-30": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 36,
+        "natural-diamonds": 99,
+        "cubic-zirconia": 7
+      }
+    },
+    "lr-33": {
+      "metal": {
+        "14k-gold": 271,
+        "18k-gold": 374,
+        "10k-gold": 180,
+        "sterling-silver": 41
+      },
+      "stones": {
+        "lab-grown-diamonds": 44,
+        "natural-diamonds": 121,
+        "cubic-zirconia": 8
+      }
+    },
+    "lr-34": {
+      "metal": {
+        "14k-gold": 345,
+        "18k-gold": 476,
+        "10k-gold": 229,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "lr-35": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-36": {
+      "metal": {
+        "14k-gold": 320,
+        "18k-gold": 442,
+        "10k-gold": 213,
+        "sterling-silver": 48
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-38": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "lr-39": {
+      "metal": {
+        "14k-gold": 246,
+        "18k-gold": 340,
+        "10k-gold": 164,
+        "sterling-silver": 37
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "lr-41": {
+      "metal": {
+        "14k-gold": 468,
+        "18k-gold": 646,
+        "10k-gold": 311,
+        "sterling-silver": 70
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "lr-42": {
+      "metal": {
+        "14k-gold": 271,
+        "18k-gold": 374,
+        "10k-gold": 180,
+        "sterling-silver": 41
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "lr-43": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "lr-46": {
+      "metal": {
+        "14k-gold": 296,
+        "18k-gold": 408,
+        "10k-gold": 197,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "lr-72": {
+      "metal": {
+        "14k-gold": 370,
+        "18k-gold": 510,
+        "10k-gold": 246,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "lr-78": {
+      "metal": {
+        "14k-gold": 370,
+        "18k-gold": 510,
+        "10k-gold": 246,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 112,
+        "natural-diamonds": 308,
+        "cubic-zirconia": 21
+      }
+    },
+    "lr-1072": {
+      "metal": {
+        "14k-gold": 1232,
+        "18k-gold": 1700,
+        "10k-gold": 820,
+        "sterling-silver": 184
+      },
+      "stones": {
+        "lab-grown-diamonds": 536,
+        "natural-diamonds": 1474,
+        "cubic-zirconia": 100
+      }
+    },
+    "lr-1093": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 333,
+        "natural-diamonds": 915,
+        "cubic-zirconia": 62
+      }
+    },
+    "lr-1101": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "lr-1122": {
+      "metal": {
+        "14k-gold": 1018,
+        "18k-gold": 1404,
+        "10k-gold": 677,
+        "sterling-silver": 152
+      },
+      "stones": {
+        "lab-grown-diamonds": 248,
+        "natural-diamonds": 682,
+        "cubic-zirconia": 46
+      }
+    },
+    "lr-1211": {
+      "metal": {
+        "14k-gold": 1725,
+        "18k-gold": 2380,
+        "10k-gold": 1147,
+        "sterling-silver": 258
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "lr-1260": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "lr-1263": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "lr-1312": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 280,
+        "natural-diamonds": 770,
+        "cubic-zirconia": 52
+      }
+    },
+    "lr-1317": {
+      "metal": {
+        "14k-gold": 1848,
+        "18k-gold": 2550,
+        "10k-gold": 1229,
+        "sterling-silver": 276
+      },
+      "stones": {
+        "lab-grown-diamonds": 512,
+        "natural-diamonds": 1408,
+        "cubic-zirconia": 96
+      }
+    },
+    "lr-1335": {
+      "metal": {
+        "14k-gold": 1424,
+        "18k-gold": 1965,
+        "10k-gold": 947,
+        "sterling-silver": 213
+      },
+      "stones": {
+        "lab-grown-diamonds": 440,
+        "natural-diamonds": 1210,
+        "cubic-zirconia": 82
+      }
+    },
+    "lr-1357": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 416,
+        "natural-diamonds": 1144,
+        "cubic-zirconia": 78
+      }
+    },
+    "lr-1365": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "lr-1367": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 272,
+        "natural-diamonds": 748,
+        "cubic-zirconia": 51
+      }
+    },
+    "lr-1368": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "lr-1385": {
+      "metal": {
+        "14k-gold": 887,
+        "18k-gold": 1224,
+        "10k-gold": 590,
+        "sterling-silver": 133
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "lr-1393": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 224,
+        "natural-diamonds": 616,
+        "cubic-zirconia": 42
+      }
+    },
+    "lr-1394": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 208,
+        "natural-diamonds": 572,
+        "cubic-zirconia": 39
+      }
+    },
+    "lr-1395": {
+      "metal": {
+        "14k-gold": 1183,
+        "18k-gold": 1632,
+        "10k-gold": 787,
+        "sterling-silver": 177
+      },
+      "stones": {
+        "lab-grown-diamonds": 400,
+        "natural-diamonds": 1100,
+        "cubic-zirconia": 75
+      }
+    },
+    "lr-1396": {
+      "metal": {
+        "14k-gold": 936,
+        "18k-gold": 1292,
+        "10k-gold": 623,
+        "sterling-silver": 140
+      },
+      "stones": {
+        "lab-grown-diamonds": 232,
+        "natural-diamonds": 638,
+        "cubic-zirconia": 44
+      }
+    },
+    "lr-1397": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 224,
+        "natural-diamonds": 616,
+        "cubic-zirconia": 42
+      }
+    },
+    "lr-1398": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 488,
+        "natural-diamonds": 1342,
+        "cubic-zirconia": 92
+      }
+    },
+    "lr-1400": {
+      "metal": {
+        "14k-gold": 788,
+        "18k-gold": 1088,
+        "10k-gold": 524,
+        "sterling-silver": 118
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "lr-1402": {
+      "metal": {
+        "14k-gold": 936,
+        "18k-gold": 1292,
+        "10k-gold": 623,
+        "sterling-silver": 140
+      },
+      "stones": {
+        "lab-grown-diamonds": 288,
+        "natural-diamonds": 792,
+        "cubic-zirconia": 54
+      }
+    },
+    "lr-1432": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "lr-1506": {
+      "metal": {
+        "14k-gold": 1257,
+        "18k-gold": 1734,
+        "10k-gold": 836,
+        "sterling-silver": 188
+      },
+      "stones": {
+        "lab-grown-diamonds": 296,
+        "natural-diamonds": 814,
+        "cubic-zirconia": 56
+      }
+    },
+    "pr-003": {
+      "metal": {
+        "14k-gold": 1602,
+        "18k-gold": 2210,
+        "10k-gold": 1065,
+        "sterling-silver": 240
+      },
+      "stones": {
+        "lab-grown-diamonds": 384,
+        "natural-diamonds": 1056,
+        "cubic-zirconia": 72
+      }
+    },
+    "pr-004": {
+      "metal": {
+        "14k-gold": 1774,
+        "18k-gold": 2448,
+        "10k-gold": 1180,
+        "sterling-silver": 265
+      },
+      "stones": {
+        "lab-grown-diamonds": 504,
+        "natural-diamonds": 1386,
+        "cubic-zirconia": 94
+      }
+    },
+    "pr-007": {
+      "metal": {
+        "14k-gold": 912,
+        "18k-gold": 1258,
+        "10k-gold": 606,
+        "sterling-silver": 136
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "pr-037": {
+      "metal": {
+        "14k-gold": 419,
+        "18k-gold": 578,
+        "10k-gold": 279,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "pr-040": {
+      "metal": {
+        "14k-gold": 579,
+        "18k-gold": 799,
+        "10k-gold": 385,
+        "sterling-silver": 87
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "pr-041": {
+      "metal": {
+        "14k-gold": 517,
+        "18k-gold": 714,
+        "10k-gold": 344,
+        "sterling-silver": 77
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "pr-044": {
+      "metal": {
+        "14k-gold": 813,
+        "18k-gold": 1122,
+        "10k-gold": 541,
+        "sterling-silver": 122
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "pr-072": {
+      "metal": {
+        "14k-gold": 1676,
+        "18k-gold": 2312,
+        "10k-gold": 1115,
+        "sterling-silver": 251
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "pr-073": {
+      "metal": {
+        "14k-gold": 1749,
+        "18k-gold": 2414,
+        "10k-gold": 1164,
+        "sterling-silver": 262
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "pr-087": {
+      "metal": {
+        "14k-gold": 1676,
+        "18k-gold": 2312,
+        "10k-gold": 1115,
+        "sterling-silver": 251
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "pr-101": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "pr-108": {
+      "metal": {
+        "14k-gold": 1331,
+        "18k-gold": 1836,
+        "10k-gold": 885,
+        "sterling-silver": 199
+      },
+      "stones": {
+        "lab-grown-diamonds": 472,
+        "natural-diamonds": 1298,
+        "cubic-zirconia": 88
+      }
+    },
+    "pr-109": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 240,
+        "natural-diamonds": 660,
+        "cubic-zirconia": 45
+      }
+    },
+    "pr-110": {
+      "metal": {
+        "14k-gold": 1848,
+        "18k-gold": 2550,
+        "10k-gold": 1229,
+        "sterling-silver": 276
+      },
+      "stones": {
+        "lab-grown-diamonds": 256,
+        "natural-diamonds": 704,
+        "cubic-zirconia": 48
+      }
+    },
+    "pr-113": {
+      "metal": {
+        "14k-gold": 1183,
+        "18k-gold": 1632,
+        "10k-gold": 787,
+        "sterling-silver": 177
+      },
+      "stones": {
+        "lab-grown-diamonds": 464,
+        "natural-diamonds": 1276,
+        "cubic-zirconia": 87
+      }
+    },
+    "pr-123": {
+      "metal": {
+        "14k-gold": 567,
+        "18k-gold": 782,
+        "10k-gold": 377,
+        "sterling-silver": 85
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "pr-136": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-139": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 208,
+        "natural-diamonds": 572,
+        "cubic-zirconia": 39
+      }
+    },
+    "pr-150": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 264,
+        "natural-diamonds": 726,
+        "cubic-zirconia": 50
+      }
+    },
+    "pr-166": {
+      "metal": {
+        "14k-gold": 1035,
+        "18k-gold": 1428,
+        "10k-gold": 688,
+        "sterling-silver": 155
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "pr-179": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 112,
+        "natural-diamonds": 308,
+        "cubic-zirconia": 21
+      }
+    },
+    "pr-181": {
+      "metal": {
+        "14k-gold": 690,
+        "18k-gold": 952,
+        "10k-gold": 459,
+        "sterling-silver": 103
+      },
+      "stones": {
+        "lab-grown-diamonds": 168,
+        "natural-diamonds": 462,
+        "cubic-zirconia": 32
+      }
+    },
+    "pr-186": {
+      "metal": {
+        "14k-gold": 764,
+        "18k-gold": 1054,
+        "10k-gold": 508,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 112,
+        "natural-diamonds": 308,
+        "cubic-zirconia": 21
+      }
+    },
+    "pr-188": {
+      "metal": {
+        "14k-gold": 825,
+        "18k-gold": 1139,
+        "10k-gold": 549,
+        "sterling-silver": 123
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "pr-189": {
+      "metal": {
+        "14k-gold": 825,
+        "18k-gold": 1139,
+        "10k-gold": 549,
+        "sterling-silver": 123
+      },
+      "stones": {
+        "lab-grown-diamonds": 116,
+        "natural-diamonds": 319,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-190": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 240,
+        "natural-diamonds": 660,
+        "cubic-zirconia": 45
+      }
+    },
+    "pr-194": {
+      "metal": {
+        "14k-gold": 838,
+        "18k-gold": 1156,
+        "10k-gold": 557,
+        "sterling-silver": 125
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "pr-195": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "pr-196": {
+      "metal": {
+        "14k-gold": 1602,
+        "18k-gold": 2210,
+        "10k-gold": 1065,
+        "sterling-silver": 240
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "pr-197": {
+      "metal": {
+        "14k-gold": 887,
+        "18k-gold": 1224,
+        "10k-gold": 590,
+        "sterling-silver": 133
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "pr-209": {
+      "metal": {
+        "14k-gold": 665,
+        "18k-gold": 918,
+        "10k-gold": 443,
+        "sterling-silver": 100
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "pr-221": {
+      "metal": {
+        "14k-gold": 788,
+        "18k-gold": 1088,
+        "10k-gold": 524,
+        "sterling-silver": 118
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "pr-237": {
+      "metal": {
+        "14k-gold": 715,
+        "18k-gold": 986,
+        "10k-gold": 475,
+        "sterling-silver": 107
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "pr-238": {
+      "metal": {
+        "14k-gold": 764,
+        "18k-gold": 1054,
+        "10k-gold": 508,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-239": {
+      "metal": {
+        "14k-gold": 641,
+        "18k-gold": 884,
+        "10k-gold": 426,
+        "sterling-silver": 96
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "pr-241": {
+      "metal": {
+        "14k-gold": 690,
+        "18k-gold": 952,
+        "10k-gold": 459,
+        "sterling-silver": 103
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "pr-245": {
+      "metal": {
+        "14k-gold": 665,
+        "18k-gold": 918,
+        "10k-gold": 443,
+        "sterling-silver": 100
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "pr-255": {
+      "metal": {
+        "14k-gold": 961,
+        "18k-gold": 1326,
+        "10k-gold": 639,
+        "sterling-silver": 144
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "pr-257": {
+      "metal": {
+        "14k-gold": 1060,
+        "18k-gold": 1462,
+        "10k-gold": 705,
+        "sterling-silver": 158
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "pr-270": {
+      "metal": {
+        "14k-gold": 715,
+        "18k-gold": 986,
+        "10k-gold": 475,
+        "sterling-silver": 107
+      },
+      "stones": {
+        "lab-grown-diamonds": 208,
+        "natural-diamonds": 572,
+        "cubic-zirconia": 39
+      }
+    },
+    "pr-271": {
+      "metal": {
+        "14k-gold": 1158,
+        "18k-gold": 1598,
+        "10k-gold": 770,
+        "sterling-silver": 173
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "pr-276": {
+      "metal": {
+        "14k-gold": 764,
+        "18k-gold": 1054,
+        "10k-gold": 508,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-287": {
+      "metal": {
+        "14k-gold": 1639,
+        "18k-gold": 2261,
+        "10k-gold": 1090,
+        "sterling-silver": 245
+      },
+      "stones": {
+        "lab-grown-diamonds": 288,
+        "natural-diamonds": 792,
+        "cubic-zirconia": 54
+      }
+    },
+    "pr-293": {
+      "metal": {
+        "14k-gold": 1306,
+        "18k-gold": 1802,
+        "10k-gold": 869,
+        "sterling-silver": 195
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-295": {
+      "metal": {
+        "14k-gold": 1183,
+        "18k-gold": 1632,
+        "10k-gold": 787,
+        "sterling-silver": 177
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "pr-363": {
+      "metal": {
+        "14k-gold": 1060,
+        "18k-gold": 1462,
+        "10k-gold": 705,
+        "sterling-silver": 158
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "pr-383": {
+      "metal": {
+        "14k-gold": 591,
+        "18k-gold": 816,
+        "10k-gold": 393,
+        "sterling-silver": 88
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "pr-428": {
+      "metal": {
+        "14k-gold": 1643,
+        "18k-gold": 2268,
+        "10k-gold": 1093,
+        "sterling-silver": 246
+      },
+      "stones": {
+        "lab-grown-diamonds": 304,
+        "natural-diamonds": 836,
+        "cubic-zirconia": 57
+      }
+    },
+    "pr-429": {
+      "metal": {
+        "14k-gold": 1429,
+        "18k-gold": 1972,
+        "10k-gold": 951,
+        "sterling-silver": 214
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "pr-436": {
+      "metal": {
+        "14k-gold": 838,
+        "18k-gold": 1156,
+        "10k-gold": 557,
+        "sterling-silver": 125
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "pr-438": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 296,
+        "natural-diamonds": 814,
+        "cubic-zirconia": 56
+      }
+    },
+    "pr-441": {
+      "metal": {
+        "14k-gold": 912,
+        "18k-gold": 1258,
+        "10k-gold": 606,
+        "sterling-silver": 136
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "pr-443": {
+      "metal": {
+        "14k-gold": 1035,
+        "18k-gold": 1428,
+        "10k-gold": 688,
+        "sterling-silver": 155
+      },
+      "stones": {
+        "lab-grown-diamonds": 240,
+        "natural-diamonds": 660,
+        "cubic-zirconia": 45
+      }
+    },
+    "pr-449": {
+      "metal": {
+        "14k-gold": 986,
+        "18k-gold": 1360,
+        "10k-gold": 656,
+        "sterling-silver": 147
+      },
+      "stones": {
+        "lab-grown-diamonds": 208,
+        "natural-diamonds": 572,
+        "cubic-zirconia": 39
+      }
+    },
+    "pr-453": {
+      "metal": {
+        "14k-gold": 1306,
+        "18k-gold": 1802,
+        "10k-gold": 869,
+        "sterling-silver": 195
+      },
+      "stones": {
+        "lab-grown-diamonds": 288,
+        "natural-diamonds": 792,
+        "cubic-zirconia": 54
+      }
+    },
+    "pr-457": {
+      "metal": {
+        "14k-gold": 1207,
+        "18k-gold": 1666,
+        "10k-gold": 803,
+        "sterling-silver": 181
+      },
+      "stones": {
+        "lab-grown-diamonds": 168,
+        "natural-diamonds": 462,
+        "cubic-zirconia": 32
+      }
+    },
+    "pr-469": {
+      "metal": {
+        "14k-gold": 887,
+        "18k-gold": 1224,
+        "10k-gold": 590,
+        "sterling-silver": 133
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "pr-471": {
+      "metal": {
+        "14k-gold": 1183,
+        "18k-gold": 1632,
+        "10k-gold": 787,
+        "sterling-silver": 177
+      },
+      "stones": {
+        "lab-grown-diamonds": 672,
+        "natural-diamonds": 1848,
+        "cubic-zirconia": 126
+      }
+    },
+    "pr-475": {
+      "metal": {
+        "14k-gold": 764,
+        "18k-gold": 1054,
+        "10k-gold": 508,
+        "sterling-silver": 114
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "pr-495": {
+      "metal": {
+        "14k-gold": 690,
+        "18k-gold": 952,
+        "10k-gold": 459,
+        "sterling-silver": 103
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "pr-525": {
+      "metal": {
+        "14k-gold": 1873,
+        "18k-gold": 2584,
+        "10k-gold": 1246,
+        "sterling-silver": 280
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "pr-526": {
+      "metal": {
+        "14k-gold": 1207,
+        "18k-gold": 1666,
+        "10k-gold": 803,
+        "sterling-silver": 181
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "pr-543": {
+      "metal": {
+        "14k-gold": 2612,
+        "18k-gold": 3604,
+        "10k-gold": 1737,
+        "sterling-silver": 391
+      },
+      "stones": {
+        "lab-grown-diamonds": 1120,
+        "natural-diamonds": 3080,
+        "cubic-zirconia": 210
+      }
+    },
+    "r-01-1": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 112,
+        "natural-diamonds": 308,
+        "cubic-zirconia": 21
+      }
+    },
+    "r-01-2": {
+      "metal": {
+        "14k-gold": 1281,
+        "18k-gold": 1768,
+        "10k-gold": 852,
+        "sterling-silver": 192
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "r-04": {
+      "metal": {
+        "14k-gold": 1232,
+        "18k-gold": 1700,
+        "10k-gold": 820,
+        "sterling-silver": 184
+      },
+      "stones": {
+        "lab-grown-diamonds": 384,
+        "natural-diamonds": 1056,
+        "cubic-zirconia": 72
+      }
+    },
+    "r-07": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 152,
+        "natural-diamonds": 418,
+        "cubic-zirconia": 28
+      }
+    },
+    "r-21": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 448,
+        "natural-diamonds": 1232,
+        "cubic-zirconia": 84
+      }
+    },
+    "r-23": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 360,
+        "natural-diamonds": 990,
+        "cubic-zirconia": 68
+      }
+    },
+    "r-26": {
+      "metal": {
+        "14k-gold": 1370,
+        "18k-gold": 1890,
+        "10k-gold": 911,
+        "sterling-silver": 205
+      },
+      "stones": {
+        "lab-grown-diamonds": 336,
+        "natural-diamonds": 924,
+        "cubic-zirconia": 63
+      }
+    },
+    "r-33": {
+      "metal": {
+        "14k-gold": 1685,
+        "18k-gold": 2326,
+        "10k-gold": 1121,
+        "sterling-silver": 252
+      },
+      "stones": {
+        "lab-grown-diamonds": 176,
+        "natural-diamonds": 484,
+        "cubic-zirconia": 33
+      }
+    },
+    "r-41": {
+      "metal": {
+        "14k-gold": 1823,
+        "18k-gold": 2516,
+        "10k-gold": 1213,
+        "sterling-silver": 273
+      },
+      "stones": {
+        "lab-grown-diamonds": 336,
+        "natural-diamonds": 924,
+        "cubic-zirconia": 63
+      }
+    },
+    "r-47": {
+      "metal": {
+        "14k-gold": 894,
+        "18k-gold": 1234,
+        "10k-gold": 595,
+        "sterling-silver": 134
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "r-56": {
+      "metal": {
+        "14k-gold": 1232,
+        "18k-gold": 1700,
+        "10k-gold": 820,
+        "sterling-silver": 184
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "r-67": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "r-68": {
+      "metal": {
+        "14k-gold": 739,
+        "18k-gold": 1020,
+        "10k-gold": 492,
+        "sterling-silver": 111
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "r-72": {
+      "metal": {
+        "14k-gold": 1109,
+        "18k-gold": 1530,
+        "10k-gold": 738,
+        "sterling-silver": 166
+      },
+      "stones": {
+        "lab-grown-diamonds": 272,
+        "natural-diamonds": 748,
+        "cubic-zirconia": 51
+      }
+    },
+    "r-73": {
+      "metal": {
+        "14k-gold": 1602,
+        "18k-gold": 2210,
+        "10k-gold": 1065,
+        "sterling-silver": 240
+      },
+      "stones": {
+        "lab-grown-diamonds": 880,
+        "natural-diamonds": 2420,
+        "cubic-zirconia": 165
+      }
+    },
+    "s1": {
+      "metal": {
+        "14k-gold": 372,
+        "18k-gold": 513,
+        "10k-gold": 247,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s3": {
+      "metal": {
+        "14k-gold": 370,
+        "18k-gold": 510,
+        "10k-gold": 246,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s4": {
+      "metal": {
+        "14k-gold": 365,
+        "18k-gold": 503,
+        "10k-gold": 243,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 160,
+        "natural-diamonds": 440,
+        "cubic-zirconia": 30
+      }
+    },
+    "s5": {
+      "metal": {
+        "14k-gold": 431,
+        "18k-gold": 595,
+        "10k-gold": 287,
+        "sterling-silver": 64
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "s9": {
+      "metal": {
+        "14k-gold": 360,
+        "18k-gold": 496,
+        "10k-gold": 239,
+        "sterling-silver": 54
+      },
+      "stones": {
+        "lab-grown-diamonds": 224,
+        "natural-diamonds": 616,
+        "cubic-zirconia": 42
+      }
+    },
+    "s14": {
+      "metal": {
+        "14k-gold": 404,
+        "18k-gold": 558,
+        "10k-gold": 269,
+        "sterling-silver": 60
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s15": {
+      "metal": {
+        "14k-gold": 424,
+        "18k-gold": 585,
+        "10k-gold": 282,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 224,
+        "natural-diamonds": 616,
+        "cubic-zirconia": 42
+      }
+    },
+    "s17": {
+      "metal": {
+        "14k-gold": 352,
+        "18k-gold": 486,
+        "10k-gold": 234,
+        "sterling-silver": 53
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s18": {
+      "metal": {
+        "14k-gold": 478,
+        "18k-gold": 660,
+        "10k-gold": 318,
+        "sterling-silver": 71
+      },
+      "stones": {
+        "lab-grown-diamonds": 256,
+        "natural-diamonds": 704,
+        "cubic-zirconia": 48
+      }
+    },
+    "s21": {
+      "metal": {
+        "14k-gold": 379,
+        "18k-gold": 524,
+        "10k-gold": 252,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s23": {
+      "metal": {
+        "14k-gold": 387,
+        "18k-gold": 534,
+        "10k-gold": 257,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "s25": {
+      "metal": {
+        "14k-gold": 394,
+        "18k-gold": 544,
+        "10k-gold": 262,
+        "sterling-silver": 59
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "s28": {
+      "metal": {
+        "14k-gold": 293,
+        "18k-gold": 405,
+        "10k-gold": 195,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s29": {
+      "metal": {
+        "14k-gold": 293,
+        "18k-gold": 405,
+        "10k-gold": 195,
+        "sterling-silver": 44
+      },
+      "stones": {
+        "lab-grown-diamonds": 52,
+        "natural-diamonds": 143,
+        "cubic-zirconia": 10
+      }
+    },
+    "s31": {
+      "metal": {
+        "14k-gold": 473,
+        "18k-gold": 653,
+        "10k-gold": 315,
+        "sterling-silver": 71
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "s36": {
+      "metal": {
+        "14k-gold": 335,
+        "18k-gold": 462,
+        "10k-gold": 223,
+        "sterling-silver": 50
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "s43": {
+      "metal": {
+        "14k-gold": 394,
+        "18k-gold": 544,
+        "10k-gold": 262,
+        "sterling-silver": 59
+      },
+      "stones": {
+        "lab-grown-diamonds": 200,
+        "natural-diamonds": 550,
+        "cubic-zirconia": 38
+      }
+    },
+    "s67": {
+      "metal": {
+        "14k-gold": 269,
+        "18k-gold": 371,
+        "10k-gold": 179,
+        "sterling-silver": 40
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s70": {
+      "metal": {
+        "14k-gold": 308,
+        "18k-gold": 425,
+        "10k-gold": 205,
+        "sterling-silver": 46
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s76": {
+      "metal": {
+        "14k-gold": 384,
+        "18k-gold": 530,
+        "10k-gold": 256,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 280,
+        "natural-diamonds": 770,
+        "cubic-zirconia": 52
+      }
+    },
+    "s83": {
+      "metal": {
+        "14k-gold": 288,
+        "18k-gold": 398,
+        "10k-gold": 192,
+        "sterling-silver": 43
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s89": {
+      "metal": {
+        "14k-gold": 424,
+        "18k-gold": 585,
+        "10k-gold": 282,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "s90": {
+      "metal": {
+        "14k-gold": 335,
+        "18k-gold": 462,
+        "10k-gold": 223,
+        "sterling-silver": 50
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s92": {
+      "metal": {
+        "14k-gold": 355,
+        "18k-gold": 490,
+        "10k-gold": 236,
+        "sterling-silver": 53
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "s94": {
+      "metal": {
+        "14k-gold": 431,
+        "18k-gold": 595,
+        "10k-gold": 287,
+        "sterling-silver": 64
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s95": {
+      "metal": {
+        "14k-gold": 407,
+        "18k-gold": 561,
+        "10k-gold": 270,
+        "sterling-silver": 61
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "s96": {
+      "metal": {
+        "14k-gold": 377,
+        "18k-gold": 520,
+        "10k-gold": 251,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "s98": {
+      "metal": {
+        "14k-gold": 377,
+        "18k-gold": 520,
+        "10k-gold": 251,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s99": {
+      "metal": {
+        "14k-gold": 416,
+        "18k-gold": 575,
+        "10k-gold": 277,
+        "sterling-silver": 62
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s102": {
+      "metal": {
+        "14k-gold": 387,
+        "18k-gold": 534,
+        "10k-gold": 257,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "s109": {
+      "metal": {
+        "14k-gold": 352,
+        "18k-gold": 486,
+        "10k-gold": 234,
+        "sterling-silver": 53
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "s110": {
+      "metal": {
+        "14k-gold": 357,
+        "18k-gold": 493,
+        "10k-gold": 238,
+        "sterling-silver": 53
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "s112": {
+      "metal": {
+        "14k-gold": 320,
+        "18k-gold": 442,
+        "10k-gold": 213,
+        "sterling-silver": 48
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s119": {
+      "metal": {
+        "14k-gold": 360,
+        "18k-gold": 496,
+        "10k-gold": 239,
+        "sterling-silver": 54
+      },
+      "stones": {
+        "lab-grown-diamonds": 48,
+        "natural-diamonds": 132,
+        "cubic-zirconia": 9
+      }
+    },
+    "s131": {
+      "metal": {
+        "14k-gold": 407,
+        "18k-gold": 561,
+        "10k-gold": 270,
+        "sterling-silver": 61
+      },
+      "stones": {
+        "lab-grown-diamonds": 168,
+        "natural-diamonds": 462,
+        "cubic-zirconia": 32
+      }
+    },
+    "s133": {
+      "metal": {
+        "14k-gold": 389,
+        "18k-gold": 537,
+        "10k-gold": 259,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 64,
+        "natural-diamonds": 176,
+        "cubic-zirconia": 12
+      }
+    },
+    "s134": {
+      "metal": {
+        "14k-gold": 397,
+        "18k-gold": 547,
+        "10k-gold": 264,
+        "sterling-silver": 59
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s137": {
+      "metal": {
+        "14k-gold": 338,
+        "18k-gold": 466,
+        "10k-gold": 225,
+        "sterling-silver": 50
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "s140": {
+      "metal": {
+        "14k-gold": 382,
+        "18k-gold": 527,
+        "10k-gold": 254,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 144,
+        "natural-diamonds": 396,
+        "cubic-zirconia": 27
+      }
+    },
+    "s142": {
+      "metal": {
+        "14k-gold": 402,
+        "18k-gold": 554,
+        "10k-gold": 267,
+        "sterling-silver": 60
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s144": {
+      "metal": {
+        "14k-gold": 379,
+        "18k-gold": 524,
+        "10k-gold": 252,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s152": {
+      "metal": {
+        "14k-gold": 313,
+        "18k-gold": 432,
+        "10k-gold": 208,
+        "sterling-silver": 47
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s155": {
+      "metal": {
+        "14k-gold": 411,
+        "18k-gold": 568,
+        "10k-gold": 274,
+        "sterling-silver": 62
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "s163": {
+      "metal": {
+        "14k-gold": 367,
+        "18k-gold": 507,
+        "10k-gold": 244,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "s164": {
+      "metal": {
+        "14k-gold": 310,
+        "18k-gold": 428,
+        "10k-gold": 207,
+        "sterling-silver": 46
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "s175": {
+      "metal": {
+        "14k-gold": 384,
+        "18k-gold": 530,
+        "10k-gold": 256,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s178": {
+      "metal": {
+        "14k-gold": 303,
+        "18k-gold": 418,
+        "10k-gold": 202,
+        "sterling-silver": 45
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s180": {
+      "metal": {
+        "14k-gold": 424,
+        "18k-gold": 585,
+        "10k-gold": 282,
+        "sterling-silver": 63
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "s182": {
+      "metal": {
+        "14k-gold": 375,
+        "18k-gold": 517,
+        "10k-gold": 249,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s183": {
+      "metal": {
+        "14k-gold": 377,
+        "18k-gold": 520,
+        "10k-gold": 251,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s185": {
+      "metal": {
+        "14k-gold": 389,
+        "18k-gold": 537,
+        "10k-gold": 259,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s190": {
+      "metal": {
+        "14k-gold": 350,
+        "18k-gold": 483,
+        "10k-gold": 233,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "s201": {
+      "metal": {
+        "14k-gold": 350,
+        "18k-gold": 483,
+        "10k-gold": 233,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "s202": {
+      "metal": {
+        "14k-gold": 347,
+        "18k-gold": 479,
+        "10k-gold": 231,
+        "sterling-silver": 52
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s204": {
+      "metal": {
+        "14k-gold": 389,
+        "18k-gold": 537,
+        "10k-gold": 259,
+        "sterling-silver": 58
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "s208": {
+      "metal": {
+        "14k-gold": 281,
+        "18k-gold": 388,
+        "10k-gold": 187,
+        "sterling-silver": 42
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s209": {
+      "metal": {
+        "14k-gold": 377,
+        "18k-gold": 520,
+        "10k-gold": 251,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s223": {
+      "metal": {
+        "14k-gold": 638,
+        "18k-gold": 881,
+        "10k-gold": 424,
+        "sterling-silver": 95
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "s228": {
+      "metal": {
+        "14k-gold": 377,
+        "18k-gold": 520,
+        "10k-gold": 251,
+        "sterling-silver": 56
+      },
+      "stones": {
+        "lab-grown-diamonds": 24,
+        "natural-diamonds": 66,
+        "cubic-zirconia": 4
+      }
+    },
+    "s229": {
+      "metal": {
+        "14k-gold": 352,
+        "18k-gold": 486,
+        "10k-gold": 234,
+        "sterling-silver": 53
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s230": {
+      "metal": {
+        "14k-gold": 448,
+        "18k-gold": 619,
+        "10k-gold": 298,
+        "sterling-silver": 67
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s235": {
+      "metal": {
+        "14k-gold": 306,
+        "18k-gold": 422,
+        "10k-gold": 203,
+        "sterling-silver": 46
+      },
+      "stones": {
+        "lab-grown-diamonds": 56,
+        "natural-diamonds": 154,
+        "cubic-zirconia": 10
+      }
+    },
+    "s238": {
+      "metal": {
+        "14k-gold": 431,
+        "18k-gold": 595,
+        "10k-gold": 287,
+        "sterling-silver": 64
+      },
+      "stones": {
+        "lab-grown-diamonds": 120,
+        "natural-diamonds": 330,
+        "cubic-zirconia": 22
+      }
+    },
+    "s239": {
+      "metal": {
+        "14k-gold": 301,
+        "18k-gold": 415,
+        "10k-gold": 200,
+        "sterling-silver": 45
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s253": {
+      "metal": {
+        "14k-gold": 441,
+        "18k-gold": 609,
+        "10k-gold": 293,
+        "sterling-silver": 66
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s254": {
+      "metal": {
+        "14k-gold": 379,
+        "18k-gold": 524,
+        "10k-gold": 252,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s255": {
+      "metal": {
+        "14k-gold": 367,
+        "18k-gold": 507,
+        "10k-gold": 244,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s258": {
+      "metal": {
+        "14k-gold": 407,
+        "18k-gold": 561,
+        "10k-gold": 270,
+        "sterling-silver": 61
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "s259": {
+      "metal": {
+        "14k-gold": 338,
+        "18k-gold": 466,
+        "10k-gold": 225,
+        "sterling-silver": 50
+      },
+      "stones": {
+        "lab-grown-diamonds": 44,
+        "natural-diamonds": 121,
+        "cubic-zirconia": 8
+      }
+    },
+    "s264": {
+      "metal": {
+        "14k-gold": 382,
+        "18k-gold": 527,
+        "10k-gold": 254,
+        "sterling-silver": 57
+      },
+      "stones": {
+        "lab-grown-diamonds": 80,
+        "natural-diamonds": 220,
+        "cubic-zirconia": 15
+      }
+    },
+    "s271": {
+      "metal": {
+        "14k-gold": 394,
+        "18k-gold": 544,
+        "10k-gold": 262,
+        "sterling-silver": 59
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "s273": {
+      "metal": {
+        "14k-gold": 532,
+        "18k-gold": 734,
+        "10k-gold": 354,
+        "sterling-silver": 80
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s274": {
+      "metal": {
+        "14k-gold": 370,
+        "18k-gold": 510,
+        "10k-gold": 246,
+        "sterling-silver": 55
+      },
+      "stones": {
+        "lab-grown-diamonds": 32,
+        "natural-diamonds": 88,
+        "cubic-zirconia": 6
+      }
+    },
+    "s275": {
+      "metal": {
+        "14k-gold": 448,
+        "18k-gold": 619,
+        "10k-gold": 298,
+        "sterling-silver": 67
+      },
+      "stones": {
+        "lab-grown-diamonds": 176,
+        "natural-diamonds": 484,
+        "cubic-zirconia": 33
+      }
+    },
+    "s279": {
+      "metal": {
+        "14k-gold": 498,
+        "18k-gold": 687,
+        "10k-gold": 331,
+        "sterling-silver": 74
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "s281": {
+      "metal": {
+        "14k-gold": 503,
+        "18k-gold": 694,
+        "10k-gold": 334,
+        "sterling-silver": 75
+      },
+      "stones": {
+        "lab-grown-diamonds": 128,
+        "natural-diamonds": 352,
+        "cubic-zirconia": 24
+      }
+    },
+    "s282": {
+      "metal": {
+        "14k-gold": 458,
+        "18k-gold": 632,
+        "10k-gold": 305,
+        "sterling-silver": 69
+      },
+      "stones": {
+        "lab-grown-diamonds": 184,
+        "natural-diamonds": 506,
+        "cubic-zirconia": 34
+      }
+    },
+    "s291": {
+      "metal": {
+        "14k-gold": 338,
+        "18k-gold": 466,
+        "10k-gold": 225,
+        "sterling-silver": 50
+      },
+      "stones": {
+        "lab-grown-diamonds": 104,
+        "natural-diamonds": 286,
+        "cubic-zirconia": 20
+      }
+    },
+    "s297": {
+      "metal": {
+        "14k-gold": 409,
+        "18k-gold": 564,
+        "10k-gold": 272,
+        "sterling-silver": 61
+      },
+      "stones": {
+        "lab-grown-diamonds": 96,
+        "natural-diamonds": 264,
+        "cubic-zirconia": 18
+      }
+    },
+    "wb-rd-120": {
+      "metal": {
+        "14k-gold": 2762,
+        "18k-gold": 3811,
+        "10k-gold": 1837,
+        "sterling-silver": 413
+      },
+      "stones": {
+        "lab-grown-diamonds": 1496,
+        "natural-diamonds": 4114,
+        "cubic-zirconia": 280
+      }
+    },
+    "za-rn-5279": {
+      "metal": {
+        "14k-gold": 862,
+        "18k-gold": 1190,
+        "10k-gold": 574,
+        "sterling-silver": 129
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    },
+    "za-rn-5872": {
+      "metal": {
+        "14k-gold": 816,
+        "18k-gold": 1125,
+        "10k-gold": 543,
+        "sterling-silver": 122
+      },
+      "stones": {
+        "lab-grown-diamonds": 40,
+        "natural-diamonds": 110,
+        "cubic-zirconia": 8
+      }
+    },
+    "za-rn-6737": {
+      "metal": {
+        "14k-gold": 591,
+        "18k-gold": 816,
+        "10k-gold": 393,
+        "sterling-silver": 88
+      },
+      "stones": {
+        "lab-grown-diamonds": 136,
+        "natural-diamonds": 374,
+        "cubic-zirconia": 26
+      }
+    },
+    "za-rn-6767": {
+      "metal": {
+        "14k-gold": 1520,
+        "18k-gold": 2098,
+        "10k-gold": 1011,
+        "sterling-silver": 227
+      },
+      "stones": {
+        "lab-grown-diamonds": 72,
+        "natural-diamonds": 198,
+        "cubic-zirconia": 14
+      }
+    },
+    "za-rn-6773": {
+      "metal": {
+        "14k-gold": 1641,
+        "18k-gold": 2264,
+        "10k-gold": 1092,
+        "sterling-silver": 245
+      },
+      "stones": {
+        "lab-grown-diamonds": 88,
+        "natural-diamonds": 242,
+        "cubic-zirconia": 16
+      }
+    }
+  }
 }

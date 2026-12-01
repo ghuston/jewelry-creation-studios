@@ -1,0 +1,37 @@
+{
+  "status": "live",
+  "name": "DC LR-0777",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0777-1.webp",
+      "alt": "Render of design DC LR-0777 in rose gold: a small branch of flowers and stones across a double band"
+    }
+  ],
+  "description": "A small branch of flowers and stones across a double band. It holds about 0.07 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 180
+}

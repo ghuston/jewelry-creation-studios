@@ -1,0 +1,50 @@
+{
+  "status": "live",
+  "name": "LR-1394",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1394-1.webp",
+      "alt": "Render of design LR-1394 in white gold: a star-shaped cluster with stone-set leaves along the band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1394-2.webp",
+      "alt": "Render of design LR-1394 in white gold: a star-shaped cluster with stone-set leaves along the band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1394-3.webp",
+      "alt": "Render of design LR-1394 in white gold: a star-shaped cluster with stone-set leaves along the band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1394-4.webp",
+      "alt": "Render of design LR-1394 in white gold: a star-shaped cluster with stone-set leaves along the band, view 4 of 4"
+    }
+  ],
+  "description": "A star-shaped cluster with stone-set leaves along the band. It holds about 0.26 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1530
+}

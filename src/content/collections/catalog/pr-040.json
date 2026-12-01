@@ -1,0 +1,51 @@
+{
+  "status": "live",
+  "name": "PR-040",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-040-1.webp",
+      "alt": "Render of design PR-040 in yellow gold: a vertical cluster of small stones on a split band, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-040-2.webp",
+      "alt": "Render of design PR-040 in yellow gold: a vertical cluster of small stones on a split band, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-040-3.webp",
+      "alt": "Render of design PR-040 in yellow gold: a vertical cluster of small stones on a split band, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-040-4.webp",
+      "alt": "Render of design PR-040 in yellow gold: a vertical cluster of small stones on a split band, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-040-5.webp",
+      "alt": "Render of design PR-040 in yellow gold: a vertical cluster of small stones on a split band, view 5 of 5"
+    }
+  ],
+  "description": "A vertical cluster of small stones on a split band. It holds about 0.19 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1660
+}

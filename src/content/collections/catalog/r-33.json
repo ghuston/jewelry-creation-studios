@@ -1,0 +1,45 @@
+{
+  "status": "live",
+  "name": "R-33",
+  "photos": [
+    {
+      "src": "/images/catalog/r-33-1.webp",
+      "alt": "Render of design R-33 in rose gold: four large oval petals, two paved in small stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/r-33-2.webp",
+      "alt": "Render of design R-33 in rose gold: four large oval petals, two paved in small stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/r-33-3.webp",
+      "alt": "Render of design R-33 in white gold: four large oval petals, two paved in small stones, view 3 of 3"
+    }
+  ],
+  "description": "Four large oval petals, two paved in small stones. It holds about 0.22 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "over-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2320
+}

@@ -1,0 +1,56 @@
+{
+  "status": "live",
+  "name": "D-32",
+  "photos": [
+    {
+      "src": "/images/catalog/d-32-1.webp",
+      "alt": "Render of design D-32 in white gold: a wide openwork band of interlocking coin shapes with beaded edges, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/d-32-2.webp",
+      "alt": "Render of design D-32 in white gold: a wide openwork band of interlocking coin shapes with beaded edges, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/d-32-3.webp",
+      "alt": "Render of design D-32 in white gold: a wide openwork band of interlocking coin shapes with beaded edges, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/d-32-4.webp",
+      "alt": "Render of design D-32 in yellow gold: a wide openwork band of interlocking coin shapes with beaded edges, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/d-32-5.webp",
+      "alt": "Render of design D-32 in yellow gold: a wide openwork band of interlocking coin shapes with beaded edges, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/d-32-6.webp",
+      "alt": "Render of design D-32 in yellow gold: a wide openwork band of interlocking coin shapes with beaded edges, view 6 of 6"
+    }
+  ],
+  "description": "A wide openwork band of interlocking coin shapes with beaded edges. It has no stones, so you can make it in one session. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "no-stones"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal"
+  ],
+  "order": 40
+}

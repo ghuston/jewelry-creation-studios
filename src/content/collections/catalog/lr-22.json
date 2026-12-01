@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "LR-22",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-22-1.webp",
+      "alt": "Render of design LR-22 in white gold: a small flower of stones where the slim band dips to a point, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-22-2.webp",
+      "alt": "Render of design LR-22 in yellow gold: a small flower of stones where the slim band dips to a point, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-22-3.webp",
+      "alt": "Render of design LR-22 in rose gold: a small flower of stones where the slim band dips to a point, view 3 of 3"
+    }
+  ],
+  "description": "A small flower of stones where the slim band dips to a point. It holds about 0.07 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1180
+}

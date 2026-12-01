@@ -1,0 +1,37 @@
+{
+  "status": "live",
+  "name": "DC LR-0277",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0277-1.webp",
+      "alt": "Render of design DC LR-0277 in rose gold: a wide ring with rows of small stones on one side and cut-out leaves on the other"
+    }
+  ],
+  "description": "A wide ring with rows of small stones on one side and cut-out leaves on the other. It holds about 0.23 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 80
+}

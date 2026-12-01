@@ -1,0 +1,43 @@
+{
+  "status": "live",
+  "name": "LR-30",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-30-1.webp",
+      "alt": "Render of design LR-30 in rose gold: a slim wavy band with a short row of small stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-30-2.webp",
+      "alt": "Render of design LR-30 in white gold: a slim wavy band with a short row of small stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-30-3.webp",
+      "alt": "Render of design LR-30 in yellow gold: a slim wavy band with a short row of small stones, view 3 of 3"
+    }
+  ],
+  "description": "A slim wavy band with a short row of small stones. It holds about 0.045 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1240
+}

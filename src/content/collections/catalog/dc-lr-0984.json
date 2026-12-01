@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "DC LR-0984",
+  "photos": [
+    {
+      "src": "/images/catalog/dc-lr-0984-1.webp",
+      "alt": "Render of design DC LR-0984 in yellow gold: an open ring with a pearl on one end and a bar of small stones on the other, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0984-2.webp",
+      "alt": "Render of design DC LR-0984 in rose gold: an open ring with a pearl on one end and a bar of small stones on the other, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0984-3.webp",
+      "alt": "Render of design DC LR-0984 in white gold: an open ring with a pearl on one end and a bar of small stones on the other, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dc-lr-0984-4.webp",
+      "alt": "Render of design DC LR-0984 in white gold: an open ring with a pearl on one end and a bar of small stones on the other, view 4 of 4"
+    }
+  ],
+  "description": "An open ring with a pearl on one end and a bar of small stones on the other. It holds about 0.06 carats of stones in total and takes two sessions to make. The pearl is priced separately. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "open"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 280
+}

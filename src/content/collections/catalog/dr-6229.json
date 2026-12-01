@@ -1,0 +1,49 @@
+{
+  "status": "live",
+  "name": "DR-6229",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-6229-1.webp",
+      "alt": "Render of design DR-6229 in yellow gold: a leaf with a cut-out swirl and a small cluster of stones, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6229-2.webp",
+      "alt": "Render of design DR-6229 in yellow gold: a leaf with a cut-out swirl and a small cluster of stones, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6229-3.webp",
+      "alt": "Render of design DR-6229 in yellow gold: a leaf with a cut-out swirl and a small cluster of stones, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-6229-4.webp",
+      "alt": "Render of design DR-6229 in yellow gold: a leaf with a cut-out swirl and a small cluster of stones, view 4 of 4"
+    }
+  ],
+  "description": "A leaf with a cut-out swirl and a small cluster of stones. It holds about 0.06 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 670
+}

@@ -1,0 +1,58 @@
+{
+  "status": "live",
+  "name": "LR-03",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-03-1.webp",
+      "alt": "Render of design LR-03 in yellow gold: two overlapping open squares, partly set with stones, on a very slim band, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-03-2.webp",
+      "alt": "Render of design LR-03 in white gold: two overlapping open squares, partly set with stones, on a very slim band, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-03-3.webp",
+      "alt": "Render of design LR-03 in white gold: two overlapping open squares, partly set with stones, on a very slim band, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-03-4.webp",
+      "alt": "Render of design LR-03 in white gold: two overlapping open squares, partly set with stones, on a very slim band, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-03-5.webp",
+      "alt": "Render of design LR-03 in yellow gold: two overlapping open squares, partly set with stones, on a very slim band, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/lr-03-6.webp",
+      "alt": "Render of design LR-03 in yellow gold: two overlapping open squares, partly set with stones, on a very slim band, view 6 of 6"
+    }
+  ],
+  "description": "Two overlapping open squares, partly set with stones, on a very slim band. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1080
+}

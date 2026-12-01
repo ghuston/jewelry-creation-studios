@@ -1,0 +1,43 @@
+{
+  "status": "live",
+  "name": "LR-07",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-07-1.webp",
+      "alt": "Render of design LR-07 in rose gold: a paisley swirl with a fan of cut-outs, edged in small stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-07-2.webp",
+      "alt": "Render of design LR-07 in white gold: a paisley swirl with a fan of cut-outs, edged in small stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-07-3.webp",
+      "alt": "Render of design LR-07 in yellow gold: a paisley swirl with a fan of cut-outs, edged in small stones, view 3 of 3"
+    }
+  ],
+  "description": "A paisley swirl with a fan of cut-outs, edged in small stones. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1110
+}
