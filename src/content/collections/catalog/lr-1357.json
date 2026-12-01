@@ -1,0 +1,49 @@
+{
+  "status": "live",
+  "name": "LR-1357",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1357-1.webp",
+      "alt": "Render of design LR-1357 in white gold: a fan of stems tipped with stone-set leaves, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1357-2.webp",
+      "alt": "Render of design LR-1357 in white gold: a fan of stems tipped with stone-set leaves, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1357-3.webp",
+      "alt": "Render of design LR-1357 in white gold: a fan of stems tipped with stone-set leaves, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1357-4.webp",
+      "alt": "Render of design LR-1357 in white gold: a fan of stems tipped with stone-set leaves, view 4 of 4"
+    }
+  ],
+  "description": "A fan of stems tipped with stone-set leaves. It holds about 0.52 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1470
+}

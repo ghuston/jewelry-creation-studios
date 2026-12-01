@@ -1,0 +1,50 @@
+{
+  "status": "live",
+  "name": "LR-1365",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-1365-1.webp",
+      "alt": "Render of design LR-1365 in white gold: a round cluster in a ring of stones, with an open heart on each shoulder, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1365-2.webp",
+      "alt": "Render of design LR-1365 in rose gold: a round cluster in a ring of stones, with an open heart on each shoulder, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1365-3.webp",
+      "alt": "Render of design LR-1365 in white gold: a round cluster in a ring of stones, with an open heart on each shoulder, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/lr-1365-4.webp",
+      "alt": "Render of design LR-1365 in yellow gold: a round cluster in a ring of stones, with an open heart on each shoulder, view 4 of 4"
+    }
+  ],
+  "description": "A round cluster in a ring of stones, with an open heart on each shoulder. It holds about 0.15 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1480
+}

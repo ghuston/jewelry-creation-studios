@@ -1,0 +1,42 @@
+{
+  "status": "live",
+  "name": "S163",
+  "photos": [
+    {
+      "src": "/images/catalog/s163-1.webp",
+      "alt": "Render of design S163 in white gold: a slim V-shaped band with a small cluster at the point, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s163-2.webp",
+      "alt": "Render of design S163 in white gold: a slim V-shaped band with a small cluster at the point, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s163-3.webp",
+      "alt": "Render of design S163 in white gold: a slim V-shaped band with a small cluster at the point, view 3 of 3"
+    }
+  ],
+  "description": "A slim V-shaped band with a small cluster at the point. It holds about 0.12 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2830
+}

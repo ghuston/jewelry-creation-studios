@@ -1,0 +1,46 @@
+{
+  "status": "live",
+  "name": "LR-43",
+  "photos": [
+    {
+      "src": "/images/catalog/lr-43-1.webp",
+      "alt": "Render of design LR-43 in rose gold: an open leaf shape with a small stone drop, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-43-2.webp",
+      "alt": "Render of design LR-43 in white gold: an open leaf shape with a small stone drop, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/lr-43-3.webp",
+      "alt": "Render of design LR-43 in yellow gold: an open leaf shape with a small stone drop, view 3 of 3"
+    }
+  ],
+  "description": "An open leaf shape with a small stone drop. It holds about 0.05 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1330
+}

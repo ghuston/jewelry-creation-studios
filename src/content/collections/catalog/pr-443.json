@@ -1,0 +1,34 @@
+{
+  "status": "live",
+  "name": "PR-443",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-443-1.webp",
+      "alt": "Render of design PR-443 in yellow gold: a wide wave-shaped band with rows of small stones along its edges"
+    }
+  ],
+  "description": "A wide wave-shaped band with rows of small stones along its edges. It holds about 0.3 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "crossover"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2140
+}

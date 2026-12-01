@@ -6,7 +6,6 @@ import brand from "../content/brand.json" with { type: "json" };
 import business from "../content/business.json" with { type: "json" };
 import notice from "../content/notice.json" with { type: "json" };
 import catalog from "../content/catalog.json" with { type: "json" };
-import pricing from "../content/pricing.json" with { type: "json" };
 import giftCards from "../content/gift-cards.json" with { type: "json" };
 import booking from "../content/booking.json" with { type: "json" };
 import bookingForm from "../content/forms/booking.json" with { type: "json" };
@@ -14,6 +13,9 @@ import quote from "../content/forms/quote.json" with { type: "json" };
 import type { ItemFile } from "./schema.ts";
 import { toLoadedItems, validateSite } from "./site-validate.ts";
 import type { SiteInput } from "./site-validate.ts";
+
+// A fixture, not the site's pricing.json: these tests build their own small sites, whatever the real catalog holds.
+const pricing = { currency: "USD", rounding: 1, spread: 0, note: "Fixture note.", groups: [], perPerson: null, exact: {}, amounts: {} };
 
 const repo: Repo = { imageExists: (src) => src.startsWith("/images/"), fileExists: () => true };
 

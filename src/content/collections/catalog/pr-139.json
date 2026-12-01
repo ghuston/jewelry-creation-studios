@@ -1,0 +1,53 @@
+{
+  "status": "live",
+  "name": "PR-139",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-139-1.webp",
+      "alt": "Render of design PR-139 in yellow gold: a fluted sunburst disc with a paved center, on a split band, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-139-2.webp",
+      "alt": "Render of design PR-139 in yellow gold: a fluted sunburst disc with a paved center, on a split band, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-139-3.webp",
+      "alt": "Render of design PR-139 in yellow gold: a fluted sunburst disc with a paved center, on a split band, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-139-4.webp",
+      "alt": "Render of design PR-139 in yellow gold: a fluted sunburst disc with a paved center, on a split band, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-139-5.webp",
+      "alt": "Render of design PR-139 in yellow gold: a fluted sunburst disc with a paved center, on a split band, view 5 of 5"
+    }
+  ],
+  "description": "A fluted sunburst disc with a paved center, on a split band. It holds about 0.26 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1790
+}

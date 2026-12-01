@@ -1,0 +1,57 @@
+{
+  "status": "live",
+  "name": "S99",
+  "photos": [
+    {
+      "src": "/images/catalog/s99-1.webp",
+      "alt": "Render of design S99 in yellow gold: a slim band with a row of small square and round settings, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/s99-2.webp",
+      "alt": "Render of design S99 in yellow gold: a slim band with a row of small square and round settings, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/s99-3.webp",
+      "alt": "Render of design S99 in yellow gold: a slim band with a row of small square and round settings, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/s99-4.webp",
+      "alt": "Render of design S99 in white gold: a slim band with a row of small square and round settings, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/s99-5.webp",
+      "alt": "Render of design S99 in white gold: a slim band with a row of small square and round settings, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/s99-6.webp",
+      "alt": "Render of design S99 in white gold: a slim band with a row of small square and round settings, view 6 of 6"
+    }
+  ],
+  "description": "A slim band with a row of small square and round settings. It holds about 0.09 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "under-750"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2680
+}

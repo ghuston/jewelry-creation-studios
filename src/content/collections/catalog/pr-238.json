@@ -1,0 +1,53 @@
+{
+  "status": "live",
+  "name": "PR-238",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-238-1.webp",
+      "alt": "Render of design PR-238 in yellow gold: a domed swirl, half honeycomb cut-outs and half paved in stones, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-238-2.webp",
+      "alt": "Render of design PR-238 in yellow gold: a domed swirl, half honeycomb cut-outs and half paved in stones, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-238-3.webp",
+      "alt": "Render of design PR-238 in yellow gold: a domed swirl, half honeycomb cut-outs and half paved in stones, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-238-4.webp",
+      "alt": "Render of design PR-238 in yellow gold: a domed swirl, half honeycomb cut-outs and half paved in stones, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-238-5.webp",
+      "alt": "Render of design PR-238 in yellow gold: a domed swirl, half honeycomb cut-outs and half paved in stones, view 5 of 5"
+    }
+  ],
+  "description": "A domed swirl, half honeycomb cut-outs and half paved in stones. It holds about 0.15 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1950
+}

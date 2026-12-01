@@ -657,3 +657,28 @@ set aside by Grant for this run: setup and words first, design after.
 | Commits | 5 |
 | Time in checks | about 15 minutes (`check:fast` 3 times, 4 builds, `test:a11y` 3 times, Lighthouse once) |
 | Time waiting on CI | 0 (PR not yet open) |
+
+From docs/STATUS.md, moved 2026-11-30 (catalog run), unchanged:
+
+## Last run: The Gallery design (2026-11-30)
+
+Site build, autonomous, one Opus session inline (`superpowers:executing-plans`), one PR. Plan:
+`docs/superpowers/plans/2026-11-30-gallery-design.md`. Screenshots beside the mockups: `docs/design/`.
+- Tokens, Newsreader 300 (roman and italic) and DM Mono, square corners; header with a menu panel, black footer; nine site
+  blocks; Home's new words; the inner pages restyled; the catalog, quote, booking and gift blocks restyled by CSS; "Book this
+  design"; the people question; a launch gate for stock photos.
+- Reviews: code, accessibility and security once each, then the design critique from screenshots. Fixed: stars that always
+  drew full, a menu that could reopen on Back, a dead menu button without JavaScript, header overlap under 360px, a focus ring
+  that could vanish on a bright photo, forced colors, 36px footer links, an email guard test.
+- Rules that beat the design: gold text over photos (veils are darker), the numerals (a deeper gold), field borders, a hero
+  that fits the screen, no sticky price panel. The full list is in the PR.
+- Checks: `check`, 212 browser accessibility tests and Lighthouse pass (Home 92 for speed, About 96, every other page 100).
+  Accessibility and Lighthouse ran on port 4830, because another project held 4822.
+- New dependencies: none.
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 1 hour 5 minutes (13:06 to 14:10, one short stop for the zip) |
+| Commits | 5 |
+| Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
+| Time waiting on CI | 0 (PR not yet open) |

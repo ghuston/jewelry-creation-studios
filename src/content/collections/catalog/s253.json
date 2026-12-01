@@ -1,0 +1,43 @@
+{
+  "status": "live",
+  "name": "S253",
+  "photos": [
+    {
+      "src": "/images/catalog/s253-1.webp",
+      "alt": "Render of design S253 in white gold: a slim band of beaded oval links set with stones, view 1 of 3"
+    },
+    {
+      "src": "/images/catalog/s253-2.webp",
+      "alt": "Render of design S253 in white gold: a slim band of beaded oval links set with stones, view 2 of 3"
+    },
+    {
+      "src": "/images/catalog/s253-3.webp",
+      "alt": "Render of design S253 in white gold: a slim band of beaded oval links set with stones, view 3 of 3"
+    }
+  ],
+  "description": "A slim band of beaded oval links set with stones. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "wedding-bands"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 3040
+}

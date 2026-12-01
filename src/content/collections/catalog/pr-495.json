@@ -1,0 +1,38 @@
+{
+  "status": "live",
+  "name": "PR-495",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-495-1.webp",
+      "alt": "Render of design PR-495 in yellow gold: a beaded open ring ending in a polished ball and a round paved disc"
+    }
+  ],
+  "description": "A beaded open ring ending in a polished ball and a round paved disc. It holds about 0.15 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "open"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2210
+}

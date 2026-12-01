@@ -1,0 +1,47 @@
+{
+  "status": "live",
+  "name": "DR-5743",
+  "photos": [
+    {
+      "src": "/images/catalog/dr-5743-1.webp",
+      "alt": "Render of design DR-5743 in yellow gold: a slim band with a wave at the front set with a few tiny stones, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5743-2.webp",
+      "alt": "Render of design DR-5743 in yellow gold: a slim band with a wave at the front set with a few tiny stones, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5743-3.webp",
+      "alt": "Render of design DR-5743 in yellow gold: a slim band with a wave at the front set with a few tiny stones, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/dr-5743-4.webp",
+      "alt": "Render of design DR-5743 in yellow gold: a slim band with a wave at the front set with a few tiny stones, view 4 of 4"
+    }
+  ],
+  "description": "A slim band with a wave at the front set with a few tiny stones. It holds about 0.01 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "good-for": [
+      "stacking",
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 320
+}

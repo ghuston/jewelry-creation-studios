@@ -1,0 +1,53 @@
+{
+  "status": "live",
+  "name": "PR-239",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-239-1.webp",
+      "alt": "Render of design PR-239 in yellow gold: a round honeycomb dome with a paved heart inside, view 1 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-239-2.webp",
+      "alt": "Render of design PR-239 in yellow gold: a round honeycomb dome with a paved heart inside, view 2 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-239-3.webp",
+      "alt": "Render of design PR-239 in yellow gold: a round honeycomb dome with a paved heart inside, view 3 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-239-4.webp",
+      "alt": "Render of design PR-239 in yellow gold: a round honeycomb dome with a paved heart inside, view 4 of 5"
+    },
+    {
+      "src": "/images/catalog/pr-239-5.webp",
+      "alt": "Render of design PR-239 in yellow gold: a round honeycomb dome with a paved heart inside, view 5 of 5"
+    }
+  ],
+  "description": "A round honeycomb dome with a paved heart inside. It holds about 0.11 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "statement"
+    ],
+    "motif": [
+      "heart"
+    ],
+    "good-for": [
+      "everyday"
+    ],
+    "stones": [
+      "a-few-accents"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1960
+}

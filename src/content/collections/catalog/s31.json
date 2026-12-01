@@ -1,0 +1,58 @@
+{
+  "status": "live",
+  "name": "S31",
+  "photos": [
+    {
+      "src": "/images/catalog/s31-1.webp",
+      "alt": "Render of design S31 in yellow gold: a band with a flat-sided front set with a row of small stones, view 1 of 6"
+    },
+    {
+      "src": "/images/catalog/s31-2.webp",
+      "alt": "Render of design S31 in yellow gold: a band with a flat-sided front set with a row of small stones, view 2 of 6"
+    },
+    {
+      "src": "/images/catalog/s31-3.webp",
+      "alt": "Render of design S31 in yellow gold: a band with a flat-sided front set with a row of small stones, view 3 of 6"
+    },
+    {
+      "src": "/images/catalog/s31-4.webp",
+      "alt": "Render of design S31 in white gold: a band with a flat-sided front set with a row of small stones, view 4 of 6"
+    },
+    {
+      "src": "/images/catalog/s31-5.webp",
+      "alt": "Render of design S31 in white gold: a band with a flat-sided front set with a row of small stones, view 5 of 6"
+    },
+    {
+      "src": "/images/catalog/s31-6.webp",
+      "alt": "Render of design S31 in white gold: a band with a flat-sided front set with a row of small stones, view 6 of 6"
+    }
+  ],
+  "description": "A band with a flat-sided front set with a row of small stones. It holds about 0.16 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "band"
+    ],
+    "motif": [
+      "geometric"
+    ],
+    "good-for": [
+      "stacking",
+      "wedding-bands"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "750-to-1250"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 2540
+}

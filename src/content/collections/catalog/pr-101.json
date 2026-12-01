@@ -1,0 +1,50 @@
+{
+  "status": "live",
+  "name": "PR-101",
+  "photos": [
+    {
+      "src": "/images/catalog/pr-101-1.webp",
+      "alt": "Render of design PR-101 in yellow gold: a five-stone flower held in a folded-ribbon frame on a split band, view 1 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-101-2.webp",
+      "alt": "Render of design PR-101 in yellow gold: a five-stone flower held in a folded-ribbon frame on a split band, view 2 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-101-3.webp",
+      "alt": "Render of design PR-101 in yellow gold: a five-stone flower held in a folded-ribbon frame on a split band, view 3 of 4"
+    },
+    {
+      "src": "/images/catalog/pr-101-4.webp",
+      "alt": "Render of design PR-101 in yellow gold: a five-stone flower held in a folded-ribbon frame on a split band, view 4 of 4"
+    }
+  ],
+  "description": "A five-stone flower held in a folded-ribbon frame on a split band. It holds about 0.19 carats of stones in total and takes two sessions to make. The pictures are computer renders of the design. You cast yours in the metal you choose.",
+  "filters": {
+    "style": [
+      "cluster"
+    ],
+    "motif": [
+      "floral-and-leaf"
+    ],
+    "good-for": [
+      "engagement",
+      "everyday"
+    ],
+    "stones": [
+      "lots-of-sparkle"
+    ],
+    "price-range": [
+      "1250-to-2000"
+    ]
+  },
+  "price": {
+    "low": 249,
+    "high": 249
+  },
+  "options": [
+    "metal",
+    "stones"
+  ],
+  "order": 1720
+}
