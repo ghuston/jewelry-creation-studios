@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cardPathFor } from "@/catalog/schema";
 import type { ItemPhoto } from "./catalog-data";
 import { catalogWords } from "@/content/catalog";
+import { usePageLoaded } from "./usePageLoaded";
 
 /**
  * A piece's photos: one large photo in a square frame, shown whole (object-contain on the tint mat) so nothing is cut off, and
@@ -13,6 +14,7 @@ import { catalogWords } from "@/content/catalog";
  */
 export function ItemPhotos({ photos }: { photos: readonly ItemPhoto[] }) {
   const [index, setIndex] = useState(0);
+  const pageLoaded = usePageLoaded();
   const current = photos[index] ?? photos[0];
   if (current === undefined) return null;
   return (
@@ -64,13 +66,15 @@ export function ItemPhotos({ photos }: { photos: readonly ItemPhoto[] }) {
                     onClick={() => setIndex(position)}
                     className={`relative block aspect-photo-4-5 w-full overflow-hidden rounded-field border-2 bg-tint ${position === index ? "border-ink" : "border-transparent"}`}
                   >
-                    <Image
-                      src={cardPathFor(photo.src)}
-                      alt=""
-                      fill
-                      sizes="96px"
-                      className="object-cover"
-                    />
+                    {pageLoaded ? (
+                      <Image
+                        src={cardPathFor(photo.src)}
+                        alt=""
+                        fill
+                        sizes="96px"
+                        className="object-cover"
+                      />
+                    ) : null}
                   </button>
                 </li>
               ))}
