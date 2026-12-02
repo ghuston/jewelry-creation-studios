@@ -1,6 +1,6 @@
 import { Button } from "@/components/hl/Button";
 import { Container } from "@/components/hl/Container";
-import { ContactForm } from "@/components/hl/ContactForm";
+import { ContactForm } from "@/components/hl/on-demand";
 import { bookCallHref } from "@/components/ui/BookCallButton";
 import { Text } from "@/components/ui/Text";
 import { siteConfig } from "@/content/site";
