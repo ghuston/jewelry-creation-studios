@@ -1,13 +1,16 @@
 import type { BookingSummary } from "../../src/booking/api.ts";
+import { bookingEmails } from "../../src/content/booking-emails.ts";
 import { HOLD_GRACE_MINUTES, type Interval } from "../../src/booking/schema.ts";
+import { capitalised, countText } from "../../src/booking/unit.ts";
 import { addDays, daysBetween, formatLocalZoned, localParts, startOfLocalDay, zoneName } from "../../src/booking/zone.ts";
+import { payWords } from "../../src/payments/words.ts";
 import { log } from "../env.ts";
 import { formatMoney } from "../payments/money.ts";
 import type { BookingDeps } from "./deps.ts";
 import type { CalendarEvent, EventChanges, NewEvent } from "./calendar.ts";
 import type { Outcome } from "../payments/types.ts";
 import type { Claim } from "./lock.ts";
-import type { Booking } from "./metadata.ts";
+import { cardMinor, laterMinor, type Booking } from "./metadata.ts";
 
 /** The calendar side of booking: which calendars are read and written, busy time with live holds, and the events themselves (design R2, R8, R10, R19). */
 
@@ -204,26 +207,27 @@ const moneyOrNone = (booking: Booking, minor: number): string => (minor > 0 ? fo
 export const escapeHtml = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** The calendar entry's description: everything the owner needs to know about the booking, and how to change it. */
-export function bookingDescription(booking: Booking, index: number, timeZone: string): string {
+export function bookingDescription(booking: Booking, index: number, timeZone: string, payName = "Stripe"): string {
   return [
     `Service: ${booking.serviceName}`,
     `Session ${index + 1} of ${booking.starts.length}: ${formatLocalZoned(booking.starts[index] as number, timeZone)}`,
-    `Party: ${booking.party}`,
+    booking.unit ? `${capitalised(booking.unit.many)}: ${booking.party}` : `Party: ${booking.party}`,
     `Name: ${escapeHtml(booking.name)}`,
     `Email: ${escapeHtml(booking.email)}`,
     ...(booking.phone ? [`Phone: ${escapeHtml(booking.phone)}`] : []),
-    `Paid online: ${moneyOrNone(booking, booking.dueNowMinor)}`,
-    `Due later: ${moneyOrNone(booking, booking.dueLaterMinor)}`,
+    `Paid online: ${moneyOrNone(booking, cardMinor(booking))}`,
+    `Due later: ${moneyOrNone(booking, laterMinor(booking))}`,
+    ...(booking.gift ? [`Paid by gift certificate: ${formatMoney(booking.gift.appliedMinor, booking.currency)} (${booking.gift.code})`, `Left on the certificate: ${formatMoney(booking.gift.leftMinor, booking.currency)}`] : []),
     ...(booking.item ? [`Catalog item: ${escapeHtml(booking.item.name)}`] : []),
     ...booking.answers.map((answer) => `${escapeHtml(answer.label)}: ${escapeHtml(answer.text)}`),
     `Reference: ${booking.reference}`,
     "",
-    "Booked through the website. Move or delete this event to change the booking; refunds are made in Stripe.",
+    `Booked through the website. Move or delete this event to change the booking; refunds are made in ${payName}.`,
   ].join("\n");
 }
 
 export function bookingSummaryLine(booking: Booking, index: number): string {
-  return `${booking.serviceName}: ${booking.name} (party of ${booking.party})${sessionPrefix(booking, index)}`;
+  return `${booking.serviceName}: ${booking.name} (${booking.unit ? countText(booking.party, booking.unit) : `party of ${booking.party}`})${sessionPrefix(booking, index)}`;
 }
 
 interface PropsInput {
@@ -253,6 +257,9 @@ export function holdEvent(deps: BookingDeps, booking: Booking, sessionId: string
   };
 }
 
+/** The payment company the owner refunds in, as the event names it. */
+export const payNameOf = (deps: BookingDeps): string => payWords[deps.payments?.provider ?? "stripe"].name;
+
 /** A booking written at once (a free service): opaque, so it blocks the time. */
 export function bookingEvent(deps: BookingDeps, booking: Booking, index: number): NewEvent {
   return {
@@ -261,17 +268,17 @@ export function bookingEvent(deps: BookingDeps, booking: Booking, index: number)
     end: booking.ends[index] as number,
     timeZone: deps.config.timeZone,
     summary: bookingSummaryLine(booking, index),
-    description: bookingDescription(booking, index, deps.config.timeZone),
+    description: bookingDescription(booking, index, deps.config.timeZone, payNameOf(deps)),
     transparent: false,
     props: { ...baseProps({ deps, booking, sessionId: null, index }), hl_kind: "booking" },
   };
 }
 
 /** What turns a hold into the booking (opaque, with the details). `check` titles it for the owner to look at (a clash). */
-export function bookingChanges(booking: Booking, index: number, check: boolean, timeZone: string): EventChanges {
+export function bookingChanges(booking: Booking, index: number, check: boolean, timeZone: string, payName?: string): EventChanges {
   return {
     summary: check ? `CHECK: ${booking.serviceName}: ${booking.name}${sessionPrefix(booking, index)}` : bookingSummaryLine(booking, index),
-    description: bookingDescription(booking, index, timeZone),
+    description: bookingDescription(booking, index, timeZone, payName),
     transparent: false,
     // The marker goes in the same patch as the title, so a clash can never be forgotten by a run that stops halfway.
     props: { hl_kind: "booking", ...(check ? { hl_check: "1" } : {}) },
@@ -338,6 +345,12 @@ export async function deleteHolds(deps: BookingDeps, sessionId: string, eventIds
   return all;
 }
 
+/** "$249.00 from gift certificate ending JKMN, $249.00 left on it", or "" when no certificate paid. Only the last four characters of the code. */
+export function certificateText(booking: Booking): string {
+  const { gift } = booking;
+  return gift ? bookingEmails.certificateLine(formatMoney(gift.appliedMinor, booking.currency), gift.code.slice(-4), formatMoney(gift.leftMinor, booking.currency)) : "";
+}
+
 /** What the thank-you page and the visitor's email show. */
 export function summaryOf(deps: BookingDeps, booking: Booking): BookingSummary {
   const tz = deps.config.timeZone;
@@ -347,8 +360,9 @@ export function summaryOf(deps: BookingDeps, booking: Booking): BookingSummary {
     party: booking.party,
     sessions: booking.starts.map((start, index) => ({ start, end: booking.ends[index] as number, label: formatLocalZoned(start, tz) })),
     zoneName: zoneName(tz, booking.starts[0] as number),
-    paidText: booking.dueNowMinor > 0 ? formatMoney(booking.dueNowMinor, booking.currency) : "",
-    dueLaterText: booking.dueLaterMinor > 0 ? `${formatMoney(booking.dueLaterMinor, booking.currency)} due later` : "",
+    paidText: cardMinor(booking) > 0 ? formatMoney(cardMinor(booking), booking.currency) : "",
+    dueLaterText: laterMinor(booking) > 0 ? `${formatMoney(laterMinor(booking), booking.currency)} due later` : "",
+    certificateText: certificateText(booking),
     item: booking.item?.name ?? null,
   };
 }

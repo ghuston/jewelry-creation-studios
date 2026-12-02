@@ -682,3 +682,24 @@ Site build, autonomous, one Opus session inline (`superpowers:executing-plans`),
 | Commits | 5 |
 | Time in checks | about 20 minutes (`check:fast` 8 times, 8 builds, a11y 5 times, Lighthouse 3 times plus short probes) |
 | Time waiting on CI | 0 (PR not yet open) |
+
+From docs/STATUS.md, moved 2026-12-02 (required checks run), unchanged:
+
+## Last run: Port template PRs 41, 44 and 45 (2026-12-01)
+
+Live-site change, one Sonnet session inline, one PR. The brief's email From address and Turnstile site key were already
+merged in PR #7, so nothing changed for them (the brief's key was blank; the merged one stays).
+- Ported `0672884..80b0428` of `huston-logic/site-template` as one patch, STATUS files left out. That range is PR 41 (photo
+  views; it was missed by the PR 42 port), PR 44 (certificates spent at booking, a service's unit) and PR 45 (PayPal).
+- Payments stays `null` and `giftCardRedemption` stays `false`; no PayPal secret is needed. The Apps Script file is the template's new version.
+- Kept ours: the glow rule in `hl.css`, the sticky photos in `CatalogItemView`, the we-voice and the how-many-people
+  answer in the booking emails, `sendFromEmail`. Seven conflicts resolved by hand.
+- Both services got `"unit": "ring"`. Our tests now answer this site's two required booking questions; two expectations went back to the template's.
+- New dependencies: none (`package.json` gains one script, `backfill:certificates`, for Stripe certificates; unused here).
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 12 minutes (15:18 to 15:30, PR not yet open) |
+| Commits | 2 |
+| Time in checks | about 4 minutes (`check:fast` 4 times, worker tests 6 times, 1 full check with the build) |
+| Time waiting on CI | 0 (PR not yet open) |

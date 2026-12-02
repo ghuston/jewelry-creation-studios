@@ -169,6 +169,7 @@ A site sells from its catalog through three things: the `catalog` section (the g
 ### What you can change by chat
 
 - **Add a piece.** Give its name, description, price, filters and options, and ask for its photos. Ask for the photo you uploaded, for example "Add this piece with the photo I just uploaded". A piece has up to six photos. The first is the cover. Every photo needs alt text, a short description of what it shows. A new piece is a draft unless you say to publish it.
+- **Photo order.** Order matters: the first photo is the cover. The second photo shows when a visitor points at the piece in the gallery, so put the most useful other view second. Ask to reorder the photos at any time.
 - **Change a piece.** Its name, description, price, filters, options and order. Ask in plain words.
 - **Hide the price.** Ask for it, for example "Hide the price on this piece". The piece then shows "Price on request" and no estimate.
 - **Archive and restore a piece.** For example, "Archive this piece". An archived piece leaves the gallery and the sitemap. Nothing is deleted, and you can ask for it back.
@@ -177,6 +178,10 @@ A site sells from its catalog through three things: the `catalog` section (the g
 - **Raise or lower one choice by a percent.** For example, "Raise 18k gold by 5 percent". This is one change. It also changes the exact prices for that choice, on every piece that has one, and the added amounts for that choice, on every piece that has one.
 
 The chat tools use the word "estimate", not "price", for what a visitor sees. Prices come only from your words. The AI never invents a price, a filter value or a fact about a piece. Each price on the site is a range, or "About" a figure, beside the word "Estimate" and the pricing note.
+
+### How visitors see the photos
+
+In the gallery, a piece with two or more photos shows its second photo when a mouse rests on the card or a keyboard reaches it. On a touch screen the card does not change, and a tap opens the piece. On the piece's page, a visitor swipes left and right between the photos, and the thumbnails follow. Pressing the main photo opens it larger, with Previous, Next and Close buttons. Escape or a press outside the photo also closes it. A piece with one photo has no swipe and no larger view.
 
 ### What a price change shows
 
@@ -285,7 +290,46 @@ unique. The buyer's message and the recipient's name are in the ledger, not on t
 - The buyer's message is up to 300 characters.
 
 Every sale is also a row in your ledger (your Sheet's "Gift cards" tab, or your Pipeline app), with the code, amount,
-buyer, recipient and where the sale came from. The chat does not see sales, check a balance or redeem a card.
+buyer, recipient and where the sale came from. The chat does not see sales. When gift certificate redemption is on, it can read a certificate's balance and record a use by hand (see "Certificates at booking, and by hand" below).
+
+### Certificates at booking, and by hand
+
+Visitors can pay for a booking with a gift certificate, when Huston Logic has turned that on for your site. Nothing in the
+chat is needed for that. The certificate's value comes off the price first, and the visitor pays the rest by card.
+
+When it is on, you can also look at a certificate and use some of it, in the chat:
+
+- **Look up a balance.** For example, "How much is left on ABCD-EFGH-JKMN?" The answer gives the last four characters, what
+  the certificate was sold for, what is left, what is held, what has been used, and its last day.
+- **Use some of it by hand.** For example, "Use 249.00 from ABCD-EFGH-JKMN for Pat's phone booking on Friday." The AI looks
+  the balance up first and shows it to you. It asks how much and what it is for, and asks you to say yes. It uses the value
+  only after you say yes. Say "all" to use everything that is left.
+- **Held.** "Held" means value that a visitor's booking is using right now: their payment page is still open, or the booking
+  is being written to the calendar. Held value cannot be used. If the booking does not finish, the value comes back by itself.
+- **"Stripe did not answer clearly."** Nothing is known to be wrong, but the use may or may not have been recorded. Look the
+  code up before you try again.
+- **"The balance changed."** The chat refuses a use when the balance is not the one you were shown. Look the code up again.
+
+When the chat uses a certificate, the Used and Balance cells for that code on the Gift cards tab are updated too.
+
+**Without the chat, in the Stripe Dashboard.** Use this when you cannot use the chat.
+
+1. Open Customers and search for the code. Each certificate's Customer is named "Gift certificate" and its code.
+2. Open the Customer and choose **Customer invoice balance**, then **Adjust balance**.
+3. To use value, choose **Debit**. To give value back, choose **Credit**. Enter the amount and a note.
+4. Never create an invoice for this Customer. Stripe would use the balance to pay it.
+
+A change in the Dashboard does not update the Sheet. Change the Used and Balance cells yourself.
+
+**On a PayPal site** there is no Stripe Dashboard for this: your Sheet keeps the balance. To use value by hand, add a row on the
+"Gift card uses" tab with the code and the amount under Used. To give value back, put the amount under Given back. Do not change the
+Used or Balance cells on the Gift cards tab. Where these pages say Stripe, read PayPal for payments and refunds, and the Sheet for balances.
+
+**A booking paid by certificate is cancelled.** The site gives value back only for a booking that is not finished. For a
+booking that is finished, give the amount back in the Dashboard (Credit, with a note that names the booking), then write in
+the booking's Notes cell that it was cancelled. The chat cannot do this.
+
+If the chat says certificates are not accepted at booking on this site, ask Huston Logic to set that up. Do not try again.
 
 ## Booking
 
@@ -305,6 +349,9 @@ itself does not change by chat.
 - **Services.** Add, change or archive a service, for example "Add a free one-hour consultation, weekdays 10 to 4". A service
   has a name, a description, its sessions, a price and a payment choice. Archive one with "Archive the workshop". It leaves
   the site and nobody can book it. Nothing is deleted, and you can ask for it back.
+- **What a service counts.** People, by default. To count something else, say so: "Call it per ring instead of per person."
+  The price, the party and the Stripe line then say rings. If the plural is not regular, say that too, for example "the
+  plural is children". Unit words are 2 to 20 lower-case letters, spaces or hyphens.
 - **Sessions.** A service is one session, or up to six sessions on different days, such as a course with weekly meetings.
   Each session lasts 15 minutes to 12 hours. With two or more sessions, one rule applies between each pair of sessions that
   sit next to each other: the fewest and most days between them. Zero means the same day is allowed. For example, "The second
@@ -373,6 +420,7 @@ the amount paid and due later, and where the booking came from. The chat does no
 - Hours: up to 4 windows a day. Start times every 5 to 240 minutes, or up to 24 fixed times. The gap is up to 240 minutes.
   Notice is up to 2,160 hours (90 days). Days ahead is 1 to 365. Up to 50 closed ranges.
 - Policy is up to 600 characters. Change wording is up to 300. The gift card line is up to 200.
+- Unit: 2 to 20 lower-case letters, spaces or hyphens. Plural: the same limit.
 
 ## What is protected
 
@@ -394,7 +442,7 @@ the amount paid and due later, and where the booking came from. The chat does no
 
 ## The tools the AI app gets
 
-The AI app gets these 20 tools. Changes are made with exact operations (set a piece of text, insert, move or remove a block or list item, add, archive or restore a page, add or change an item, add or archive a form, set a brand color or a font), not by rewriting whole pages.
+The AI app gets these 22 tools. Changes are made with exact operations (set a piece of text, insert, move or remove a block or list item, add, archive or restore a page, add or change an item, add or archive a form, set a brand color or a font), not by rewriting whole pages.
 
 | Tool | What it does |
 | --- | --- |
@@ -418,6 +466,8 @@ The AI app gets these 20 tools. Changes are made with exact operations (set a pi
 | `list_uploads` | Lists the owner's photos and PDFs, newest first, with id, name, size, dates and whether each is already on the site. |
 | `view_upload` | Shows a small preview picture of a photo, or the facts about a PDF. The AI looks at each photo before using it. |
 | `remove_upload` | Deletes an upload from the inbox. Only when the owner asks. Refused while a waiting proposal uses it. |
+| `get_gift_certificate` | Says what is left on a gift certificate, what bookings in progress hold, what has been used and when it stops working. Only on a site that takes certificates at booking. |
+| `use_gift_certificate` | Uses some or all of a gift certificate by hand (a phone booking). It needs the balance the owner was shown and the owner's yes. It acts in Stripe at once: there is no proposal and no undo. |
 
 ### The operations
 

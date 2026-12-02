@@ -1,3 +1,7 @@
+/** What a service counts, from `unitWords` in src/booking/unit.ts. Left out, it counts people. */
+type Unit = { one: string; many: string };
+const PEOPLE: Unit = { one: "person", many: "people" };
+
 /**
  * Every visible word of the booking block and its thank-you page. Template wording in the owner's first-person voice, for
  * the owner to approve (it is listed in the PR). No client facts, no prices: a figure is passed in, already written by the
@@ -21,17 +25,17 @@ export const bookingWords = {
   },
   /** The price line of a service card. */
   price: {
-    perPerson: (amount: string) => `${amount} per ring`,
+    perPerson: (amount: string, unit: Unit = PEOPLE) => `${amount} per ${unit.one}`,
     perBooking: (amount: string) => `${amount} for the booking`,
     deposit: (text: string) => `${text} deposit`,
     percent: (percent: number) => `${percent}%`,
     paidOnTheDay: ", paid on the day",
   },
-  partyLegend: "How many rings are you making?",
+  partyLegend: (unit: Unit = PEOPLE) => `How many ${unit.many}?`,
   partyHint: (min: number, max: number) => (min === max ? "" : `From ${min} to ${max}.`),
-  partyDecrease: "Fewer rings",
-  partyIncrease: "More rings",
-  partyOutput: (count: number) => `${count} ${count === 1 ? "ring" : "rings"}`,
+  partyDecrease: (unit: Unit = PEOPLE) => `Fewer ${unit.many}`,
+  partyIncrease: (unit: Unit = PEOPLE) => `More ${unit.many}`,
+  partyOutput: (count: number, unit: Unit = PEOPLE) => `${count} ${count === 1 ? unit.one : unit.many}`,
   /** A session's step. */
   singleSessionHeading: "Choose a time",
   sessionHeading: (index: number, count: number) => `Session ${index} of ${count}`,
@@ -57,7 +61,7 @@ export const bookingWords = {
   chosenAnnounce: (label: string, index: number, count: number) => (index < count ? `${label} chosen. Session ${index + 1} of ${count} is next.` : `${label} chosen. Your details come next.`),
   /** Said and shown when a change clears the times already chosen. */
   clearedByService: "Your times were cleared because the service changed.",
-  clearedByParty: "Your times were cleared because the number of rings changed.",
+  clearedByParty: (unit?: Unit) => (unit === undefined ? "Your times were cleared because the party size changed." : `Your times were cleared because the number of ${unit.many} changed.`),
   taken: "That time was just taken. Please choose another.",
   /** The details step. */
   detailsHeading: "Your details",
@@ -67,18 +71,48 @@ export const bookingWords = {
     service: "Service",
     when: "When",
     nothingNow: "Nothing",
-    people: "Rings",
+    people: (unit: Unit = PEOPLE) => `${unit.many.charAt(0).toUpperCase()}${unit.many.slice(1)}`,
     total: "Total",
+    gift: "Gift certificate",
+    giftAmount: (amount: string) => `\u2212${amount}`,
     dueNow: "Due now",
     dueLater: "Due later",
     forItem: (name: string) => `For: ${name}`,
+  },
+  /** The gift certificate step, between the details and the summary (only while the site takes certificates). */
+  gift: {
+    label: "Gift certificate code (optional)",
+    help: "If you have a gift certificate, enter its code and I will take it off what is due.",
+    apply: "Apply",
+    remove: "Remove",
+    removed: "Gift certificate removed.",
+    applied: (ending: string) => `Gift certificate ending ${ending}`,
+    takesOff: (amount: string) => `Takes off ${amount}`,
+    takesOffNothing: "Nothing can come off this booking with it.",
+    left: (amount: string) => `${amount} left on it after this booking`,
+    leftNothing: "Nothing left on it after this booking",
+    checking: "Checking",
+    /** Read out after the amounts change: a figure, or the summary's word for nothing. */
+    nowDue: (amount: string) => `Due now: ${amount}.`,
+    problems: {
+      blank: "Please enter the code from your gift certificate.",
+      format: "That is not a code. It has 12 letters and numbers.",
+      pending: "Press Apply to use this code, or clear the box to book without it.",
+      not_found: "I could not find that code. Please check it and try again.",
+      expired: "That gift certificate has expired.",
+      refunded: "That gift certificate cannot be used. Please get in touch.",
+      empty: "That gift certificate has nothing left on it.",
+      rate_limited: "Too many tries in a row. Please wait a minute and try again.",
+      unavailable: "I could not check that code just now. Please try again in a minute, or book without it.",
+    },
   },
   /** The one button. */
   payButton: (amount: string) => `Pay ${amount} now`,
   confirmButton: "Confirm booking",
   working: "One moment",
-  payNote: "You pay on Stripe's secure page. I never see your card number.",
+  payNote: (service: string) => `You pay on ${service}'s secure page. I never see your card number.`,
   noPayNote: "Nothing is charged online.",
+  coveredNote: "Nothing is charged to a card.",
   /** Back from Stripe without paying. */
   cancelled: "Nothing was charged. Your choices are kept.",
   /** Plain errors under the button. */
@@ -88,6 +122,7 @@ export const bookingWords = {
     rateLimited: "Too many tries in a row. Please wait a minute and try again.",
     closed: "Booking is closed right now. Nothing was charged. Please get in touch.",
     verification: "Please complete the check above, then try again.",
+    giftChanged: "The balance on that gift certificate changed. Nothing was charged. Please check the amounts, then try again.",
     chooseTimes: "Please choose a time for every session.",
   },
   /** For a visitor without JavaScript. */
@@ -121,6 +156,8 @@ export const bookingWords = {
     },
     waiting: { heading: "Your payment is in", body: "Your time is being confirmed. This page checks again on its own." },
     notPaid: { heading: "No payment found", body: "Nothing was charged. You can go back and choose your time again.", back: "Back to booking" },
+    /** PayPal sites: the hold ran out before the visitor was back, so the payment was never taken. */
+    lapsed: { heading: "That time is no longer held", body: "I could not keep it until your payment finished. Nothing was charged. Please choose a time again.", back: "Choose a time again" },
     error: { heading: "I could not check your booking", body: "If you paid, your payment is safe. Please get in touch and I will confirm it by hand." },
     freeMissing: { heading: "Thank you", body: "Your booking is confirmed. The details are in your inbox." },
     noScript: { heading: "Thank you", body: "If you booked, the details are in your inbox. If you do not see them soon, please get in touch." },

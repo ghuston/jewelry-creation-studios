@@ -5,8 +5,9 @@ import { readMarks, writeMark, type MarkKey } from "../payments/marks.ts";
 import type { PaymentProvider, PaymentSession } from "../payments/types.ts";
 import type { CertificateInput } from "./certificate-types.ts";
 import type { GiftCardDeps } from "./deps.ts";
-import { alertEmail, buyerEmail, dateText, facts, mismatchEmail, ownerEmail, recipientEmail } from "./emails.ts";
+import { alertEmail, buyerEmail, dateText, facts, mismatchEmail, ownerEmail, recipientEmail, validUntilIso, worksUntil } from "./emails.ts";
 import { saveLedger } from "./ledger.ts";
+import { openAccount } from "./redemption.ts";
 import { parseSale, type Sale } from "./sale.ts";
 
 /**
@@ -14,7 +15,10 @@ import { parseSale, type Sale } from "./sale.ts";
  * webhook or from the thank-you page's repair: every step that succeeds writes a mark into the payment's metadata and a
  * later run skips it, and every email has a Resend idempotency key (`gift-<payment>-<step>`) for two runs in the same second.
  *
- * Order: buyer email (certificate attached), recipient copy, ledger row, owner email.
+ * Order: buyer email (certificate attached), recipient copy, ledger row, owner email. While `giftCardRedemption` is on, one more step
+ * runs right after the ledger row, whatever happened to the buyer's email: the certificate's account is opened in the Stripe ledger (mark
+ * `hl_account` = its Customer id; `openAccount` is safe to repeat). If it fails the run answers "not done" so Stripe retries; the buyer
+ * already has the certificate, and a code is not accepted at booking until its account exists. Off, nothing extra is called.
  * - The buyer's email fails (after its one retry): the ledger row is still saved, the owner gets an alert at once with the
  *   certificate attached, and the run answers "not done" so the webhook answers 500 and Stripe retries for up to three days.
  *   A later success marks the buyer, and the owner email then says it was delivered late. The alert is sent once.
@@ -24,6 +28,8 @@ import { parseSale, type Sale } from "./sale.ts";
  * - A mark that cannot be written after its step succeeded is NOT a failure: the run answers done (logged as
  *   `payment_marks_failed`), because a retry after Resend's 24-hour idempotency window would send everything twice. The
  *   emails always report this run's own results (local variables); the marks only say what an earlier run did.
+ * On a PayPal site the same steps run when the visitor is back (confirm.ts) and, if they stop halfway, from the 15-minute timer
+ * (worker/payments/finish.ts), which tries again where this text says Stripe does.
  * - A paid session of this site that does not match its sale gets no certificate and no code: one alert to the owner.
  */
 
@@ -116,8 +122,24 @@ export async function fulfil(deps: GiftCardDeps, provider: PaymentProvider, sess
   // 2. The ledger row. Done now, even when the buyer's email failed, so the sale is on record whatever happens next.
   let ledger = marks.hl_ledger;
   if (ledger === undefined) {
-    ledger = await saveLedger(deps, sale, payment.id, soldAtIso);
-    await mark("hl_ledger", ledger);
+    ledger = await saveLedger(deps, sale, payment.id, soldAtIso, worksUntil(deps, session));
+    // On a PayPal site the row is the certificate's account, so an unsaved one is tried again (the script never adds a code twice).
+    if (ledger === "by-hand" && provider.ledger.atomic) stepFailed = true;
+    else await mark("hl_ledger", ledger);
+  }
+
+  // 2b. The certificate's account in the ledger, only while redemption is on and only for a sale started while it was on (sale.ts). Its last day is the certificate's own (one source, emails.ts).
+  // On a PayPal site the row just saved IS the account, so there is nothing to open.
+  if (config.giftCardRedemption && sale.redeemable && marks.hl_account === undefined && !provider.ledger.atomic) {
+    const opened = await openAccount(
+      { ledger: provider.ledger, site: config.workerName, mode: deps.mode, currency: sale.currency, timeZone: config.timeZone, now: deps.now },
+      { code: sale.code, faceMinor: sale.amountMinor, openingMinor: sale.amountMinor, currency: sale.currency, paymentId: payment.id, soldIso: soldAtIso, expires: validUntilIso(deps, issuedMs) },
+    );
+    if (opened.ok) await mark("hl_account", opened.accountId);
+    else {
+      stepFailed = true;
+      log("certificate_account_failed");
+    }
   }
 
   let alerted = marks.hl_alert !== undefined;

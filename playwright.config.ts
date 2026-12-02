@@ -14,7 +14,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: process.env.CI ? 1 : undefined,
-  globalTimeout: 5 * 60 * 1000,
+  // A cap for a run that hangs, not a speed target: each test still has its own 30 second limit. The suite runs on one
+  // worker and grew past 5 minutes with the ported booking and photo tests (316 tests, about 5.2 minutes on the runner).
+  // 10 minutes leaves room for growth inside the a11y job's 15 minute limit in ci.yml.
+  globalTimeout: 10 * 60 * 1000,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL,

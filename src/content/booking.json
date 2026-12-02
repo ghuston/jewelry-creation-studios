@@ -29,7 +29,8 @@
       "between": { "minDays": 1, "maxDays": 30 },
       "party": { "min": 1, "max": 6 },
       "price": { "amount": 249, "per": "person" },
-      "payment": { "kind": "free" }
+      "payment": { "kind": "free" },
+      "unit": "ring"
     },
     {
       "id": "workshop-without-stones",
@@ -40,7 +41,8 @@
       "between": null,
       "party": { "min": 1, "max": 6 },
       "price": { "amount": 249, "per": "person" },
-      "payment": { "kind": "free" }
+      "payment": { "kind": "free" },
+      "unit": "ring"
     }
   ]
 }

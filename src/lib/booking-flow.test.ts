@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exampleBooking } from "../booking/example.ts";
+import type { Service } from "../booking/schema.ts";
+import { bookingWords as words } from "../content/booking.ts";
 import { readConfirm, clearResume, dayName, dayTile, durationText, lengthText, loadResume, moneyText, priceParts, ruleText, saveResume, weekDays, type StorageLike } from "./booking-flow.ts";
 
 const [consultation, workshop] = exampleBooking.services;
@@ -26,7 +28,7 @@ test("durations and lengths read in words", () => {
 
 test("the price line says the price and what is taken online", () => {
   assert.deepEqual(priceParts(consultation, "usd"), { price: "Free", terms: "" });
-  assert.deepEqual(priceParts(workshop, "usd"), { price: "$150 per ring", terms: "25% deposit" });
+  assert.deepEqual(priceParts(workshop, "usd"), { price: "$150 per person", terms: "25% deposit" });
   const onTheDay = { ...consultation, price: { amount: 80, per: "booking" as const } };
   assert.equal(priceParts(onTheDay, "usd").price, "$80 for the booking, paid on the day");
 });
@@ -51,6 +53,7 @@ test("a confirm answer is read only when it is whole", () => {
   assert.equal(readConfirm({ ...paid, booked: "maybe" }), null);
   assert.equal(readConfirm({ ...paid, summary: { ...summary, sessions: "x" } }), null);
   assert.deepEqual(readConfirm({ status: "pending" }), { status: "pending" });
+  assert.deepEqual(readConfirm({ status: "lapsed" }), { status: "lapsed" });
   assert.equal(readConfirm({ status: "weird" }), null);
   assert.equal(readConfirm(null), null);
 });
@@ -68,4 +71,27 @@ test("resume data round-trips and bad data is ignored", () => {
   storage.setItem("k", JSON.stringify({ service: 1 }));
   assert.equal(loadResume(storage, "k"), null);
   assert.equal(loadResume(null, "k"), null);
+});
+
+test("a service that counts something else says so on its price line", () => {
+  const rings: Service = { ...workshop, unit: "ring" };
+  assert.deepEqual(priceParts(rings, "usd"), { price: "$150 per ring", terms: "25% deposit" });
+  assert.deepEqual(priceParts({ ...workshop, unit: "person" }, "usd"), priceParts(workshop, "usd"));
+  assert.equal(words.partyLegend({ one: "ring", many: "rings" }), "How many rings?");
+  assert.equal(words.partyDecrease({ one: "ring", many: "rings" }), "Fewer rings");
+  assert.equal(words.partyIncrease({ one: "ring", many: "rings" }), "More rings");
+  assert.equal(words.partyOutput(2, { one: "ring", many: "rings" }), "2 rings");
+  assert.equal(words.partyOutput(1, { one: "ring", many: "rings" }), "1 ring");
+  assert.equal(words.summary.people({ one: "ring", many: "rings" }), "Rings");
+  assert.equal(words.clearedByParty({ one: "ring", many: "rings" }), "Your times were cleared because the number of rings changed.");
+});
+
+test("with no unit the words are the ones from before", () => {
+  assert.equal(words.partyLegend(), "How many people?");
+  assert.equal(words.partyDecrease(), "Fewer people");
+  assert.equal(words.partyIncrease(), "More people");
+  assert.equal(words.partyOutput(1), "1 person");
+  assert.equal(words.partyOutput(3), "3 people");
+  assert.equal(words.summary.people(), "People");
+  assert.equal(words.clearedByParty(), "Your times were cleared because the party size changed.");
 });
