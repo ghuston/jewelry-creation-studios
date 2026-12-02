@@ -14,46 +14,37 @@ template's own earlier status, unchanged: `docs/history/STATUS-history.md`.
   Wedding Bands, Gift Certificates, Book, Questions, About, Contact, Privacy. Words: the design-run message for Home,
   `incoming/copy-deck.md` for the rest. Voice: `docs/VOICE-GUIDE.md`. Nine blocks of this site's own are in
   `src/site-blocks/`; the header and footer are in `src/components/site/`.
-- **Google rating:** 4.9 and 90 reviews, Choice Jewelers', shown in Home's facts row. The one place to update it is
-  `src/content/google-rating.json`. It is never in structured data.
-- **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales
-  (`selling: false`). Tags (GA4, Google Ads, Meta) have no IDs.
-- **Catalog:** 324 designs from Christian's export are in and set live (`src/content/collections/catalog/`, photos in
-  `public/images/catalog/`: 1,220 photos, each with a card). Five filters (`catalog.json`); two option groups, metal and
-  stones, with an amount per design for each choice (`pricing.json`); each design's base price is the $249 workshop fee.
-  Two designs use metal only. They show on `/designs` once this is merged (Grant asked for live, 2026-11-30). The mapping used is `docs/catalog-import-mapping.json`;
-  the raw export stays in `choice-jewelers-catalog/` (git ignores it through the `.gitignore` inside that folder; it
-  holds customer names, so never delete that file).
-- **Not live:** Workers Builds is connected (seen on the design PR, 2026-11-30), so a merge into `main` deploys to the
-  Worker's workers.dev address, which sends noindex. The public domain still shows Squarespace's "Coming Soon" page. The
-  domain, email and the other accounts are still to do.
-- **Launch gate:** `npm run check:placeholders` fails on purpose. 16 `[[placeholders]]` wait on Christian, plus 15 uses of the stock photos (the gate fails while any content file uses `public/images/stock/`). Four more placeholders in the deck are numbers and dates that a JSON setting cannot hold, so the gate
-  cannot see them: the booking start times (11 AM to 7 PM), the 30-minute gap, the 90 days ahead and Christian's holiday
-  dates. They are set to the deck's values in `src/content/booking.json` and must be confirmed.
+- **Google rating:** 4.9 and 90 reviews (Choice Jewelers'), on Home; update `src/content/google-rating.json`. Never in structured data.
+- **Off:** bookings (`booking: null`, `taking: false`), payments (`payments: null`), gift certificate sales (`selling: false`).
+  Tags (GA4, Google Ads, Meta) have no IDs.
+- **Catalog:** 324 designs from Christian's export are live on `/designs` (1,220 photos, each with a card). Five filters;
+  metal and stones each add an amount per design (`pricing.json`) to the $249 workshop fee. Mapping:
+  `docs/catalog-import-mapping.json`. The raw export stays in `choice-jewelers-catalog/` (git ignores it through the
+  `.gitignore` inside that folder; it holds customer names, so never delete that file).
+- **Not live:** a merge into `main` deploys to the Worker's workers.dev address (noindex). The public domain still shows
+  Squarespace's "Coming Soon" page; the domain, email and the other accounts are still to do.
+- **Launch gate:** `npm run check:placeholders` fails on purpose: 16 `[[placeholders]]` wait on Christian, plus 15 uses of
+  the stock photos. The gate cannot see four deck values set in `src/content/booking.json` that must be confirmed: start
+  times (11 AM to 7 PM), the 30-minute gap, 90 days ahead and Christian's holiday dates.
 - **Booking and payments, as set:** both services are priced at $249 per ring, but their payment is "nothing online, the
   price is paid on the day" because a service cannot take payment while `payments` is `null`. Payments will be PayPal,
   not Stripe (Christian's own PayPal account, the Sheet as the only record). The switch-on is Needs Grant, step 8.
-- **Template:** up to date with `huston-logic/site-template` through PR 45: photo views (41), gift certificates spent at
-  booking checkout and a service's unit (44), PayPal as a second payment provider (45). All of it is off here:
-  `payments: null`, `giftCardRedemption: false`, so no PayPal secret is needed. Both services now name their unit,
-  "ring", in `booking.json`; the booking flow reads "How many rings?" (it was "How many rings are you making?").
+- **Template:** PR #8 brings this site up to `huston-logic/site-template` PR 45: photo views (41), certificates spent at
+  booking and a service's unit (44), PayPal (45). All off here (`payments: null`, `giftCardRedemption: false`). Both
+  services name their unit, "ring"; the booking flow reads "How many rings?".
 - **Pages that wait on a switch:** `/book` has no booking block and `/gift-certificates` has no gift card block, because
   the content check refuses a live page with either while booking and payments are off. Add each block when its feature
-  is on (`docs/BOOKING.md`, `docs/PAYMENTS.md`).
-- **Gaps for the design run:** closed. "By Choice Jewelers" under the wordmark is part of the link home (as in the
-  mockup); the link to choice-jewelers.com is the footer's. Do not point the domain here yet: `/book` and
-  `/gift-certificates` describe actions their pages cannot do until booking and payments are on.
-- **Booking question:** "How many people are coming?" (1 to 6, required) is in the booking form; it never changes the
-  price. The visitor's email repeats it; the Sheet row and Christian's note carry it. The ring count is the party, named
-  by the service's unit ("ring"), so the emails and the calendar title say rings.
+  is on (`docs/BOOKING.md`, `docs/PAYMENTS.md`). Do not point the domain here until then.
+- **Required checks:** green on `main` again from PR #10 (`lighthouse` had failed there since PR #7).
+- **Booking question:** "How many people are coming?" (1 to 6, required) never changes the price; the emails, the Sheet
+  row and Christian's note carry it. The ring count is the party, so the emails and the calendar title say rings.
 
 ## Needs Grant
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
 
-1. Review the design PR. If its `dependency-review` check fails with "Dependency review is not supported on this repository",
-   turn on Dependency graph (GitHub, this repo, Settings, Advanced Security) and re-run it. Optional: point the local clone
-   at the new address with `git remote set-url origin https://github.com/huston-logic/jewelry-creation-studios.git`.
+1. Merge PR #8 (the template port) when you have read it and its required checks are green. Decide whether to make the
+   `change-report` change proposed under "Last run" (it is not a required check, so nothing waits on it).
 2. Hosting: Workers Builds is connected; check its settings and the first deploy against `docs/HOSTING.md`,
    `docs/LAUNCH-CHECKLIST.md` section A and `docs/pipeline/gate3-deploy-ops.md`.
 3. Domain: point jewelrycreationstudios.com's nameservers at a Cloudflare zone, add the Worker route, and make www
@@ -129,22 +120,31 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
 - Email is sent from hello@jewelrycreationstudios.com (the verified domain); notifications still go to Christian's Choice Jewelers mailbox, and replies come back to it.
 - Stock photos stand in for Christian's; the site cannot launch while any remain.
 
+## Last run: Required checks green (2026-12-02)
 
-## Last run: Port template PRs 41, 44 and 45 (2026-12-01)
+Fix run, one Opus session. The port run before it is in `docs/history/STATUS-history.md`.
+- `lighthouse` (PR #10): `/` and `/designs/51591` scored 0.89 (bar 0.9) on `main` and every PR. They were already 0.90 and
+  0.91 before the catalog import; `/designs` itself scores 0.99. Every page shipped every block's client code; it now loads
+  with `next/dynamic` only where it shows (`src/components/hl/on-demand.tsx`), and item thumbnails wait for the load
+  event. Local: `/` 0.92 to 0.93, `/designs/51591` 0.93 to 0.94, `/about` 0.95 to 0.97. No threshold or page list changed.
+- `a11y` (PR #8): no violation. Playwright's 5-minute cap ended the run (316 tests need about 5.2 minutes on one worker).
+  The cap is now 10 minutes, inside the job's 15; no test or axe rule changed.
+- `change-report` (not required) times out because of the repo's size: a change outside content files reaches every page,
+  so it shoots all 338 pages, before and after, at two widths (about 1,350 screenshots). Proposal, not done, in
+  `scripts/change-report.mjs` (not the workflow): then shoot the other pages, three designs and any design whose file changed.
+- PROCESS rule 18: a run is finished only when every required GitHub check on its PRs is green.
+- One `check:fast` run on PR #8 failed once, then passed twice; output cut off. Watch `test:worker` for a flake. No new dependencies.
 
-Live-site change, one Sonnet session inline, one PR. The brief's email From address and Turnstile site key were already
-merged in PR #7, so nothing changed for them (the brief's key was blank; the merged one stays).
-- Ported `0672884..80b0428` of `huston-logic/site-template` as one patch, STATUS files left out. That range is PR 41 (photo
-  views; it was missed by the PR 42 port), PR 44 (certificates spent at booking, a service's unit) and PR 45 (PayPal).
-- Payments stays `null` and `giftCardRedemption` stays `false`; no PayPal secret is needed. The Apps Script file is the template's new version.
-- Kept ours: the glow rule in `hl.css`, the sticky photos in `CatalogItemView`, the we-voice and the how-many-people
-  answer in the booking emails, `sendFromEmail`. Seven conflicts resolved by hand.
-- Both services got `"unit": "ring"`. Our tests now answer this site's two required booking questions; two expectations went back to the template's.
-- New dependencies: none (`package.json` gains one script, `backfill:certificates`, for Stripe certificates; unused here).
+### For the template
+
+- Same rule: a run is finished only when its PRs are green on GitHub (PROCESS rule 18).
+- Same bug: `src/blocks/components.tsx` imports every block, so every page ships every block's client code. Port
+  `on-demand.tsx`, the two `-on` slots and `usePageLoaded` (PR #10). `next/dynamic` in the server-side map does not split.
+- Same limit: the template's a11y suite runs 278 tests in 4.3 minutes against the same 5-minute cap.
 
 | Measure | This run |
 |---|---|
-| Wall-clock time | about 12 minutes (15:18 to 15:30, PR not yet open) |
-| Commits | 2 |
-| Time in checks | about 4 minutes (`check:fast` 4 times, worker tests 6 times, 1 full check with the build) |
-| Time waiting on CI | 0 (PR not yet open) |
+| Wall-clock time | about 40 minutes to this commit (12:45 to 13:25), plus PR #8's CI after it |
+| Commits | 4 (PR #10: 1, squashed; PR #8: the a11y cap, the merge of `main`, this STATUS) |
+| Time in checks | about 25 minutes (`check:fast` 5 times, `check` twice, 5 builds, local Lighthouse 4 times) |
+| Time waiting on CI | about 8 minutes on PR #10's `lighthouse` (the docs were written meanwhile); PR #8's run follows this commit |
