@@ -1,0 +1,94 @@
+// Final itemized prices: materials from the piece's own amounts, the workshop fee, and sales tax on materials only.
+// All money here is whole cents (integers) so nothing drifts. Import-free apart from sibling modules.
+import { resolveSelection } from "./price.ts";
+import type { PriceItem, PricingTable, Selection } from "./schema.ts";
+
+/** Group id to choice id to whole dollars. */
+export type ItemAmounts = Record<string, Record<string, number>>;
+
+export type Itemized = {
+  choices: { group: string; label: string }[];
+  materialsCents: number;
+  feeCents: number;
+  taxCents: number;
+  totalCents: number;
+  taxRate: number;
+};
+
+const fail = (problem: string): { ok: false; problem: string } => ({ ok: false, problem });
+
+/** Tax on materials, rounded half up, in integer math (the rate is held in thousandths of a percent). */
+export function taxCents(materialsCents: number, ratePercent: number): number {
+  return Math.floor((materialsCents * Math.round(ratePercent * 1000) + 50000) / 100000);
+}
+
+/**
+ * The lowest and highest materials, in whole dollars, across the choices on offer: per group the cheapest and dearest
+ * offered choice (limited to the chosen ones when that group has a non-empty chosen list), summed over the groups.
+ * Null when a chosen group leaves nothing on offer, including a group the piece has no amounts for.
+ */
+export function materialsRange(amounts: ItemAmounts, chosen: Record<string, readonly string[]> = {}): { low: number; high: number } | null {
+  for (const [groupId, ids] of Object.entries(chosen)) {
+    if (ids.length > 0 && !Object.hasOwn(amounts, groupId)) return null;
+  }
+  let low = 0;
+  let high = 0;
+  for (const [groupId, row] of Object.entries(amounts)) {
+    const picked = Object.hasOwn(chosen, groupId) ? (chosen[groupId] ?? []) : [];
+    const values = Object.entries(row)
+      .filter(([choiceId]) => picked.length === 0 || picked.includes(choiceId))
+      .map(([, amount]) => amount);
+    if (values.length === 0) return null;
+    low += Math.min(...values);
+    high += Math.max(...values);
+  }
+  return { low, high };
+}
+
+/** The itemized price for one selection. The workshop fee is the piece's base price, which must be one figure. */
+export function itemizedPrice(
+  item: PriceItem,
+  pricing: PricingTable,
+  selection: Selection,
+  slug: string,
+): { ok: true; result: Itemized } | { ok: false; problem: string } {
+  const resolved = resolveSelection(item, pricing, selection);
+  if (!resolved.ok) return resolved;
+  if (item.price === "ask" || item.price.low !== item.price.high) return fail("This piece does not have one workshop fee.");
+
+  const all = pricing.amounts ?? {};
+  const amounts = Object.hasOwn(all, slug) ? (all[slug] ?? {}) : {};
+  let materials = 0;
+  for (const { group, choice } of resolved.choices) {
+    const row = Object.hasOwn(amounts, group.id) ? amounts[group.id] : undefined;
+    const amount = row !== undefined && Object.hasOwn(row, choice.id) ? row[choice.id] : undefined;
+    if (amount === undefined) return fail("This piece has no price for one of the choices.");
+    materials += amount;
+  }
+  const rate = pricing.taxRate ?? 0;
+  const materialsCents = Math.round(materials * 100);
+  const feeCents = Math.round(item.price.low * 100);
+  const tax = taxCents(materialsCents, rate);
+  return {
+    ok: true,
+    result: {
+      choices: resolved.choices.map(({ group, choice }) => ({ group: group.name, label: choice.label })),
+      materialsCents,
+      feeCents,
+      taxCents: tax,
+      totalCents: materialsCents + feeCents + tax,
+      taxRate: rate,
+    },
+  };
+}
+
+/** Dollars and cents, like $2,978.89. */
+export function formatCents(cents: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+}
+
+/** Whole dollars: "$189 to $1,766", or "$189" when both ends match. */
+export function formatWholeRange(range: { low: number; high: number }, currency: string): string {
+  const money = (n: number): string => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n);
+  return range.low === range.high ? money(range.low) : `${money(range.low)} to ${money(range.high)}`;
+}

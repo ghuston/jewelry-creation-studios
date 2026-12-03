@@ -111,12 +111,16 @@ export function validatePricing(data: unknown): string[] {
   const where = PRICING_PATH;
   if (!isRecord(data)) return [`${where}: the file must be an object with "currency", "rounding", "spread", "note", "groups", "perPerson" and "exact".`];
   const out: string[] = [];
-  checkKeys(data, ["currency", "rounding", "spread", "note", "groups", "perPerson", "exact", "amounts"], "a pricing", where, out);
+  checkKeys(data, ["currency", "rounding", "spread", "note", "taxRate", "groups", "perPerson", "exact", "amounts"], "a pricing", where, out);
   for (const key of ["currency", "rounding", "spread", "note", "groups", "perPerson", "exact"]) if (data[key] === undefined) out.push(`${where}: "${key}" is missing.`);
 
   if (data["currency"] !== undefined && !(CURRENCIES as readonly unknown[]).includes(data["currency"])) out.push(`${where}: "currency" must be one of ${CURRENCIES.join(", ")}.`);
   if (data["rounding"] !== undefined && !(ROUNDING_STEPS as readonly unknown[]).includes(data["rounding"])) out.push(`${where}: "rounding" must be one of ${ROUNDING_STEPS.join(", ")}.`);
   if (data["spread"] !== undefined && !isWhole(data["spread"], 0, SPREAD_MAX)) out.push(`${where}: "spread" must be a whole percent from 0 to ${SPREAD_MAX}.`);
+  const tax = data["taxRate"];
+  if (tax !== undefined && (typeof tax !== "number" || !Number.isFinite(tax) || tax < 0 || tax > 25 || decimals(tax) > 3)) {
+    out.push(`${where}: "taxRate" must be a percent from 0 to 25 with at most 3 decimals.`);
+  }
   if (data["note"] !== undefined) checkText(data["note"], 1, NOTE_MAX, '"note"', where, out);
 
   const groups = data["groups"];

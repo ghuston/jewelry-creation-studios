@@ -66,6 +66,8 @@ export type PricingTable = {
   rounding: RoundingStep;
   spread: number;
   note: string;
+  /** Sales tax percent charged on materials only. Absent means none. */
+  taxRate?: number;
   groups: OptionGroup[];
   perPerson: PerPerson | null;
   /** Item slug to group id to choice id to a whole amount. */

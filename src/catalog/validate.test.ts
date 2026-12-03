@@ -53,6 +53,10 @@ describe("validatePricing", () => {
     assert.deepEqual(validatePricing(pricing()), []);
     assert.deepEqual(validatePricing({ currency: "USD", rounding: 10, spread: 0, note: "n", groups: [], perPerson: null, exact: {} }), []);
   });
+  test("taxRate is a percent from 0 to 25 with at most 3 decimals", () => {
+    assert.deepEqual(validatePricing({ ...pricing(), taxRate: 8.2 }), []);
+    for (const bad of [-1, 30, 8.2345, "8"]) has(validatePricing({ ...pricing(), taxRate: bad }), '"taxRate"');
+  });
   test("scalar limits", () => {
     has(validatePricing({ ...pricing(), currency: "JPY" }), '"currency" must be one of');
     has(validatePricing({ ...pricing(), rounding: 7 }), '"rounding" must be one of');
