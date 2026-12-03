@@ -22,6 +22,8 @@ type Props = {
   problem: string | null;
   /** "Tuesday, December 1": the balance's due date, or null. */
   dueText: string | null;
+  /** Something is still owed after what is paid now: only then does the page say when the balance is due. */
+  balance: boolean;
   /** The notice that the amounts changed under the visitor (the Worker's answer), or null. */
   notice: string | null;
   inputRef: Ref<HTMLInputElement>;
@@ -38,7 +40,7 @@ const optionClass = (on: boolean) =>
  * cents), as one native radio group with a legend. Once the balance would be due already (the first session is under 3 days
  * away) only the full amount is offered, and the page says why; otherwise it says when the balance is due.
  */
-export function PaymentChoice({ money, range, full, choice, onChoice, amountText, onAmountText, onAmountBlur, problem, dueText, notice, inputRef, legendRef }: Props) {
+export function PaymentChoice({ money, range, full, choice, onChoice, amountText, onAmountText, onAmountBlur, problem, dueText, balance, notice, inputRef, legendRef }: Props) {
   const name = useId();
   const amountId = `${name}-amount`;
   const hintId = `${amountId}-hint`;
@@ -53,21 +55,27 @@ export function PaymentChoice({ money, range, full, choice, onChoice, amountText
           { id: "other", label: words.another },
         ];
   const selected = options.some((option) => option.id === choice) ? choice : "full";
+  // A certificate that covers everything leaves nothing to choose: one line says so, with no balance.
+  const covered = range.maxCents === 0;
   return (
     <fieldset>
-      <legend ref={legendRef} tabIndex={-1} className="font-ui text-item font-bold focus:outline-none">
+      <legend ref={legendRef} tabIndex={-1} className="font-ui text-item font-bold">
         {words.paymentLegend}
       </legend>
       <div role="status">{notice ? <p className="mt-3 rounded-card bg-tint p-3 text-label text-ink">{notice}</p> : null}</div>
-      <div className="mt-3 space-y-3">
-        {options.map((option) => (
-          <label key={option.id} className="relative flex">
-            <input type="radio" name={name} value={option.id} checked={selected === option.id} onChange={() => onChoice(option.id)} className="peer sr-only" />
-            <span className={optionClass(selected === option.id)}>{option.label}</span>
-          </label>
-        ))}
-      </div>
-      {selected === "other" && !full ? (
+      {covered ? (
+        <p className="mt-3 text-body">{words.giftCovers}</p>
+      ) : (
+        <div className="mt-3 space-y-3">
+          {options.map((option) => (
+            <label key={option.id} className="relative flex">
+              <input type="radio" name={name} value={option.id} checked={selected === option.id} onChange={() => onChoice(option.id)} className="peer sr-only" />
+              <span className={optionClass(selected === option.id)}>{option.label}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      {!covered && selected === "other" && !full ? (
         <div className="mt-4">
           <label htmlFor={amountId} className={labelClass}>
             {words.amountLabel}
@@ -88,10 +96,13 @@ export function PaymentChoice({ money, range, full, choice, onChoice, amountText
           <p id={hintId} className="mt-2 text-small text-ink-2">
             {words.amountHint(money(range.minCents), money(range.maxCents))}
           </p>
-          <ErrorLine id={errorId} message={problem ?? undefined} />
+          {/* One line is kept free, so the error that appears when the field loses focus does not move the button the visitor is reaching for. */}
+          <div className="min-h-8">
+            <ErrorLine id={errorId} message={problem ?? undefined} />
+          </div>
         </div>
       ) : null}
-      <p className="mt-4 text-list text-ink-2">{full ? words.fullRequired : dueText === null ? null : words.balanceDue(dueText)}</p>
+      {full && !covered ? <p className="mt-4 text-list text-ink-2">{words.fullRequired}</p> : !covered && balance && dueText !== null ? <p className="mt-4 text-list text-ink-2">{words.balanceDue(dueText)}</p> : null}
     </fieldset>
   );
 }

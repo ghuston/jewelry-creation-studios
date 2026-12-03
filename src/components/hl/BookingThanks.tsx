@@ -7,7 +7,8 @@ import { bookingTerms, refundLine } from "@/content/terms";
 import { Text } from "@/components/ui/Text";
 import { firstReport, type StorageLike } from "@/gift-cards/browser-storage";
 import { RECHECK_AT_SECONDS, searchWithoutSessionId, sessionIdFrom } from "@/gift-cards/confirm";
-import { clearResume, readConfirm, readSummary, recalledBookingSession, rememberBookingSession } from "@/lib/booking-flow";
+import { removeBookedRings } from "@/cart/browser";
+import { clearResume, loadResume, readConfirm, readSummary, recalledBookingSession, rememberBookingSession } from "@/lib/booking-flow";
 import { track } from "@/tracking/track";
 import { Glow } from "./Glow";
 import { HeroContent } from "./PageHero";
@@ -23,6 +24,9 @@ type View =
 
 const words = bookingWords.thanks;
 
+/** The ring ids of the booking in progress, kept in this tab while the thank-you page waits for the payment to be confirmed. */
+const BOOKED_RINGS_KEY = "hl-booking-rings";
+
 const storage = (kind: "session" | "local"): StorageLike | null => {
   try {
     return kind === "session" ? window.sessionStorage : window.localStorage;
@@ -30,6 +34,26 @@ const storage = (kind: "session" | "local"): StorageLike | null => {
     return null;
   }
 };
+
+function keepBookedRings(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  try {
+    window.sessionStorage.setItem(BOOKED_RINGS_KEY, JSON.stringify(ids));
+  } catch {
+    // Without it the cart simply keeps its rings.
+  }
+}
+
+function takeBookedRingsOutOfCart(): void {
+  try {
+    const raw = window.sessionStorage.getItem(BOOKED_RINGS_KEY);
+    const ids: unknown = raw === null ? [] : JSON.parse(raw);
+    window.sessionStorage.removeItem(BOOKED_RINGS_KEY);
+    if (Array.isArray(ids)) removeBookedRings(ids.filter((id): id is string => typeof id === "string"));
+  } catch {
+    // The cart keeps its rings.
+  }
+}
 
 /**
  * The booking thank-you page. For a paid booking it asks the Worker what Stripe and the calendar say, never what the address
@@ -77,6 +101,8 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
     let sessionId = sessionIdFrom(search);
     if (sessionId !== null) {
       rememberBookingSession(storage("session"), sessionId);
+      // The rings of this booking are read from the saved choices before they are cleared, to be taken out of the cart once the payment is confirmed.
+      keepBookedRings(loadResume(storage("session"), RESUME_KEY)?.cart?.map((ring) => ring.id) ?? []);
       clearResume(storage("session"), RESUME_KEY);
       const { pathname, search: current, hash } = window.location;
       window.history.replaceState(window.history.state, "", `${pathname}${searchWithoutSessionId(current)}${hash}`);
@@ -100,6 +126,8 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
         if (answer.status === "paid") return { kind: "paid", answer };
         return answer.status === "unpaid" ? { kind: "notPaid" } : answer.status === "lapsed" ? { kind: "lapsed" } : answer.status === "pending" ? { kind: "checking" } : { kind: "error" };
       });
+      // Paid: the rings are booked (or the owner will sort them out), so they leave the cart. Rings added since stay.
+      if (answer?.status === "paid") takeBookedRingsOutOfCart();
       if (answer?.status === "paid" && !reported.current) {
         reported.current = true;
         if (firstReport(storage("local"), answer.transactionId)) track("purchase", { value: answer.value, currency: answer.currency, transaction_id: answer.transactionId });

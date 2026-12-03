@@ -5,11 +5,12 @@ import { bookingDefinition } from "@/blocks/library/booking/definition";
 import type { BlockInstance } from "@/blocks/schema";
 import { Container } from "@/components/hl/Container";
 import { BOOKING_BLOCK } from "@/booking/schema";
+import { showcase } from "@/content/showcase";
 import { getServicesShowcaseBooking } from "@/lib/booking";
 import { pageMetadata } from "@/lib/metadata";
 import { servicesShowcaseRoute } from "@/lib/routes";
 
-export const metadata: Metadata = pageMetadata({ title: "Booking by service", description: "The booking block with the template's example services (no cart), for the accessibility checks.", path: servicesShowcaseRoute, noindex: true });
+export const metadata: Metadata = pageMetadata({ title: showcase.bookingServices.title, description: showcase.bookingServices.description, path: servicesShowcaseRoute, noindex: true });
 
 const block: BlockInstance = { type: BOOKING_BLOCK, variant: "panel", anchor: "showcase-booking-panel", content: bookingDefinition.example };
 
@@ -23,7 +24,7 @@ export default function BookingServicesShowcasePage() {
   return (
     <div className="relative overflow-x-clip pt-16">
       <Container>
-        <h1 className="font-ui text-h2 font-bold">Booking by service</h1>
+        <h1 className="font-ui text-h2 font-bold">{showcase.bookingServices.heading}</h1>
       </Container>
       <BlockView block={block} index={0} primary={false} booking={booking} />
       <EnterObserver />

@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type SyntheticEvent } from "react";
-import { CHECKOUT_PATH, FREE_SUMMARY_KEY, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
+import { CHECKOUT_PATH, FREE_SUMMARY_KEY, FREE_THANKS_PATH, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
 import type { CartServices } from "@/booking/schema";
 import { findService } from "@/booking/validate";
 import { formatLocal } from "@/booking/zone";
 import type { BookingFlowProps } from "@/blocks/library/booking/flow-slot-props";
+import { removeBookedRings, subscribeToCart } from "@/cart/browser";
 import { balanceDueDate, fullRequired } from "@/cart/payment";
 import { cartTotals, paymentRange } from "@/cart/totals";
 import type { CartRing } from "@/cart/cart";
@@ -22,8 +23,8 @@ import { dollarsText, judgeAmount, type AmountProblem } from "@/lib/cart-payment
 import { cleanAddress } from "@/lib/clean-address";
 import { track } from "@/tracking/track";
 import { BookingTerms } from "../CartParts";
-import { ringsOf, savedCartText, subscribeToCart, useCartCatalog } from "../cart-store";
-import { errorFor, FieldView, Honeypot, labelFor, SubmitButton, type FieldIds } from "../form/controls";
+import { ringsOf, savedCartText, useCartCatalog } from "../cart-store";
+import { errorFor, FieldView, groupFor, Honeypot, labelFor, SubmitButton, type FieldIds } from "../form/controls";
 import { TextLink } from "../TextLink";
 import { turnstileSiteKey, useTurnstile } from "../useTurnstile";
 import { BookingSummary, type SummaryData } from "./BookingSummary";
@@ -110,7 +111,7 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
   const totals = data === null ? null : cartTotals(rings, data);
   const currency = data?.pricing.currency ?? "usd";
   const money = (cents: number) => formatCents(cents, currency);
-  const cardMinimum = (CARD_MINIMUM as Record<string, number | undefined>)[currency.toLowerCase()] ?? 50;
+  const cardMinimum = (CARD_MINIMUM as Record<string, number | undefined>)[currency.toLowerCase()] ?? CARD_MINIMUM.usd;
   const ready = data !== null && totals !== null && rings.length > 0 && totals.stale.length === 0 && totals.lines.length > 0;
   const serviceId = ready ? (totals.hasStones ? cart.withStones : cart.withoutStones) : null;
   const service = serviceId === null ? null : findService(settings, serviceId);
@@ -244,7 +245,9 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
   const typed = choice === "other" ? judgeAmount(amountText, range, cardMinimum) : null;
   const amountProblem = typed !== null && !typed.ok ? typed.problem : null;
   const payNowCents = choice === "fees" ? range.minCents : choice === "full" ? range.maxCents : typed !== null && typed.ok ? typed.cents : null;
-  const shownProblem = amountProblem !== null && (amountTouched || amountText !== "") && (amountTouched || amountProblem !== "blank") ? problemWords(amountProblem, money, range, cardMinimum) : null;
+  // The problem with a typed amount is said once the visitor leaves the field or sends the form, not while they type.
+  const shownProblem = amountProblem !== null && amountTouched ? problemWords(amountProblem, money, range, cardMinimum) : null;
+  const balanceLeft = totals !== null && (payNowCents === null || totals.totalCents - (used?.appliedMinor ?? 0) - payNowCents > 0);
 
   function sayDue(cents: number | null) {
     if (cents !== null) say(words.gift.nowDue(cents === 0 ? words.summary.nothingNow : money(cents)));
@@ -335,7 +338,8 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
       } catch {
         // The thank-you page then says the booking is confirmed without its details.
       }
-      router.push("/booking/thanks?booked=1");
+      removeBookedRings(rings.map((ring) => ring.id));
+      router.push(FREE_THANKS_PATH);
       return;
     }
     switch (body.error) {
@@ -359,8 +363,8 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
         resetTurnstile();
         setSending(false);
         setServerRange({ key: rangeKey, minCents: body.minCents, maxCents: body.maxCents, full: body.full });
+        // The notice in the payment group's status says it once; saying it here too would read it twice.
         setRangeNotice(cartWords.amountsChanged);
-        say(cartWords.amountsChanged);
         setPayChoice(body.full ? "full" : "fees");
         setAmountText("");
         setAmountTouched(false);
@@ -478,11 +482,11 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
 
         {complete ? (
           <form ref={formRef} method="post" noValidate onSubmit={submit} onFocus={startTurnstile} className="space-y-6 border-t border-hairline pt-8">
-            <h3 ref={detailsHeading} tabIndex={-1} className="font-ui text-item font-bold focus:outline-none">
+            <h3 ref={detailsHeading} tabIndex={-1} className="font-ui text-item font-bold">
               {words.detailsHeading}
             </h3>
             {form.fields.map((field) => (
-              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" />
+              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" group={groupFor(form, field, errors, idsFor)} />
             ))}
             <Honeypot id={`${prefix}-fax`} />
             {giftOn ? (
@@ -525,6 +529,7 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
               onAmountBlur={() => setAmountTouched(true)}
               problem={shownProblem}
               dueText={firstDue === null ? null : dayName(firstDue)}
+              balance={balanceLeft}
               notice={rangeNotice}
               inputRef={amountInput}
               legendRef={payLegend}

@@ -2,15 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { browserStorage, focusAfterRemoval } from "@/cart/browser";
-import { readCart, removeRing, setRingSize, writeCart } from "@/cart/cart";
+import { browserStorage, focusAfterRemoval, subscribeToCart } from "@/cart/browser";
+import { readCart, removeRing, setRingSize, SIZE_MAX, writeCart } from "@/cart/cart";
 import { cartTotals } from "@/cart/totals";
+import { formatCents } from "@/catalog/final-price";
 import { itemPathFor } from "@/catalog/schema";
 import { cartWords } from "@/content/cart";
 import { ringSizeHint } from "@/content/terms";
 import { Button } from "./Button";
 import { BookingTerms, CartTotalsList } from "./CartParts";
-import { ringsOf, savedCartText, subscribeToCart, useCartCatalog } from "./cart-store";
+import { ringsOf, savedCartText, useCartCatalog } from "./cart-store";
 import { Container } from "./Container";
 import { HlLink } from "./HlLink";
 import { ItemizedPrice } from "./ItemizedPrice";
@@ -25,6 +26,7 @@ export function CartView({ max }: { max: number }) {
   const text = useSyncExternalStore(subscribeToCart, savedCartText, () => undefined);
   const rings = useMemo(() => ringsOf(text, max), [text, max]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState("");
   const focusTarget = useRef<string | null | undefined>(undefined);
   const needData = text !== undefined && rings.length > 0;
   const { loaded, retry } = useCartCatalog(needData);
@@ -44,17 +46,27 @@ export function CartView({ max }: { max: number }) {
   function remove(id: string) {
     const storage = browserStorage();
     const current = readCart(storage, max);
+    const removed = current.find((ring) => ring.id === id);
     focusTarget.current = focusAfterRemoval(
       current.map((ring) => ring.id),
       id,
     );
-    if (!writeCart(storage, removeRing(current, id))) focusTarget.current = undefined;
+    const left = removeRing(current, id);
+    if (!writeCart(storage, left)) {
+      focusTarget.current = undefined;
+      return;
+    }
+    // Said in a polite status, because the removed ring's button is gone and focus moves.
+    const name = removed !== undefined && loaded.state === "ready" && Object.hasOwn(loaded.data.items, removed.item) ? loaded.data.items[removed.item]?.name : undefined;
+    const shown = name ?? cartWords.unnamed;
+    if (left.length === 0 || loaded.state !== "ready") setStatus(left.length === 0 ? cartWords.removedLast(shown) : cartWords.removed(shown));
+    else setStatus(cartWords.removedTotal(shown, formatCents(cartTotals(left, loaded.data).totalCents, loaded.data.pricing.currency)));
   }
 
-  if (text === undefined) return <CartFrame>{null}</CartFrame>;
+  if (text === undefined) return <CartFrame status={status}>{null}</CartFrame>;
   if (rings.length === 0) {
     return (
-      <CartFrame>
+      <CartFrame status={status}>
         <p className="text-body">{cartWords.empty}</p>
         <div className="mt-4">
           <TextLink href={cartWords.choose.href}>{cartWords.choose.label}</TextLink>
@@ -64,7 +76,7 @@ export function CartView({ max }: { max: number }) {
   }
   if (loaded.state === "loading") {
     return (
-      <CartFrame>
+      <CartFrame status={status}>
         <p role="status" className="text-body">
           {cartWords.loading}
         </p>
@@ -73,7 +85,7 @@ export function CartView({ max }: { max: number }) {
   }
   if (loaded.state === "failed") {
     return (
-      <CartFrame>
+      <CartFrame status={status}>
         <p role="alert" className="text-body">
           {cartWords.loadError}
         </p>
@@ -81,14 +93,14 @@ export function CartView({ max }: { max: number }) {
           {cartWords.retry}
         </button>
         <ul className="mt-8 space-y-4">
-          {rings.map((ring) => (
+          {rings.map((ring, position) => (
             <li key={ring.id} className="flex flex-wrap items-center justify-between gap-x-6 border-t border-hairline pt-4">
               <h2 id={`cart-ring-${ring.id}`} tabIndex={-1} className="font-ui text-item font-semibold">
-                {ring.item}
+                {cartWords.unnamed}
               </h2>
               <button
                 type="button"
-                aria-label={cartWords.removeName(ring.item)}
+                aria-label={cartWords.removeName(cartWords.positioned(cartWords.unnamed, position + 1, rings.length))}
                 onClick={() => remove(ring.id)}
                 className="inline-flex min-h-11 items-center font-ui font-medium text-green underline underline-offset-quarter-em"
               >
@@ -113,16 +125,16 @@ export function CartView({ max }: { max: number }) {
   }
 
   return (
-    <CartFrame>
+    <CartFrame status={status}>
       <ul className="space-y-10">
-        {rings.map((ring) => {
+        {rings.map((ring, position) => {
           const item = Object.hasOwn(data.items, ring.item) ? data.items[ring.item] : undefined;
           const result = results.get(ring.id);
-          const name = item?.name ?? ring.item;
+          const name = item?.name ?? cartWords.unnamed;
           return (
             <li key={ring.id} className="grid gap-5 border-t border-hairline pt-8 sm:grid-cols-[8rem_1fr] sm:gap-8">
               {item?.photo ? (
-                <Image src={item.photo} alt={name} width={720} height={900} sizes="128px" className="aspect-photo-4-5 w-32 rounded-card bg-tint object-cover" />
+                <Image src={item.photo} alt="" width={720} height={900} sizes="128px" className="aspect-photo-4-5 w-32 rounded-card bg-tint object-cover" />
               ) : (
                 <div aria-hidden="true" className="aspect-photo-4-5 hidden w-32 rounded-card bg-tint sm:block" />
               )}
@@ -148,7 +160,7 @@ export function CartView({ max }: { max: number }) {
                       <input
                         id={`size-${ring.id}`}
                         type="text"
-                        maxLength={40}
+                        maxLength={SIZE_MAX}
                         autoComplete="off"
                         value={drafts[ring.id] ?? ring.ringSize}
                         onChange={(event) => saveSize(ring.id, event.target.value)}
@@ -165,7 +177,7 @@ export function CartView({ max }: { max: number }) {
                 )}
                 <button
                   type="button"
-                  aria-label={cartWords.removeName(name)}
+                  aria-label={cartWords.removeName(item === undefined ? cartWords.positioned(name, position + 1, rings.length) : name)}
                   onClick={() => remove(ring.id)}
                   className="mt-3 inline-flex min-h-11 items-center font-ui font-medium text-green underline underline-offset-quarter-em"
                 >
@@ -193,7 +205,11 @@ export function CartView({ max }: { max: number }) {
         <BookingTerms />
       </section>
 
-      {totals.lines.length > 0 ? (
+      {totals.stale.length > 0 ? (
+        <p role="alert" className="mt-10 max-w-narrow text-body">
+          {cartWords.removeUnavailable}
+        </p>
+      ) : totals.lines.length > 0 ? (
         <div className="mt-10">
           <Button href={cartWords.book.href} fullWidthOnMobile>
             {cartWords.book.label}
@@ -204,10 +220,15 @@ export function CartView({ max }: { max: number }) {
   );
 }
 
-function CartFrame({ children }: { children: ReactNode }) {
+function CartFrame({ children, status }: { children: ReactNode; status: string }) {
   return (
     <section className="pb-16 md:pb-24">
-      <Container>{children}</Container>
+      <Container>
+        <p role="status" className="sr-only">
+          {status}
+        </p>
+        {children}
+      </Container>
     </section>
   );
 }

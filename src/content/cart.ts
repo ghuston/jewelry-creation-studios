@@ -24,6 +24,15 @@ export const cartWords = {
   remove: "Remove",
   removeName: (name: string) => `Remove ${name}`,
   unavailable: "This design is no longer available.",
+  removeUnavailable: "Remove the designs that are no longer available before you book.",
+  /** The heading of a ring whose design could not be looked up. */
+  unnamed: "A design in your cart",
+  /** Tells apart the buttons of several rings that all show the fallback name. */
+  positioned: (name: string, n: number, of: number) => `${name} (${n} of ${of})`,
+  /** Said politely after a removal: the name, and the new total when it is known. */
+  removed: (name: string) => `Removed ${name} from your cart.`,
+  removedTotal: (name: string, total: string) => `Removed ${name} from your cart. Your total is now ${total}.`,
+  removedLast: (name: string) => `Removed ${name} from your cart. Your cart is empty.`,
   totalsHeading: "Your total",
   totals: { materials: "Materials", fees: "Workshop fees", tax: "Sales tax", total: "Total" },
   termsHeading: "Booking terms",

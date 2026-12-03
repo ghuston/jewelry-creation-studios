@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { FREE_SUMMARY_KEY, GIFT_CERTIFICATE_PATH, RESUME_KEY, type BookingSummary, type CheckoutRequest, type ConfirmAnswer, type GiftCertificateAnswer, type TimesAnswer } from "../../src/booking/api";
 import { addDays, formatTime, localParts, zonedToUtc } from "../../src/booking/zone";
 import { CART_KEY } from "../../src/cart/cart";
 import { bookingWords } from "../../src/content/booking";
+import { cartWords as CART_WORDS } from "../../src/content/cart";
 import { bookingTerms, refundLine } from "../../src/content/terms";
 import { dayName } from "../../src/lib/booking-flow";
 
@@ -107,7 +108,13 @@ async function setUp(page: Page, options: Setup = {}) {
   const released: unknown[] = [];
   const lookups: unknown[] = [];
   const rings = options.rings ?? [STONES, SILVER];
-  await page.addInitScript(([key, value]) => window.localStorage.setItem(key as string, value as string), [CART_KEY, JSON.stringify(rings)]);
+  // Only when there is none, so a cart the page emptied stays empty on the next page.
+  await page.addInitScript(
+    ([key, value]) => {
+      if (window.localStorage.getItem(key as string) === null) window.localStorage.setItem(key as string, value as string);
+    },
+    [CART_KEY, JSON.stringify(rings)],
+  );
   await page.route("https://challenges.cloudflare.com/**", (route: Route) => route.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE_STUB }));
   await page.route("**/api/booking/times**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(timesAnswer(new URL(route.request().url()), options.firstOffset ?? 10)) }));
   await page.route("**/api/booking/checkout", async (route: Route) => {
@@ -317,6 +324,8 @@ test.describe("booking from the cart, on the showcase", () => {
     await expect(amount).toHaveAttribute("inputmode", "decimal");
     await expect(flow.getByText(cartWords.amountHint(FEES, TOTAL))).toBeVisible();
     await amount.fill("100");
+    // The problem is said when the visitor leaves the field or sends the form, not while they type.
+    await expect(flow.getByText(cartWords.amountProblems.range(FEES, TOTAL))).toHaveCount(0);
     await pay(flow, FEES).or(flow.getByRole("button", { name: cartWords.payNowGeneric })).click();
     const problem = flow.getByText(cartWords.amountProblems.range(FEES, TOTAL));
     await expect(problem).toBeVisible();
@@ -334,6 +343,69 @@ test.describe("booking from the cart, on the showcase", () => {
     await pay(flow, "$1,000.50").click();
     await page.waitForURL(PAY_PAGE);
     expect(sent[0]?.payNow).toBe(100050);
+  });
+
+  test("the balance's due date is said only while something is left to pay", async ({ page }) => {
+    await setUp(page);
+    const flow = block(page);
+    await toPayment(page, flow);
+    const line = flow.getByText(/The balance is due by/);
+    await expect(line).toBeVisible();
+    await payRadio(flow, `Pay in full ${TOTAL}`).check({ force: true });
+    await expect(line).toHaveCount(0);
+    await payRadio(flow, `Workshop fees only ${FEES}`).check({ force: true });
+    await expect(line).toBeVisible();
+  });
+
+  test("a certificate that covers everything leaves one line, not two options, and no balance", async ({ page }) => {
+    const booked = { ok: true, kind: "booked", summary: { ...summaryFor({ service: "workshop-with-stones", party: 1, starts: [1, 2] } as CheckoutRequest), certificateText: "Paid by gift certificate" }, emailed: true };
+    const { sent } = await setUp(page, { gift: { body: { ok: true, ending: "JKMN", balanceMinor: TOTAL_CENTS + 5000, currency: "usd" } }, checkout: { status: 200, body: booked } });
+    const flow = block(page);
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    await pickBoth(flow);
+    await fillDetails(flow);
+    await apply(flow);
+    await expect(flow.getByText(cartWords.giftCovers)).toBeVisible();
+    await expect(payGroup(flow).getByRole("radio")).toHaveCount(0);
+    await expect(flow.getByText(/The balance is due by/)).toHaveCount(0);
+    await expect(flow.getByText("$0.00")).toHaveCount(0);
+    await expectClean(page, "/blocks (booking, certificate covers everything)", PANEL);
+    await flow.getByRole("button", { name: words.confirmButton }).click();
+    await page.waitForURL(/\/booking\/thanks\?booked=1/);
+    expect(sent[0]).toMatchObject({ giftApplied: TOTAL_CENTS, payNow: 0 });
+  });
+
+  test("the details form says before sending that an email or a phone number is needed, and a failed group marks both fields", async ({ page }) => {
+    await setUp(page);
+    const flow = block(page);
+    const group = (JSON.parse(readFileSync("src/content/forms/booking.json", "utf8")) as { oneOf: { hint: string; error: string }[] }).oneOf[0]!;
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    await pickBoth(flow);
+    await flow.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
+    const hint = flow.getByText(group.hint, { exact: true });
+    await expect(hint).toBeVisible();
+    const hintId = (await hint.getAttribute("id")) ?? "";
+    expect(hintId).not.toBe("");
+    const email = flow.getByLabel("Email", { exact: true });
+    const phone = flow.getByLabel("Phone", { exact: true });
+    const [hintBox, emailBox] = await Promise.all([hint.boundingBox(), email.boundingBox()]);
+    expect(hintBox && emailBox && hintBox.y + hintBox.height <= emailBox.y, "the instruction comes before the first field").toBe(true);
+    for (const field of [email, phone]) {
+      expect(((await field.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(hintId);
+      await expect(field).not.toHaveAttribute("aria-invalid", "true");
+    }
+    await expect(flow.getByText(/^(Email|Phone) \(optional\)$/)).toHaveCount(0);
+    await pay(flow, FEES).click();
+    const error = flow.getByText(group.error, { exact: true });
+    await expect(error).toBeVisible();
+    const errorId = await error.evaluate((el) => el.parentElement?.id ?? "");
+    for (const field of [email, phone]) {
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      const described = ((await field.getAttribute("aria-describedby")) ?? "").split(" ");
+      expect(described).toContain(hintId);
+      expect(described).toContain(errorId);
+    }
+    await expectClean(page, "/blocks (booking, email or phone missing)", PANEL);
   });
 
   test("what is posted: the rings and the card part, no price, amount or total of any kind", async ({ page }) => {
@@ -493,6 +565,10 @@ test.describe("booking from the cart, on the showcase", () => {
     await expect(page.getByText(words.thanks.booked.emailed)).toHaveCount(emailed ? 1 : 0);
     await expect(page.getByText(words.thanks.booked.notEmailed)).toHaveCount(emailed ? 0 : 1);
     await expectClean(page, "/booking/thanks (free booking)");
+    // The booked rings have left the cart: no count in the header, and /cart is empty.
+    await expect(page.locator("header a[href='/cart']")).toHaveCount(0);
+    await page.goto("/cart", { waitUntil: "networkidle" });
+    await expect(page.getByText(CART_WORDS.empty)).toBeVisible();
   });
   }
 });
@@ -671,6 +747,24 @@ test.describe("the thank-you page", () => {
     expect(events.filter(([name]) => name === "purchase")).toEqual([["purchase", { value: 112.5, currency: "USD", transaction_id: "pi_test_1" }]]);
     await expectClean(page, "/booking/thanks (booked)");
   });
+
+  for (const booked of ["booked", "clash", "waiting"] as const) {
+    test(`${booked}: the booked rings leave the cart, and a ring added since stays`, async ({ page }) => {
+      const added = { id: "r-added-later", item: "d-32", options: { metal: "sterling-silver" }, ringSize: "" };
+      await setUp(page, { confirm: paid(booked), rings: [STONES, SILVER, added] });
+      // What /book saved before the visitor went to the payment page: the rings it booked.
+      await page.addInitScript(
+        ([key, value]) => {
+          if (window.sessionStorage.getItem(key as string) === null) window.sessionStorage.setItem(key as string, value as string);
+        },
+        [RESUME_KEY, JSON.stringify({ service: "workshop-with-stones", party: 1, starts: [1, 2], answers: {}, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", item: null, cart: [STONES, SILVER], payChoice: "fees", payNow: FEES_CENTS })],
+      );
+      await page.goto("/booking/thanks?session_id=cs_test_abc123", { waitUntil: "networkidle" });
+      await expect(page.locator("header a[href='/cart']").first()).toContainText("Cart, 1 ring");
+      expect(await page.evaluate((key) => window.localStorage.getItem(key), CART_KEY)).toContain("r-added-later");
+      expect(await page.evaluate((key) => window.localStorage.getItem(key), CART_KEY)).not.toContain("r-stones");
+    });
+  }
 
   test("a cart booking: the rings, what is due later and by when, and the terms", async ({ page }) => {
     const cart: BookingSummary = { ...summary, paidText: "$498.00", dueLaterText: "$2,729.89 due later", rings: ["Halo ring, 14K gold, Lab-grown diamonds, size 7", "Plain band, Sterling silver, size not given"], balanceDueBy: "Friday, December 18, 2026" };

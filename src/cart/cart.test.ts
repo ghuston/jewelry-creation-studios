@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { addRing, CART_EVENT, CART_KEY, parseCart, readCart, removeRing, setRingSize, writeCart, type CartRing } from "./cart.ts";
+import { addRing, CART_EVENT, CART_KEY, parseCart, readCart, removeRing, removeRings, setRingSize, writeCart, type CartRing } from "./cart.ts";
 
 const ring = (id: string, extra: Partial<CartRing> = {}): CartRing => ({ id, item: "51591", options: { metal: "14k-gold" }, ringSize: "7", ...extra });
 
@@ -47,6 +47,12 @@ describe("add, remove, size", () => {
     }
     assert.equal(rings.length, 2);
     assert.deepEqual(addRing(rings, { item: "d-32", options: {}, ringSize: "" }, 2, "id-3"), { ok: false, reason: "full" });
+  });
+  test("removeRings takes out the booked ring ids and leaves a ring added since", () => {
+    const rings = [ring("a"), ring("b"), ring("later")];
+    assert.deepEqual(removeRings(rings, ["a", "b"]).map((r) => r.id), ["later"]);
+    assert.deepEqual(removeRings(rings, []).map((r) => r.id), ["a", "b", "later"]);
+    assert.equal(rings.length, 3);
   });
   test("removeRing and setRingSize change one ring and not the input", () => {
     const rings = [ring("a"), ring("b")];

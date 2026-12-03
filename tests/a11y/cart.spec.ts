@@ -65,7 +65,7 @@ test("removing a ring moves focus to the next ring, then to the page heading, an
   await expect(ringHeadings(page).first()).toBeFocused();
   await expect(headerCart(page)).toContainText("Cart, 1 ring");
   await page.getByRole("button", { name: cartWords.removeName(names[1]!) }).click();
-  await expect(page.getByText(cartWords.empty)).toBeVisible();
+  await expect(page.getByText(cartWords.empty, { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await expect(headerCart(page)).toHaveCount(0);
 });
@@ -86,8 +86,31 @@ test("a design that is gone is marked, left out of the totals and can be removed
   await expect(page.getByText(cartWords.unavailable)).toBeVisible();
   await expect(page.locator("#cart-totals + dl")).not.toContainText("$0.00");
   await expect(page.getByLabel(cartWords.ringSize)).toHaveCount(1);
-  await page.getByRole("button", { name: cartWords.removeName("no-such-design") }).click();
+  // Until it is removed the page does not offer to book, and says why.
+  await expect(page.getByRole("link", { name: cartWords.book.label })).toHaveCount(0);
+  await expect(page.getByText(cartWords.removeUnavailable)).toBeVisible();
+  await expectClean(page, "/cart (a design is gone)");
+  await page.getByRole("button", { name: cartWords.removeName(cartWords.positioned(cartWords.unnamed, 2, 2)) }).click();
   await expect(page.getByText(cartWords.unavailable)).toHaveCount(0);
+  await expect(page.getByText(cartWords.removeUnavailable)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: cartWords.book.label })).toHaveAttribute("href", cartWords.book.href);
+});
+
+test("a ring's photo is decorative beside its linked name, and removing a ring is announced with the new total", async ({ page }) => {
+  await seed(page, [GOLD, SILVER]);
+  await page.goto("/cart", { waitUntil: "networkidle" });
+  const photos = page.locator("main ul > li img");
+  expect(await photos.count()).toBeGreaterThan(0);
+  for (const photo of await photos.all()) await expect(photo).toHaveAttribute("alt", "");
+  const names = await ringHeadings(page).allInnerTexts();
+  await page.getByRole("button", { name: cartWords.removeName(names[0]!) }).click();
+  const status = page.getByRole("status").filter({ hasText: /^Removed / });
+  await expect(status).toContainText(cartWords.removed(names[0]!));
+  const said = await status.innerText();
+  expect(said).toMatch(/Your total is now \$[\d,]+\.\d\d\.$/);
+  await expect(page.locator("#cart-totals + dl")).toContainText(said.replace(/^.*now /, "").replace(/\.$/, ""));
+  await page.getByRole("button", { name: cartWords.removeName(names[1]!) }).click();
+  await expect(page.getByRole("status").filter({ hasText: /^Removed / })).toHaveText(cartWords.removedLast(names[1]!));
 });
 
 test("Add to cart on a design's page adds a ring, says so, and the header shows the count; the same design can be added again", async ({ page }) => {
@@ -149,7 +172,10 @@ test("if the prices cannot be loaded the rings can still be removed, and Try aga
   await expect(page.getByText(cartWords.loadError)).toBeVisible();
   await expect(ringHeadings(page)).toHaveCount(2);
   await expectClean(page, "/cart (prices failed)");
-  await page.getByRole("button", { name: cartWords.removeName("d-32") }).click();
+  // The prices are not known, so the rings are not named by their slugs.
+  await expect(page.getByText("d-32")).toHaveCount(0);
+  await expect(ringHeadings(page).first()).toHaveText(cartWords.unnamed);
+  await page.getByRole("button", { name: cartWords.removeName(cartWords.positioned(cartWords.unnamed, 2, 2)) }).click();
   await expect(ringHeadings(page)).toHaveCount(1);
   fail = false;
   await page.getByRole("button", { name: cartWords.retry }).click();

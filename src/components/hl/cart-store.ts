@@ -1,21 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { browserStorage } from "@/cart/browser";
-import { CART_EVENT, CART_KEY, parseCart, type CartRing } from "@/cart/cart";
+import { CART_KEY, parseCart, type CartRing } from "@/cart/cart";
 import { parseCatalogData } from "@/catalog/data";
 import type { CatalogData } from "@/catalog/schema";
-
-/** For `useSyncExternalStore`: tells the page when the cart changes here (the cart event) or in another tab (the storage event). */
-export function subscribeToCart(notify: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === CART_KEY) notify();
-  };
-  window.addEventListener(CART_EVENT, notify);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    window.removeEventListener(CART_EVENT, notify);
-    window.removeEventListener("storage", onStorage);
-  };
-}
 
 /** The saved text of the cart: a string, or null when there is none. `undefined` (the server's answer) means the browser's storage has not been read yet. */
 export function savedCartText(): string | null {

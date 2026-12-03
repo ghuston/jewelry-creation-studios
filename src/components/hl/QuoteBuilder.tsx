@@ -350,7 +350,6 @@ export function QuoteBuilder({
                 <button
                   ref={requestRef}
                   type="button"
-                  aria-expanded={open}
                   onClick={() => {
                     if (!open) track("quote_start", { item_id: item.slug });
                     setOpen(true);

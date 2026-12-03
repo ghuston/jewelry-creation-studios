@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
-import { CHECKOUT_PATH, FREE_SUMMARY_KEY, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
+import { CHECKOUT_PATH, FREE_SUMMARY_KEY, FREE_THANKS_PATH, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
 import { customUnit } from "@/booking/unit";
 import { findService } from "@/booking/validate";
 import { formatLocal } from "@/booking/zone";
@@ -22,7 +22,7 @@ import { CartBookingFlow } from "./booking/CartBookingFlow";
 import { PartyStepper } from "./booking/PartyStepper";
 import { ServiceCards } from "./booking/ServiceCards";
 import { SessionPicker } from "./booking/SessionPicker";
-import { errorFor, FieldView, Honeypot, labelFor, SubmitButton, type FieldIds } from "./form/controls";
+import { errorFor, FieldView, groupFor, Honeypot, labelFor, SubmitButton, type FieldIds } from "./form/controls";
 import { TextLink } from "./TextLink";
 import { turnstileSiteKey, useTurnstile } from "./useTurnstile";
 
@@ -298,7 +298,7 @@ function ServiceBookingFlow({ view, service: startService }: BookingFlowProps) {
       } catch {
         // The thank-you page then says the booking is confirmed without its details.
       }
-      router.push("/booking/thanks?booked=1");
+      router.push(FREE_THANKS_PATH);
       return;
     }
     switch (body.error) {
@@ -413,7 +413,7 @@ function ServiceBookingFlow({ view, service: startService }: BookingFlowProps) {
           <form ref={formRef} method="post" noValidate onSubmit={submit} onFocus={startTurnstile} className="space-y-6 border-t border-hairline pt-8">
             <h3 ref={detailsHeading} tabIndex={-1} className="font-ui text-item font-bold focus:outline-none">{words.detailsHeading}</h3>
             {form.fields.map((field) => (
-              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" />
+              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" group={groupFor(form, field, errors, idsFor)} />
             ))}
             <Honeypot id={`${prefix}-fax`} />
             {giftOn ? (

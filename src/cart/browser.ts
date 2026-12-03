@@ -1,4 +1,5 @@
-// The two things the cart's browser code needs from the page: its storage and a fresh ring id. Import-free.
+// What the cart's browser code needs from the page: its storage, a fresh ring id and the way to hear about changes. Imports only its sibling.
+import { CART_EVENT, CART_KEY, readCart, removeRings, writeCart } from "./cart.ts";
 
 /** The browser's local storage, or null when there is none or the browser refuses it (some private modes throw on access). */
 export function browserStorage(): Storage | null {
@@ -21,4 +22,26 @@ export function focusAfterRemoval(ids: readonly string[], removed: string): stri
   const at = ids.indexOf(removed);
   const rest = ids.filter((id) => id !== removed);
   return rest[at] ?? rest[at - 1] ?? null;
+}
+
+/** For `useSyncExternalStore`: tells the page when the cart changes here (the cart event) or in another tab (the storage event). */
+export function subscribeToCart(notify: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === CART_KEY) notify();
+  };
+  window.addEventListener(CART_EVENT, notify);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CART_EVENT, notify);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** Takes the booked rings out of the saved cart, by ring id. Rings added after the booking started (other ids) stay. */
+export function removeBookedRings(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  const storage = browserStorage();
+  const current = readCart(storage, Number.MAX_SAFE_INTEGER);
+  const left = removeRings(current, ids);
+  if (left.length !== current.length) writeCart(storage, left);
 }

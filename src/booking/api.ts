@@ -1,6 +1,7 @@
 // What the booking block and the Worker say to each other (design R8 to R13). Import-free types and names only, so the
 // browser and the Worker share one shape. Times are Unix milliseconds; money is minor units with a display text beside it.
 import type { CartRing } from "../cart/cart.ts";
+import { BOOKING_THANKS_PATH } from "./schema.ts";
 
 export const TIMES_PATH = "/api/booking/times";
 export const CHECKOUT_PATH = "/api/booking/checkout";
@@ -16,6 +17,8 @@ export const TURNSTILE_ACTION = "booking";
 export const RESUME_KEY = "hl-booking-resume";
 /** A free booking's summary, handed to the thank-you page (sessionStorage). */
 export const FREE_SUMMARY_KEY = "hl-booking-free";
+/** Where a booking that needs no payment goes next: the thank-you page, told by `booked=1` that no payment page came first. */
+export const FREE_THANKS_PATH = `${BOOKING_THANKS_PATH}?booked=1`;
 
 /**
  * GET /api/booking/times?service=<id>&party=<n>&index=<i>&from=<YYYY-MM-DD>&days=<1..14>&chosen=<ms,ms>

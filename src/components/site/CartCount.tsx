@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { browserStorage } from "@/cart/browser";
-import { CART_EVENT, CART_KEY, readCart } from "@/cart/cart";
+import { browserStorage, subscribeToCart } from "@/cart/browser";
+import { readCart } from "@/cart/cart";
 import catalogSettings from "@/content/catalog.json";
 import { cartWords } from "@/content/cart";
 import { HlLink } from "@/components/hl/HlLink";
@@ -10,23 +10,11 @@ import { HlLink } from "@/components/hl/HlLink";
 // The header counts what the cart page shows: the cap is the catalog's own (a tiny file; the price code stays out of the header).
 const READ_MAX = catalogSettings.cartMax;
 
-function subscribe(notify: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === CART_KEY) notify();
-  };
-  window.addEventListener(CART_EVENT, notify);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    window.removeEventListener(CART_EVENT, notify);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
 const count = () => readCart(browserStorage(), READ_MAX).length;
 
 /** How many rings the cart holds. 0 on the server and before the browser's storage is read. */
 export function useCartCount(): number {
-  return useSyncExternalStore(subscribe, count, () => 0);
+  return useSyncExternalStore(subscribeToCart, count, () => 0);
 }
 
 /**
