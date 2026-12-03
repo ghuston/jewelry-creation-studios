@@ -5,9 +5,17 @@
  * greeting and no visitor input: the Worker fills in the piece, choices and estimate from its own figures.
  */
 export const catalogWords = {
-  estimateTag: "Estimate",
-  about: "About",
   to: "to",
+  /** The facts row on a piece's page: the materials range, before the workshop fee and tax. */
+  rangeFact: "Price range (before workshop fee and tax)",
+  /** The itemized price: the same four rows on the page, in the summary above the quote form and without JavaScript. */
+  price: {
+    heading: "Your price",
+    materials: (labels: string[]) => `Materials (${labels.join(", ")})`,
+    fee: "Workshop fee (per ring)",
+    tax: (rate: number) => `Sales tax (${rate}%, materials only)`,
+    total: "Total",
+  },
   onRequest: "Price on request",
   filter: "Filter",
   filters: "Filters",
@@ -52,14 +60,12 @@ export const catalogWords = {
     choosePiece: (singular: string) => `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`,
     /** The select's first option, the prompt. */
     choosePrompt: (singular: string) => `Choose a ${singular}`,
-    pickToSee: (singular: string) => `Choose a ${singular} to see its estimate.`,
-    estimateLabel: "Estimate",
-    estimateSpoken: "Estimate:",
+    pickToSee: (singular: string) => `Choose a ${singular} to see its price.`,
     peopleHint: (min: number, max: number) => `${min} to ${max}`,
     /** The stepper buttons, named with the field's label in lowercase. */
     decrease: (label: string) => `Fewer ${label}`,
     increase: (label: string) => `More ${label}`,
-    noScript: "To ask for an estimate, write to us from the contact page.",
+    noScript: "To ask about a design, write to us from the contact page.",
     summaryPiece: "Piece",
     formHeading: "Your details",
     changeSelection: "Change my selection",

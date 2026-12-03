@@ -5,7 +5,7 @@ import { validateCatalogSettings, validatePricing } from "../../src/catalog/vali
 import { catalogWords } from "../../src/content/catalog.ts";
 import { isObject } from "./json.ts";
 
-const WORDS = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest };
+const WORDS = { to: catalogWords.to, onRequest: catalogWords.onRequest };
 
 export const pricingFrom = (value: unknown): PricingTable | null => (isObject(value) && validatePricing(value).length === 0 ? (value as unknown as PricingTable) : null);
 export const catalogSettingsFrom = (value: unknown): CatalogSettings | null =>

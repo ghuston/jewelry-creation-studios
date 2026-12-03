@@ -5,8 +5,11 @@ import { bookingItemHref } from "@/lib/booking";
 import type { CatalogView } from "@/blocks/types";
 import { Text } from "@/components/ui/Text";
 import { Button } from "./Button";
-import { CatalogDraftTag, EstimateTag } from "./CatalogCard";
-import { cardPrice, factsOf, pricingFor, type ItemView } from "./catalog-data";
+import { formatWholeRange, itemizedPrice } from "@/catalog/final-price";
+import { offeredChoices } from "@/catalog/price";
+import { CatalogDraftTag } from "./CatalogCard";
+import { cardPrice, factsOf, materialsRangeOf, priceItemOf, pricingFor, type ItemView } from "./catalog-data";
+import { ItemizedPrice } from "./ItemizedPrice";
 import { Container } from "./Container";
 import { Eyebrow } from "./Eyebrow";
 import { Glow } from "./Glow";
@@ -18,7 +21,7 @@ import { ViewItemTracker } from "./ViewItemTracker";
 
 /**
  * A piece's own page (spec R12): the way back, the photos, the name as the page's one H1, the description, its facts
- * between hairlines and the quote builder. Photos left and details right from 900px up; stacked on phones. Without JavaScript the details show the default estimate and the contact route.
+ * between hairlines and the quote builder. Photos left and details right from 900px up; stacked on phones. Without JavaScript the details show the default price and the contact route.
  */
 export function CatalogItemView({
   view,
@@ -31,6 +34,17 @@ export function CatalogItemView({
   const facts = factsOf(view, settings);
   const eyebrow = facts[0]?.labels[0];
   const price = cardPrice(view, pricing);
+  const range = materialsRangeOf(view, pricing);
+  // Without JavaScript the box shows the default selection: each group's first offered choice and the smallest party.
+  const defaults = Object.fromEntries(
+    view.options.flatMap((id) => {
+      const group = pricing.groups.find((candidate) => candidate.id === id);
+      const first = group === undefined ? undefined : offeredChoices(group, pricing, view.slug)[0];
+      return first === undefined ? [] : [[id, first.id]];
+    }),
+  );
+  const final = itemizedPrice(priceItemOf(view), pricing, { options: defaults }, view.slug);
+  const itemized = final.ok ? final.result : null;
   const bookHref = bookingItemHref(view.slug);
   return (
     <article className="hl-item relative overflow-x-clip pb-16 pt-10 md:pb-24 md:pt-14">
@@ -60,7 +74,7 @@ export function CatalogItemView({
             <p className="mt-6 max-w-narrow text-body">
               <Text>{view.description}</Text>
             </p>
-            {facts.length > 0 ? (
+            {facts.length > 0 || range !== null ? (
               <dl className="mt-8 border-t border-hairline">
                 {facts.map((fact) => (
                   <div
@@ -73,6 +87,16 @@ export function CatalogItemView({
                     <dd className="text-list">{fact.labels.join(", ")}</dd>
                   </div>
                 ))}
+                {range !== null ? (
+                  <div className="flex items-baseline justify-between gap-x-4 border-b border-hairline py-3">
+                    <dt className="font-ui text-label font-medium text-ink-2">
+                      {catalogWords.rangeFact}
+                    </dt>
+                    <dd className="text-list tabular-nums">
+                      {formatWholeRange(range, pricing.currency)}
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
             ) : null}
             <div className="mt-10">
@@ -95,12 +119,19 @@ export function CatalogItemView({
               <noscript>
                 <div className="rounded-panel bg-white p-6 shadow-card md:p-9">
                   <p className="font-ui text-label font-medium text-ink-2">
-                    {catalogWords.quote.estimateLabel}
+                    {catalogWords.price.heading}
                   </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <p className="font-ui text-h3 font-bold">{price.text}</p>
-                    {price.isEstimate ? <EstimateTag /> : null}
-                  </div>
+                  {itemized !== null ? (
+                    <ItemizedPrice
+                      result={itemized}
+                      currency={pricing.currency}
+                      className="mt-2"
+                    />
+                  ) : (
+                    <p className="mt-2 font-ui text-h3 font-bold">
+                      {price.text}
+                    </p>
+                  )}
                   <p className="mt-3 max-w-narrow text-small text-ink-2">
                     {pricing.note}
                   </p>

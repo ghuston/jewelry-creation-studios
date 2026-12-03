@@ -1,5 +1,6 @@
 // A catalog item as the pieces of the page read it, and the lines every card and item page shows. Pure (no React), so the
 // server blocks, the client builder and the tests share it. The item was checked at build time (lib/site-content.ts).
+import { materialsRange } from "../../catalog/final-price.ts";
 import { defaultRange, formatRange } from "../../catalog/price.ts";
 import type { CatalogSettings, PriceItem, PricingTable } from "../../catalog/schema.ts";
 import type { LoadedItem } from "../../collections/schema.ts";
@@ -15,6 +16,7 @@ export type ItemView = {
   options: string[];
   perPerson: boolean;
   filters: Record<string, string[]>;
+  carats: number | null;
   draft: boolean;
 };
 
@@ -29,6 +31,7 @@ export function itemView(item: LoadedItem): ItemView {
     options: Array.isArray(data["options"]) ? (data["options"] as string[]) : [],
     perPerson: data["perPerson"] === true,
     filters: (data["filters"] as Record<string, string[]> | undefined) ?? {},
+    carats: typeof data["carats"] === "number" ? data["carats"] : null,
     draft: item.status === "draft",
   };
 }
@@ -36,10 +39,20 @@ export function itemView(item: LoadedItem): ItemView {
 /** What the price function needs of an item. */
 export const priceItemOf = (view: ItemView): PriceItem => ({ price: view.price, options: view.options, perPerson: view.perPerson });
 
-/** The words of a range: the catalog's own wording for "About", "to" and "Price on request". */
-export const rangeWords = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest } as const;
+/** The words of a range: the catalog's own wording for "to" and "Price on request". */
+export const rangeWords = { to: catalogWords.to, onRequest: catalogWords.onRequest } as const;
 
-/** The price a card shows: the first choices and the smallest party, as "About $2,100", "$1,200 to $1,800" or "Price on request". */
+/**
+ * The lowest and highest materials across a piece's own amounts, in whole dollars, or null when the piece has none (so a
+ * piece without a final price never shows "$0").
+ */
+export function materialsRangeOf(view: ItemView, pricing: PricingTable): { low: number; high: number } | null {
+  const all = pricing.amounts ?? {};
+  const amounts = Object.hasOwn(all, view.slug) ? (all[view.slug] ?? {}) : {};
+  return Object.keys(amounts).length === 0 ? null : materialsRange(amounts);
+}
+
+/** The price a card shows: the first choices and the smallest party, as "$2,100", "$1,200 to $1,800" or "Price on request". */
 export function cardPrice(view: ItemView, pricing: PricingTable): { text: string; isEstimate: boolean } {
   const range = defaultRange(priceItemOf(view), pricing, view.slug);
   return { text: formatRange(range, pricing.currency, rangeWords), isEstimate: range.kind === "range" };

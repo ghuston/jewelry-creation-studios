@@ -42,6 +42,9 @@ async function open(page: Page) {
   return page.locator(BLOCK);
 }
 
+/** A real design with amounts, so its page shows the itemized price (the example catalog has none). */
+const pricedItemRoute = "/designs/51591";
+
 test.describe("with JavaScript", () => {
   test("a filter panel opens from the keyboard and Escape closes it and returns focus", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "The row of filter buttons is the desktop layout.");
@@ -137,6 +140,19 @@ test.describe("with JavaScript", () => {
     await page.getByRole("button", { name: "Request this quote" }).click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
     await expectClean(page, `${exampleItemRoute} with the quote form open`);
+  });
+
+  test("a priced piece shows the itemized price in dollars and cents, and changing the metal changes the Total", async ({ page }) => {
+    await page.goto(pricedItemRoute, { waitUntil: "networkidle" });
+    await expectClean(page, pricedItemRoute);
+    const total = page.locator('[aria-live="polite"]').filter({ hasText: catalogWords.price.total });
+    await expect(total).toHaveCount(1);
+    await expect(total).toContainText(/\$[\d,]+\.\d{2}/);
+    await expect(page.getByText(/Estimate|About \$/)).toHaveCount(0);
+    const before = await total.innerText();
+    await page.locator("fieldset", { has: page.getByText("Metal", { exact: true }) }).locator("label").nth(1).click();
+    await expect(total).not.toHaveText(before);
+    await expect(total).toContainText(/\$[\d,]+\.\d{2}/);
   });
 });
 
@@ -336,9 +352,15 @@ test.describe("without JavaScript", () => {
     expect(await page.content()).toContain(catalogWords.noScript);
   });
 
-  test("a piece's page shows its default estimate and the contact link", async ({ page }) => {
-    await page.goto(exampleItemRoute, { waitUntil: "load" });
+  test("a piece's page shows its default itemized price and the contact link", async ({ page }) => {
+    await page.goto(pricedItemRoute, { waitUntil: "load" });
     await expect(page.locator('noscript a[href="/contact"]')).toBeVisible();
-    expect(await page.content()).toContain(catalogWords.quote.noScript);
+    const html = await page.content();
+    expect(html).toContain(catalogWords.quote.noScript);
+    // Playwright's text matching skips <noscript>, so the box is read from the page's own markup.
+    const box = (html.match(/<noscript>[\s\S]*?<\/noscript>/g) ?? []).join(" ");
+    expect(box).toContain(catalogWords.price.total);
+    expect(box).toMatch(/\$[\d,]+\.\d{2}/);
+    expect(box).not.toMatch(/Estimate|About/);
   });
 });

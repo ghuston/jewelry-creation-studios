@@ -222,8 +222,8 @@ test('"Raise 18k gold by 5 percent": one operation, every exact price, and the p
   assert.match(proposed.text, /Pricing table:/);
   assert.match(proposed.text, /Multiplies by:\s+was: 1\.25\s+now: 1\.3125/);
   assert.ok(proposed.text.includes("This changes the price of 3 pieces."), proposed.text);
-  assert.ok(proposed.text.includes("Oval halo ring, with 18k gold: About $2,100 → About $2,205"), proposed.text);
-  assert.ok(proposed.text.includes("Plain band, with 18k gold: About $900 → About $945"), proposed.text);
+  assert.ok(proposed.text.includes("Oval halo ring, with 18k gold: $2,100 → $2,205"), proposed.text);
+  assert.ok(proposed.text.includes("Plain band, with 18k gold: $900 → $945"), proposed.text);
   assert.ok(proposed.text.includes("Stacking ring, with 18k gold: $1,250 to $1,500 → $1,310 to $1,575"), proposed.text);
   assert.ok(!proposed.text.includes("Pearl studs"), "a piece with no metal option does not move");
   const list = String(proposed.data.change_list).trimEnd();
@@ -337,7 +337,7 @@ test('"Hide the price on this piece": the price becomes "ask" and the change lis
 test("a new price range for a piece shows the old and the new estimate", async () => {
   const t = site();
   const proposed = await propose(aiApp(t), "Reprice the pearl studs", [setOn({ item: "catalog/pearl-studs" }, "/price", { low: 300, high: 340 })]);
-  assert.ok(proposed.text.includes("Estimate for the usual choices: About $250 → $300 to $340"), proposed.text);
+  assert.ok(proposed.text.includes("Estimate for the usual choices: $250 → $300 to $340"), proposed.text);
 });
 
 // ---- (e) archive ----
@@ -389,7 +389,7 @@ test("list_collections and get_collection cover the catalog, with each piece's e
   const collection = await ai("get_collection", { collection: "catalog" });
   assert.equal(collection.isError, false, collection.text);
   assert.ok(collection.text.includes(`catalog/oval-halo-ring "Oval halo ring": ${status}, order 1, estimate $1,200 to $1,800`), collection.text);
-  assert.ok(collection.text.includes(`catalog/pearl-studs "Pearl studs": ${status}, order 4, estimate About $250`), collection.text);
+  assert.ok(collection.text.includes(`catalog/pearl-studs "Pearl studs": ${status}, order 4, estimate $250`), collection.text);
 });
 
 test("the tools' schemas accept the catalog and scale_price", async () => {

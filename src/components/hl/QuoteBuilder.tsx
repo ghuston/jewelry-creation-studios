@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { formatRange, offeredChoices, priceRange } from "@/catalog/price";
+import { formatWholeRange, itemizedPrice } from "@/catalog/final-price";
+import { offeredChoices, priceRange } from "@/catalog/price";
 import type { PriceItem, PricingTable } from "@/catalog/schema";
 import { catalogWords } from "@/content/catalog";
 import { providers } from "@/content/providers";
 import type { PublicForm } from "@/forms/schema";
 import { track } from "@/tracking/track";
-import { rangeWords } from "./catalog-data";
 import { FormView, type FormSelection } from "./FormView";
+import { ItemizedPrice } from "./ItemizedPrice";
 import { TextLink } from "./TextLink";
 
 /** What the builder needs of a piece: its slug and name, and what the price function reads. */
@@ -114,10 +115,21 @@ export function QuoteBuilder({
           { options, ...(people === undefined ? {} : { people }) },
           item.slug,
         );
+  const final =
+    item === null
+      ? null
+      : itemizedPrice(
+          item,
+          pricing,
+          { options, ...(people === undefined ? {} : { people }) },
+          item.slug,
+        );
+  const itemized = final !== null && final.ok ? final.result : null;
+  // A piece with no final price keeps its range (whole dollars), else "Price on request".
   const range =
-    priced !== null && priced.ok
-      ? formatRange(priced.result, pricing.currency, rangeWords)
-      : null;
+    priced !== null && priced.ok && priced.result.kind === "range"
+      ? formatWholeRange(priced.result, pricing.currency)
+      : catalogWords.onRequest;
   const selection: FormSelection | null =
     item === null
       ? null
@@ -300,24 +312,25 @@ export function QuoteBuilder({
           </div>
 
           <div className="mt-8 border-t border-hairline pt-6">
-            <p
-              aria-hidden="true"
-              className="font-ui text-label font-medium text-ink-2"
-            >
-              {catalogWords.quote.estimateLabel}
+            <p className="font-ui text-label font-medium text-ink-2">
+              {catalogWords.price.heading}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            {itemized !== null ? (
+              <ItemizedPrice
+                result={itemized}
+                currency={pricing.currency}
+                live
+                className="mt-2"
+              />
+            ) : (
               <p
                 aria-live="polite"
                 aria-atomic="true"
-                className="font-ui text-h3 font-bold"
+                className="mt-2 font-ui text-h3 font-bold"
               >
-                <span className="sr-only">
-                  {catalogWords.quote.estimateSpoken}{" "}
-                </span>
-                {range ?? catalogWords.onRequest}
+                {range}
               </p>
-            </div>
+            )}
             <p className="mt-3 max-w-narrow text-small text-ink-2">
               {pricing.note}
             </p>
@@ -383,13 +396,16 @@ export function QuoteBuilder({
                       <dd>{people}</dd>
                     </div>
                   ) : null}
-                  <div className="flex flex-wrap gap-x-2">
-                    <dt className="font-medium">
-                      {catalogWords.quote.estimateLabel}:
-                    </dt>
-                    <dd>{range ?? catalogWords.onRequest}</dd>
-                  </div>
                 </dl>
+                {itemized !== null ? (
+                  <ItemizedPrice
+                    result={itemized}
+                    currency={pricing.currency}
+                    className="mt-4"
+                  />
+                ) : (
+                  <p className="mt-4 font-ui font-bold">{range}</p>
+                )}
                 {sent ? null : (
                   <button
                     type="button"
@@ -417,7 +433,7 @@ export function QuoteBuilder({
           ) : null}
         </>
       ) : (
-        // Before a piece is chosen the panel still says what it does and that every figure is an estimate.
+        // Before a piece is chosen the panel still says what it does.
         <div className="border-t border-hairline pt-6">
           <p className="font-voice text-h3 italic leading-snug text-ink">{catalogWords.quote.pickToSee(itemWord.singular)}</p>
           <p className="mt-3 max-w-narrow text-small text-ink-2">{pricing.note}</p>

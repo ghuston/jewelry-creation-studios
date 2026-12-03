@@ -124,7 +124,7 @@ function statusChange(kind: string, slug: string, from: string, to: string): str
   return `Status: archive. It leaves the site (it was ${where}). Nothing is deleted; it can be brought back.`;
 }
 
-const RANGE_WORDS = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest };
+const RANGE_WORDS = { to: catalogWords.to, onRequest: catalogWords.onRequest };
 type ItemPrice = { low: number; high: number } | "ask";
 
 /** The range an item's card shows (first choices, smallest party), as the owner reads it. */

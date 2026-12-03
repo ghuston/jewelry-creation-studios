@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { exampleCatalog } from "../catalog/example.ts";
-import { cardPrice, factsOf, itemView, pricingForItems, quietFacts } from "../components/hl/catalog-data.ts";
+import { readFileSync } from "node:fs";
+import type { PricingTable } from "../catalog/schema.ts";
+import { cardPrice, factsOf, itemView, materialsRangeOf, pricingForItems, quietFacts } from "../components/hl/catalog-data.ts";
 
 const { settings, pricing, items } = exampleCatalog;
 const first = items[0]!;
@@ -10,7 +12,7 @@ describe("the catalog's card and item lines", () => {
   it("a card shows the default range with the first choices and says whether it is an estimate", () => {
     const price = cardPrice(itemView(first), pricing);
     assert.equal(price.isEstimate, true);
-    assert.match(price.text, /^\$[\d,]+ to \$[\d,]+$|^About \$[\d,]+$/);
+    assert.match(price.text, /^\$[\d,]+ to \$[\d,]+$|^\$[\d,]+$/);
   });
   it("a piece whose price is left to ask about shows the on-request words and no estimate tag", () => {
     const ask = items.find((item) => item.data["price"] === "ask");
@@ -22,6 +24,29 @@ describe("the catalog's card and item lines", () => {
     assert.equal(facts[0]?.name, "Type");
     assert.deepEqual(facts[0]?.labels, ["Jugs"]);
     assert.equal(quietFacts(itemView(first), settings, 2).split(", ").length, 2);
+  });
+});
+
+describe("the materials range of a piece", () => {
+  const read = (path: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as Record<string, unknown>;
+  const real = read("../content/pricing.json") as unknown as PricingTable;
+  const piece = (slug: string) => itemView({ kind: "catalog", slug, status: "live", data: read(`../content/collections/catalog/${slug}.json`) });
+  it("is the cheapest to the dearest combination of a piece's own amounts", () => {
+    assert.deepEqual(materialsRangeOf(piece("51591"), real), { low: 408, high: 4588 });
+  });
+  it("covers only the groups the piece has amounts for (d-32 is metal only)", () => {
+    const view = piece("d-32");
+    assert.deepEqual(Object.keys(real.amounts?.["d-32"] ?? {}), ["metal"]);
+    const range = materialsRangeOf(view, real);
+    assert.ok(range !== null && range.low <= range.high);
+  });
+  it("is null for a piece with no amounts, so no $0 is shown", () => {
+    assert.equal(materialsRangeOf(itemView(first), pricing), null);
+    assert.equal(materialsRangeOf(piece("51591"), pricingForItems(real, [])), null);
+  });
+  it("carries the carats, or null", () => {
+    assert.equal(piece("51591").carats, 1.01);
+    assert.equal(itemView(first).carats, null);
   });
 });
 

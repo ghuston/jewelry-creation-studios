@@ -13,10 +13,7 @@ const SIZES = {
 
 const FOCUS = { center: "object-center", top: "object-top", bottom: "object-bottom", left: "object-left", right: "object-right" } as const;
 
-/** The small word beside an estimate, and the tag a draft carries outside production. */
-export function EstimateTag() {
-  return <span className="rounded-pill border border-ink-2 px-2.5 py-1 font-ui text-tag font-medium text-ink-2">{catalogWords.estimateTag}</span>;
-}
+/** The tag a draft carries outside production. */
 export function CatalogDraftTag() {
   return <span className="rounded-pill border border-rust px-2.5 py-1 text-tag font-medium text-rust">{catalogWords.draftTag}</span>;
 }
@@ -88,7 +85,6 @@ export function CatalogCard({ view, href, settings, pricing, variant, index, eag
       {facts ? <p className="mt-1 text-list text-ink-2">{facts}</p> : null}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-list text-ink-2">
         <span>{price.text}</span>
-        {price.isEstimate ? <EstimateTag /> : null}
         {view.draft ? <CatalogDraftTag /> : null}
       </p>
     </li>
