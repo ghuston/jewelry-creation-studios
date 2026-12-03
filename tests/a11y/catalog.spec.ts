@@ -2,8 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { matchingPositions, selectedOf, type CardValues } from "../../src/blocks/catalog-filtering";
 import { exampleCatalog } from "../../src/catalog/example";
+import { formatWholeRange, materialsRange, type ItemAmounts } from "../../src/catalog/final-price";
 import { cardPathFor } from "../../src/catalog/schema";
 import { catalogWords } from "../../src/content/catalog";
+import pricing from "../../src/content/pricing.json";
 import { exampleItemRoute, showcaseItemRoutes } from "../../src/lib/routes";
 
 // The catalog blocks on the block showcase (/blocks, which shows both variants with the 60 example pieces) and a piece's
@@ -41,6 +43,9 @@ async function open(page: Page) {
   await page.goto("/blocks", { waitUntil: "networkidle" });
   return page.locator(BLOCK);
 }
+
+/** A real design with amounts, so its page shows the itemized price (the example catalog has none). */
+const pricedItemRoute = "/designs/51591";
 
 test.describe("with JavaScript", () => {
   test("a filter panel opens from the keyboard and Escape closes it and returns focus", async ({ page }, testInfo) => {
@@ -137,6 +142,65 @@ test.describe("with JavaScript", () => {
     await page.getByRole("button", { name: "Request this quote" }).click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
     await expectClean(page, `${exampleItemRoute} with the quote form open`);
+  });
+
+  test("the block showcase has no option filters, because its pieces have no amounts", async ({ page }) => {
+    const block = await open(page);
+    const names = await block.getByRole("button", { name: /^(Type|Glaze|Size|Metal|Stone type)/ }).allInnerTexts();
+    expect(names.some((name) => /^(Metal|Stone type)/.test(name))).toBe(false);
+    expect(await block.getByRole("button", { name: /^Size/ }).count()).toBeLessThanOrEqual(1);
+  });
+
+  test("the designs page sorts by price and keeps the order and the address in step", async ({ page }) => {
+    await page.goto("/designs", { waitUntil: "networkidle" });
+    const grid = page.locator("[data-catalog-grid]");
+    const sort = page.getByRole("combobox", { name: catalogWords.sort.label });
+    await expect(sort).toBeVisible();
+    await sort.selectOption({ label: catalogWords.sort["price-low"] });
+    await expect(page).toHaveURL(/[?&]sort=price-low/);
+    // The cheapest materials first: the lowest of each group, summed, never goes down along the page.
+    const lows = await grid.locator("[data-card]:not([hidden])").evaluateAll((cards) =>
+      cards.map((card) => {
+        const text = card.getAttribute("data-amounts") ?? "";
+        if (text === "") return null;
+        return text.split(";").reduce((sum, group) => sum + Math.min(...(group.split("=")[1] ?? "").split(",").map((entry) => Number(entry.split(":")[1]))), 0);
+      }),
+    );
+    const known = lows.filter((value): value is number => value !== null);
+    expect(known.length).toBeGreaterThan(1);
+    expect(known).toEqual([...known].sort((a, b) => a - b));
+    await sort.selectOption({ label: catalogWords.sort.featured });
+    await expect(page).not.toHaveURL(/sort=/);
+    await expectClean(page, "/designs sorted", "[data-catalog-grid], .hl-catalog-bar");
+  });
+
+  test("a Stone type choice hides designs without stones and changes the prices shown", async ({ page }) => {
+    await page.goto("/designs?stones=natural-diamonds", { waitUntil: "networkidle" });
+    const grid = page.locator("[data-catalog-grid]");
+    const visible = await grid.locator("[data-card]:not([hidden])").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-amounts") ?? ""));
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.every((text) => text.includes("stones="))).toBe(true);
+    expect(await grid.locator("[data-card]").count()).toBeGreaterThan(visible.length);
+    // Design 51591: its price follows the stones chosen, and the server's text returns when the choice is cleared.
+    const price = grid.locator("[data-card]").filter({ has: page.locator('a[href$="/designs/51591"]') }).locator("[data-price]");
+    const amounts = (pricing.amounts as unknown as Record<string, ItemAmounts>)["51591"] ?? {};
+    const money = (range: { low: number; high: number } | null) => formatWholeRange(range ?? { low: 0, high: 0 }, pricing.currency, catalogWords.to);
+    await expect(price).toHaveText(money(materialsRange(amounts, { stones: ["natural-diamonds"] })));
+    await page.getByRole("button", { name: catalogWords.clearAll }).click();
+    await expect(price).toHaveText(money(materialsRange(amounts)));
+  });
+
+  test("a priced piece shows the itemized price in dollars and cents, and changing the metal changes the Total", async ({ page }) => {
+    await page.goto(pricedItemRoute, { waitUntil: "networkidle" });
+    await expectClean(page, pricedItemRoute);
+    const total = page.locator('[aria-live="polite"]').filter({ hasText: catalogWords.price.total });
+    await expect(total).toHaveCount(1);
+    await expect(total).toContainText(/\$[\d,]+\.\d{2}/);
+    await expect(page.getByText(/Estimate|About \$/)).toHaveCount(0);
+    const before = await total.innerText();
+    await page.locator("fieldset", { has: page.getByText("Metal", { exact: true }) }).locator("label").nth(1).click();
+    await expect(total).not.toHaveText(before);
+    await expect(total).toContainText(/\$[\d,]+\.\d{2}/);
   });
 });
 
@@ -336,9 +400,15 @@ test.describe("without JavaScript", () => {
     expect(await page.content()).toContain(catalogWords.noScript);
   });
 
-  test("a piece's page shows its default estimate and the contact link", async ({ page }) => {
-    await page.goto(exampleItemRoute, { waitUntil: "load" });
+  test("a piece's page shows its default itemized price and the contact link", async ({ page }) => {
+    await page.goto(pricedItemRoute, { waitUntil: "load" });
     await expect(page.locator('noscript a[href="/contact"]')).toBeVisible();
-    expect(await page.content()).toContain(catalogWords.quote.noScript);
+    const html = await page.content();
+    expect(html).toContain(catalogWords.quote.noScript);
+    // Playwright's text matching skips <noscript>, so the box is read from the page's own markup.
+    const box = (html.match(/<noscript>[\s\S]*?<\/noscript>/g) ?? []).join(" ");
+    expect(box).toContain(catalogWords.price.total);
+    expect(box).toMatch(/\$[\d,]+\.\d{2}/);
+    expect(box).not.toMatch(/Estimate|About/);
   });
 });

@@ -32,9 +32,9 @@ export interface Impact {
 }
 
 const NOT_OFFERED = "not offered";
-const WORDS = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest };
+const WORDS = { to: catalogWords.to, onRequest: catalogWords.onRequest };
 
-/** The range a selection shows under a table: "$1,200 to $1,800", "About $2,100", "Price on request", or "not offered" for a selection the table refuses. */
+/** The range a selection shows under a table: "$1,200 to $1,800", "$2,100", "Price on request", or "not offered" for a selection the table refuses. */
 export function rangeText(item: PriceItem, pricing: PricingTable, selection: Selection, slug: string): string {
   const priced = priceRange(item, pricing, selection, slug);
   return priced.ok ? formatRange(priced.result, pricing.currency, WORDS) : NOT_OFFERED;

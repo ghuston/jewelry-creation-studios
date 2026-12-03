@@ -124,7 +124,7 @@ function statusChange(kind: string, slug: string, from: string, to: string): str
   return `Status: archive. It leaves the site (it was ${where}). Nothing is deleted; it can be brought back.`;
 }
 
-const RANGE_WORDS = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest };
+const RANGE_WORDS = { to: catalogWords.to, onRequest: catalogWords.onRequest };
 type ItemPrice = { low: number; high: number } | "ask";
 
 /** The range an item's card shows (first choices, smallest party), as the owner reads it. */
@@ -367,6 +367,7 @@ const CATALOG_FIELDS: Field = {
         },
       },
     },
+    budgets: { kind: "list", label: "Budgets", min: 0, max: 6, of: text("Budget limit") },
   },
 };
 
@@ -377,7 +378,8 @@ const PRICING_FIELDS: Field = {
     currency: text("Currency"),
     rounding: text("Rounds to"),
     spread: text("Spread (percent)"),
-    note: text("Note shown with every estimate"),
+    note: text("Note shown with every price"),
+    taxRate: text("Sales tax rate (%)"),
     groups: {
       kind: "list",
       label: "Option groups",
@@ -430,7 +432,7 @@ const giftCardsSection = (old: Record<string, unknown>, now: Record<string, unkn
 const catalogSection = (old: Record<string, unknown>, now: Record<string, unknown>, ctx: Ctx): string => {
   const entries: Entry[] = [];
   diffValue(old, now, CATALOG_FIELDS, [], entries, ctx);
-  return ["Catalog settings (filters and the word for a piece):", ...render(entries)].join("\n");
+  return ["Catalog settings (filters, budgets and the word for a piece):", ...render(entries)].join("\n");
 };
 
 const pricingSection = (old: Record<string, unknown>, now: Record<string, unknown>, ctx: Ctx): string => {

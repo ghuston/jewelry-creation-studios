@@ -25,6 +25,7 @@
 //     "filters": { "type": "Type", "glaze": "Glaze" },   filter id -> column; values split on ";" and matched to the value's
 //                                                  id or label, ignoring capitals. An unknown value skips the row, unless --add-values
 //     "options": "Options",                   optional column of option group ids (or names) split on ";"
+//     "carats": "Carats",                     optional column: the total carat weight, a number from 0 to 100 with up to 3 decimals; blank = none
 //     "exact": { "metal/18k-gold": "Price 18k" },   "<group>/<choice>" -> column holding a whole price (blank = none)
 //     "amounts": { "size/large": "Add large" },     "<group>/<choice>" -> column holding a whole amount added to the base price
 //                                                  (blank = none, 0 = 0). A group may have exact prices or amounts for a piece, not
@@ -52,7 +53,7 @@ import { unsupportedReason } from "./catalog-images.mjs";
 
 const ITEM_STATUSES = ["draft", "live", "archived"];
 const FOCUS = ["center", "top", "bottom", "left", "right"];
-const MAPPING_KEYS = ["name", "slug", "description", "order", "status", "defaultStatus", "price", "askWord", "perPerson", "filters", "options", "exact", "amounts", "photos"];
+const MAPPING_KEYS = ["name", "slug", "description", "order", "status", "defaultStatus", "price", "askWord", "perPerson", "filters", "options", "carats", "exact", "amounts", "photos"];
 const itemPath = (slug) => `src/content/collections/catalog/${slug}.json`;
 const isRecord = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const norm = (text) => String(text).trim().toLowerCase();
@@ -87,7 +88,7 @@ export function mappingProblems(mapping, headers, settings, pricing) {
     if (mapping[key] === undefined) out.push(`the mapping needs "${key}": the CSV column that holds it.`);
     else column(mapping[key], `"${key}"`);
   }
-  for (const key of ["slug", "order", "status", "perPerson", "options"]) if (mapping[key] !== undefined) column(mapping[key], `"${key}"`);
+  for (const key of ["slug", "order", "status", "perPerson", "options", "carats"]) if (mapping[key] !== undefined) column(mapping[key], `"${key}"`);
   if (mapping.defaultStatus !== undefined && !["draft", "live"].includes(mapping.defaultStatus)) out.push('the mapping\'s "defaultStatus" must be "draft" or "live".');
   if (mapping.askWord !== undefined && (typeof mapping.askWord !== "string" || mapping.askWord.trim() === "")) out.push('the mapping\'s "askWord" must be a word, such as "ask".');
   const price = mapping.price;
@@ -190,6 +191,14 @@ export function readRow({ row, mapping, state, photosDir, addValues, slugTaken, 
     else if (!no(cell)) return fail(`the per-person value "${cell}" must be yes or no`);
   }
 
+  let carats;
+  if (mapping.carats !== undefined && (v[mapping.carats] ?? "") !== "") {
+    const cell = v[mapping.carats].trim();
+    const n = Number(cell);
+    if (!/^\d+(\.\d+)?$/.test(cell) || n > 100 || Math.round(n * 1000) / 1000 !== n) return fail(`the carats "${cell}" must be a number from 0 to 100 with at most 3 decimals`);
+    carats = n;
+  }
+
   const filters = {};
   const addedHere = {};
   for (const [filterId, col] of Object.entries(mapping.filters ?? {})) {
@@ -284,7 +293,7 @@ export function readRow({ row, mapping, state, photosDir, addValues, slugTaken, 
 
   return {
     ok: true,
-    entry: { line: row.line, slug, name, status, description: described, price: price.value, order, perPerson, filters, options, exact, managesExact: Object.keys(mapping.exact ?? {}).length > 0, amounts, managesAmounts: Object.keys(mapping.amounts ?? {}).length > 0, photos, focus, added: addedHere, notes },
+    entry: { line: row.line, slug, name, status, description: described, price: price.value, order, perPerson, filters, options, exact, managesExact: Object.keys(mapping.exact ?? {}).length > 0, amounts, managesAmounts: Object.keys(mapping.amounts ?? {}).length > 0, photos, focus, carats, added: addedHere, notes },
   };
 }
 
@@ -323,6 +332,7 @@ export function itemFileData(entry) {
     ...(Object.keys(entry.filters).length > 0 ? { filters: entry.filters } : {}),
     price: entry.price,
     ...(entry.options.length > 0 ? { options: entry.options } : {}),
+    ...(entry.carats !== undefined ? { carats: entry.carats } : {}),
     ...(entry.perPerson ? { perPerson: true } : {}),
     order: entry.order,
   };

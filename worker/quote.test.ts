@@ -1,13 +1,14 @@
 // Tests for the quote form's Worker half (spec R14 to R16): the Worker reads the site's own /catalog.json, judges the
-// selection, computes the estimate with the shared price function and puts the same lines in the Sheet row, the owner
-// email, the Pipeline message and the visitor's estimate email. `fetch` is mocked and the assets are a fake Fetcher;
+// selection, computes the final price with the shared functions and puts the same lines in the Sheet row, the owner
+// email, the Pipeline message and the visitor's price email. `fetch` is mocked and the assets are a fake Fetcher;
 // nothing leaves the process, and every value is obviously fake.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { buildCatalogData } from "../src/catalog/data.ts";
-import { formatRange, priceRange } from "../src/catalog/price.ts";
-import type { PricingTable, CatalogData, Selection } from "../src/catalog/schema.ts";
+import { formatWholeRange } from "../src/catalog/final-price.ts";
 import { catalogWords } from "../src/content/catalog.ts";
+import { priceRange } from "../src/catalog/price.ts";
+import type { PricingTable, CatalogData, Selection } from "../src/catalog/schema.ts";
 import { buildWorkerConfig, type WorkerSiteConfig } from "./config.ts";
 import { createWorker } from "./contact.ts";
 import type { ContactEnv } from "./env.ts";
@@ -43,7 +44,7 @@ const FORMS = [
       ],
       button: "Send my quote request",
       thanks: "Thanks.",
-      reply: { subject: "Your estimate from Example Co", next: "I will reply within two working days with a firm quote." },
+      reply: { subject: "Your price from Example Co", next: "I will reply within two working days with a firm quote." },
     },
   },
 ];
@@ -52,14 +53,17 @@ const pricing: PricingTable = {
   currency: "USD",
   rounding: 10,
   spread: 10,
-  note: "Estimates only. I confirm the final price after we talk.",
+  note: "Final prices are confirmed when you book.",
+  taxRate: 8.2,
   groups: [
     { id: "metal", name: "Metal", choices: [{ id: "plain", label: "Plain", add: 0 }, { id: "gilded", label: "Gilded", multiply: 1.25 }] },
     { id: "size", name: "Size", choices: [{ id: "small", label: "Small", multiply: 1 }, { id: "large", label: "Large", multiply: 1.5 }] },
+    { id: "karat", name: "Gold", choices: [{ id: "14k-gold", label: "14K gold", add: 0 }, { id: "18k-gold", label: "18K gold", add: 0 }] },
+    { id: "stones", name: "Stones", choices: [{ id: "lab-grown-diamonds", label: "Lab-grown diamonds", add: 0 }, { id: "moissanite", label: "Moissanite", add: 0 }] },
   ],
   perPerson: { label: "Guests", amount: 6, min: 10, max: 300 },
   exact: {},
-  amounts: { "jewel-ring": { metal: { plain: 0, gilded: 1774 }, size: { small: 0, large: 504 } }, "partial-ring": { metal: { plain: 0 } } },
+  amounts: { "jewel-ring": { metal: { plain: 0, gilded: 1774 }, size: { small: 0, large: 504 } }, "partial-ring": { metal: { plain: 0 } }, "diamond-ring": { karat: { "14k-gold": 1715, "18k-gold": 2366 }, stones: { "lab-grown-diamonds": 808, moissanite: 300 } } },
 };
 
 const item = (slug: string, data: Record<string, unknown>) => ({ kind: "catalog" as const, slug, status: "live" as const, data });
@@ -67,6 +71,7 @@ const catalog: CatalogData = buildCatalogData({
   items: [
     item("oval-ring", { name: "Oval ring", price: { low: 1200, high: 1800 }, options: ["metal", "size"], perPerson: false }),
     item("jewel-ring", { name: "Jewel ring", price: { low: 249, high: 249 }, options: ["metal", "size"], perPerson: false }),
+    item("diamond-ring", { name: "Diamond ring", price: { low: 249, high: 249 }, options: ["karat", "stones"], perPerson: false }),
     item("partial-ring", { name: "Partial ring", price: { low: 249, high: 249 }, options: ["metal"], perPerson: false }),
     item("dinner-set", { name: "Dinner set", price: { low: 400, high: 600 }, options: ["metal"], perPerson: true }),
     item("custom-piece", { name: "Custom piece", price: "ask", options: ["metal"], perPerson: false }),
@@ -191,14 +196,21 @@ function submit(body: unknown, cookie?: string): Request {
 const answers = { name: NAME, email: EMAIL, message: "Please quote this.", company_fax: "", turnstileToken: "token-abc" };
 const withSelection = (selection: unknown, extra: Record<string, unknown> = {}) => ({ ...answers, selection, ...extra });
 
-/** What the page itself would show for this selection: the shared function, the table's currency and the interface words. */
-function estimateFor(slug: string, selection: Selection): string {
+/** The fallback line for a piece with no amounts: the range the page shows for the selection, in whole dollars. */
+function priceLineFor(slug: string, selection: Selection = {}): string {
   const entry = catalog.items[slug];
   assert.ok(entry);
   const priced = priceRange(entry, pricing, selection, slug);
-  assert.ok(priced.ok);
-  return formatRange(priced.result, pricing.currency, catalogWords);
+  assert.ok(priced.ok && priced.result.kind === "range");
+  return `Price: ${formatWholeRange(priced.result, pricing.currency, catalogWords.to)}`;
 }
+
+const DIAMOND_LINES = [
+  "Materials (14K gold, Lab-grown diamonds): $2,523.00",
+  "Workshop fee (per ring): $249.00",
+  "Sales tax (8.2%, materials only): $206.89",
+  "Total: $2,978.89",
+];
 
 function rowOf(): string[] {
   const row = called("webhook")[0]?.json?.row;
@@ -225,8 +237,7 @@ describe("a quote request", () => {
     assert.deepEqual(await response.json(), { ok: true });
     assert.deepEqual(assetRequests, [`${ORIGIN}/catalog.json`]);
 
-    const estimate = estimateFor("oval-ring", selection);
-    const lines = ["Piece: Oval ring", "Link: https://example.test/shop/oval-ring", "Metal: Gilded", "Size: Large", `Estimate: ${estimate}`];
+    const lines = ["Piece: Oval ring", "Link: https://example.test/shop/oval-ring", "Metal: Gilded", "Size: Large", priceLineFor("oval-ring", { options: { metal: "gilded", size: "large" } })];
     const cell = rowOf()[4] ?? "";
     assert.ok(cell.startsWith(`${lines.join("\n")}\n`), cell);
     assert.ok(cell.includes("Your name: Ada Lovelace"));
@@ -236,25 +247,38 @@ describe("a quote request", () => {
     assert.ok(notifyOf().text.includes(lines.join("\n")));
 
     assert.deepEqual(estimateOf().to, [EMAIL]);
-    assert.equal(estimateOf().subject, "Your estimate from Example Co");
+    assert.equal(estimateOf().subject, "Your price from Example Co");
     assert.equal(estimateOf().headers["Auto-Submitted"], "auto-replied");
     assert.ok(estimateOf().text.includes(lines.join("\n")));
+    assert.ok(estimateOf().text.startsWith("Here is the price you asked for."));
     assert.ok(estimateOf().text.includes(pricing.note));
+    assert.ok(!estimateOf().text.includes("estimate"));
     assert.ok(estimateOf().text.includes("I will reply within two working days"));
     assert.ok(estimateOf().text.trimEnd().endsWith("Example Co"));
   });
 
-  test("a piece with amounts in two groups: the Worker's sum is in the row and both emails", async () => {
-    const selection = { item: "jewel-ring", options: { metal: "gilded", size: "large" } };
+  test("a piece with amounts: the four itemized lines are in the row and both emails, and nothing says estimate", async () => {
+    const selection = { item: "diamond-ring", options: { karat: "14k-gold", stones: "lab-grown-diamonds" } };
     const response = await sheetWorker.fetch(submit(withSelection(selection)), env());
     assert.equal(response.status, 200);
-    assert.equal(estimateFor("jewel-ring", selection), "$2,270 to $2,780");
-    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) assert.ok(text.includes("Estimate: $2,270 to $2,780"), text);
+    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) {
+      assert.ok(text.includes(DIAMOND_LINES.join("\n")), text);
+      assert.ok(text.includes("Piece: Diamond ring\nLink: https://example.test/shop/diamond-ring\nGold: 14K gold\nStones: Lab-grown diamonds\nMaterials ("), text);
+      assert.deepEqual(text.split("\n").filter((line) => /estimate|about/i.test(line)), [], text);
+      assert.ok(!text.split("\n").some((line) => line.startsWith("Price:")));
+    }
   });
 
-  test("the default selection of a piece with amounts is priced from the first choices", async () => {
-    await sheetWorker.fetch(submit(withSelection({ item: "jewel-ring" })), env());
-    assert.ok((rowOf()[4] ?? "").includes("Estimate: $220 to $280"));
+  test("another choice changes the figures with the Worker's own sums", async () => {
+    await sheetWorker.fetch(submit(withSelection({ item: "diamond-ring", options: { karat: "18k-gold", stones: "lab-grown-diamonds" } })), env());
+    const cell = rowOf()[4] ?? "";
+    assert.ok(cell.includes("Materials (18K gold, Lab-grown diamonds): $3,174.00\nWorkshop fee (per ring): $249.00\nSales tax (8.2%, materials only): $260.27\nTotal: $3,683.27"), cell);
+  });
+
+  test("a piece with amounts in two groups (multiplier groups too) is itemized from its amounts", async () => {
+    await sheetWorker.fetch(submit(withSelection({ item: "jewel-ring", options: { metal: "gilded", size: "large" } })), env());
+    const cell = rowOf()[4] ?? "";
+    assert.ok(cell.includes("Materials (Gilded, Large): $2,278.00\nWorkshop fee (per ring): $249.00\nSales tax (8.2%, materials only): $186.80\nTotal: $2,713.80"), cell);
   });
 
   test("the visitor email holds no visitor input at all", async () => {
@@ -269,26 +293,25 @@ describe("a quote request", () => {
     const response = await sheetWorker.fetch(submit(withSelection(selection)), env());
     assert.equal(response.status, 200);
     const cell = rowOf()[4] ?? "";
-    assert.ok(cell.includes("Metal: Plain\nGuests: 40\nEstimate: "), cell);
-    assert.ok(cell.includes(`Estimate: ${estimateFor("dinner-set", selection)}`));
+    assert.ok(cell.includes(`Metal: Plain\nGuests: 40\n${priceLineFor("dinner-set", selection)}`), cell);
   });
 
   test("an item whose price is on request reads Price on request everywhere", async () => {
     const response = await sheetWorker.fetch(submit(withSelection({ item: "custom-piece" })), env());
     assert.equal(response.status, 200);
-    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) assert.ok(text.includes("Estimate: Price on request"), text);
+    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) assert.ok(text.split("\n").includes("Price on request"), text);
   });
 
-  test("a preview sends the estimate to the site's own address, named in the subject", async () => {
+  test("a preview sends the price email to the site's own address, named in the subject", async () => {
     const response = await sheetWorker.fetch(submit(withSelection({ item: "oval-ring" })), env({ SITE_ENV: "preview" }));
     assert.equal(response.status, 200);
     assert.deepEqual(estimateOf().to, ["hello@example.test"]);
-    assert.equal(estimateOf().subject, `[Preview → would go to ${EMAIL}] Your estimate from Example Co`);
+    assert.equal(estimateOf().subject, `[Preview → would go to ${EMAIL}] Your price from Example Co`);
     assert.ok(notifyOf().subject.startsWith("[Preview] New quote request: Oval ring"));
     assert.equal(called("webhook")[0]?.json?.tab, "Forms preview");
   });
 
-  test("an estimate email that does not send still answers ok, with delivered false", async () => {
+  test("a price email that does not send still answers ok, with delivered false", async () => {
     estimateStatus = 400;
     const response = await sheetWorker.fetch(submit(withSelection({ item: "oval-ring" })), env());
     assert.equal(response.status, 200);
@@ -422,7 +445,7 @@ describe("fail closed when the price source is not there", () => {
   });
 });
 
-describe("one estimate, everywhere, with the lead source", () => {
+describe("one price, everywhere, with the lead source", () => {
   async function cookieAfterTaggedVisit(): Promise<string> {
     const landing = await sheetWorker.fetch(visit(), env());
     const setCookie = landing.headers.get("set-cookie");
@@ -431,13 +454,13 @@ describe("one estimate, everywhere, with the lead source", () => {
     return (setCookie.split(";")[0] ?? "").trim();
   }
 
-  test("the Sheet row, the owner email and the visitor email carry the same Estimate line, and the source", async () => {
+  test("the Sheet row, the owner email and the visitor email carry the same Price line, and the source", async () => {
     const cookie = await cookieAfterTaggedVisit();
     const selection = { item: "oval-ring", options: { metal: "gilded" } };
     const response = await sheetWorker.fetch(submit(withSelection(selection), `theme=dark; ${cookie}`), env());
     assert.equal(response.status, 200);
 
-    const expected = `Estimate: ${estimateFor("oval-ring", selection)}`;
+    const expected = priceLineFor("oval-ring", selection);
     const row = rowOf();
     assert.ok((row[4] ?? "").split("\n").includes(expected));
     assert.ok(notifyOf().text.split("\n").includes(expected));
@@ -454,7 +477,7 @@ describe("one estimate, everywhere, with the lead source", () => {
     assert.equal(response.status, 200);
     assert.equal(called("webhook").length, 0);
 
-    const expected = `Estimate: ${estimateFor("dinner-set", selection)}`;
+    const expected = priceLineFor("dinner-set", selection);
     const posted = called("intake")[0]?.json as { message: string; source?: string; attribution?: Record<string, unknown> };
     assert.ok(posted.message.startsWith("Form: Quote request\n\nPiece: Dinner set\nLink: https://example.test/shop/dinner-set\nMetal: Gilded\nGuests: 25\n"), posted.message);
     assert.ok(posted.message.split("\n").includes(expected));

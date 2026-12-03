@@ -34,7 +34,7 @@ export function buildFixture(n) {
   if (!Number.isInteger(n) || n < 0 || n > 9999) throw new Error("n must be a whole number from 0 to 9999");
   const settings = exampleCatalog.settings;
   const glazes = pick(settings, "glaze");
-  const sizes = pick(settings, "size");
+  const sizes = pick(settings, "piece-size");
   const finishes = pick(settings, "finish");
   const collections = pick(settings, "collection");
   const made = pick(settings, "made");
@@ -55,7 +55,7 @@ export function buildFixture(n) {
       filters: {
         type: [type.id],
         glaze: [glaze],
-        size: [sizes[i % sizes.length]],
+        "piece-size": [sizes[i % sizes.length]],
         finish: [finishes[i % finishes.length]],
         collection: [collections[(i + 1) % collections.length]],
         made: [made[i % made.length]],

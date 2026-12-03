@@ -24,6 +24,17 @@ describe("validateCatalogSettings", () => {
     assert.deepEqual(validateCatalogSettings(settings()), []);
     assert.deepEqual(validateCatalogSettings({ itemWord: { singular: "piece", plural: "pieces" }, filters: [] }), []);
   });
+  test("budgets: 1 to 6 ascending whole numbers", () => {
+    assert.deepEqual(validateCatalogSettings({ ...settings(), budgets: [500, 1000, 2000] }), []);
+    has(validateCatalogSettings({ ...settings(), budgets: [1000, 500] }), "ascending");
+    has(validateCatalogSettings({ ...settings(), budgets: [500, 500] }), "ascending");
+    has(validateCatalogSettings({ ...settings(), budgets: [0] }), "whole number");
+    has(validateCatalogSettings({ ...settings(), budgets: [1_000_001] }), "whole number");
+    has(validateCatalogSettings({ ...settings(), budgets: [1.5] }), "whole number");
+    has(validateCatalogSettings({ ...settings(), budgets: [] }), "1 to 6");
+    has(validateCatalogSettings({ ...settings(), budgets: [1, 2, 3, 4, 5, 6, 7] }), "1 to 6");
+    has(validateCatalogSettings({ ...settings(), budgets: "500" }), "must be a list");
+  });
   test("names the file in every sentence", () => {
     for (const line of validateCatalogSettings({ itemWord: {}, filters: 3, extra: 1 })) assert.ok(line.startsWith("src/content/catalog.json"), line);
   });
@@ -52,6 +63,10 @@ describe("validatePricing", () => {
   test("a good table and the empty template pass", () => {
     assert.deepEqual(validatePricing(pricing()), []);
     assert.deepEqual(validatePricing({ currency: "USD", rounding: 10, spread: 0, note: "n", groups: [], perPerson: null, exact: {} }), []);
+  });
+  test("taxRate is a percent from 0 to 25 with at most 3 decimals", () => {
+    assert.deepEqual(validatePricing({ ...pricing(), taxRate: 8.2 }), []);
+    for (const bad of [-1, 30, 8.2345, "8"]) has(validatePricing({ ...pricing(), taxRate: bad }), '"taxRate"');
   });
   test("scalar limits", () => {
     has(validatePricing({ ...pricing(), currency: "JPY" }), '"currency" must be one of');
@@ -108,6 +123,16 @@ const links = (over: Partial<Parameters<typeof validateCatalogLinks>[0]> = {}) =
 
 describe("validateCatalogLinks", () => {
   test("a joined set passes", () => assert.deepEqual(links(), []));
+  test("a filter id may not equal a pricing group id", () => {
+    const clash = { ...settings(), filters: [{ id: "metal", name: "Metal", values: [{ id: "a", label: "A" }] }] };
+    has(links({ settings: clash }), 'the filter id "metal" is also an option group id');
+  });
+  test("the filter ids budget and sort are reserved", () => {
+    for (const id of ["budget", "sort"]) {
+      const clash = { ...settings(), filters: [{ id, name: "X", values: [{ id: "a", label: "A" }] }] };
+      has(links({ settings: clash }), `the filter id "${id}" is reserved`);
+    }
+  });
   test("an item names a filter or value that is gone, and a live item says it cannot lose it", () => {
     const out = links({ items: [item("ring", { filters: { glaze: ["moss"], size: ["small"] } })] });
     has(out, 'src/content/collections/catalog/ring.json: "moss" is not a value of the filter "glaze"');

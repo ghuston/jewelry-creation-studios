@@ -28,11 +28,8 @@
       "wedding-bands",
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "no-stones"
-    ],
-    "price-range": [
-      "1250-to-2000"
     ]
   },
   "price": {
@@ -42,5 +39,6 @@
   "options": [
     "metal"
   ],
+  "carats": 0,
   "order": 1030
 }

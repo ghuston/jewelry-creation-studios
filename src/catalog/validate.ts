@@ -10,9 +10,11 @@ import {
   FILTER_LABEL_MAX,
   FILTER_NAME_MAX,
   GROUP_NAME_MAX,
+  BUDGET_MAX,
   ID_RE,
   ITEM_WORD_MAX,
   MAX_CHOICES,
+  MAX_BUDGETS,
   MAX_FILTERS,
   MAX_FILTER_VALUES,
   MAX_GROUPS,
@@ -54,12 +56,15 @@ function checkId(value: unknown, what: string, where: string, seen: Set<string>,
   seen.add(value);
 }
 
+/** Ids the catalog's own controls use in the page address, so a site filter cannot take them. */
+const RESERVED_FILTER_IDS: readonly string[] = ["budget", "sort"];
+
 /** Why `catalog.json` is not acceptable: the item word and the filters. */
 export function validateCatalogSettings(data: unknown): string[] {
   const where = CATALOG_SETTINGS_PATH;
   if (!isRecord(data)) return [`${where}: the file must be an object with "itemWord" and "filters".`];
   const out: string[] = [];
-  checkKeys(data, ["itemWord", "filters"], "a catalog", where, out);
+  checkKeys(data, ["itemWord", "filters", "budgets"], "a catalog", where, out);
 
   const word = data["itemWord"];
   if (word === undefined) out.push(`${where}: "itemWord" is missing.`);
@@ -97,6 +102,16 @@ export function validateCatalogSettings(data: unknown): string[] {
       });
     });
   }
+
+  const budgets = data["budgets"];
+  if (budgets !== undefined) {
+    if (!Array.isArray(budgets)) out.push(`${where}: "budgets" must be a list of whole amounts.`);
+    else {
+      if (budgets.length < 1 || budgets.length > MAX_BUDGETS) out.push(`${where}: "budgets" has ${budgets.length} amounts; it takes 1 to ${MAX_BUDGETS}.`);
+      if (budgets.some((b) => !isWhole(b, 1, BUDGET_MAX))) out.push(`${where}: every "budgets" amount must be a whole number from 1 to ${BUDGET_MAX}.`);
+      else if (budgets.some((b, i) => i > 0 && (b as number) <= (budgets[i - 1] as number))) out.push(`${where}: "budgets" must go in ascending order, each larger than the one before.`);
+    }
+  }
   return out;
 }
 
@@ -111,12 +126,16 @@ export function validatePricing(data: unknown): string[] {
   const where = PRICING_PATH;
   if (!isRecord(data)) return [`${where}: the file must be an object with "currency", "rounding", "spread", "note", "groups", "perPerson" and "exact".`];
   const out: string[] = [];
-  checkKeys(data, ["currency", "rounding", "spread", "note", "groups", "perPerson", "exact", "amounts"], "a pricing", where, out);
+  checkKeys(data, ["currency", "rounding", "spread", "note", "taxRate", "groups", "perPerson", "exact", "amounts"], "a pricing", where, out);
   for (const key of ["currency", "rounding", "spread", "note", "groups", "perPerson", "exact"]) if (data[key] === undefined) out.push(`${where}: "${key}" is missing.`);
 
   if (data["currency"] !== undefined && !(CURRENCIES as readonly unknown[]).includes(data["currency"])) out.push(`${where}: "currency" must be one of ${CURRENCIES.join(", ")}.`);
   if (data["rounding"] !== undefined && !(ROUNDING_STEPS as readonly unknown[]).includes(data["rounding"])) out.push(`${where}: "rounding" must be one of ${ROUNDING_STEPS.join(", ")}.`);
   if (data["spread"] !== undefined && !isWhole(data["spread"], 0, SPREAD_MAX)) out.push(`${where}: "spread" must be a whole percent from 0 to ${SPREAD_MAX}.`);
+  const tax = data["taxRate"];
+  if (tax !== undefined && (typeof tax !== "number" || !Number.isFinite(tax) || tax < 0 || tax > 25 || decimals(tax) > 3)) {
+    out.push(`${where}: "taxRate" must be a percent from 0 to 25 with at most 3 decimals.`);
+  }
   if (data["note"] !== undefined) checkText(data["note"], 1, NOTE_MAX, '"note"', where, out);
 
   const groups = data["groups"];
@@ -239,6 +258,12 @@ export function validateCatalogLinks(input: { settings: CatalogSettings | null; 
     }
   }
   if (pricing === null) return out;
+  if (settings !== null) {
+    for (const filter of settings.filters) {
+      if (RESERVED_FILTER_IDS.includes(filter.id)) out.push(`${CATALOG_SETTINGS_PATH}: the filter id "${filter.id}" is reserved for the catalog's own ${filter.id} control; use another id.`);
+      if (pricing.groups.some((g) => g.id === filter.id)) out.push(`${CATALOG_SETTINGS_PATH}: the filter id "${filter.id}" is also an option group id in ${PRICING_PATH}; a filter and an option group need different ids.`);
+    }
+  }
 
   for (const item of items) {
     if (item.data["perPerson"] === true && pricing.perPerson === null) out.push(`${itemFile(item.slug)}: "perPerson" is true, but ${PRICING_PATH} has no per-person fee.`);

@@ -2,7 +2,8 @@
   "currency": "USD",
   "rounding": 1,
   "spread": 0,
-  "note": "Your price is the workshop fee plus materials for the metal and stones you choose. Sales tax of 8.3% applies to materials. [[Christian to confirm the tax line]]",
+  "taxRate": 8.2,
+  "note": "The workshop fee is an introductory price. Sales tax applies to materials only, never to the workshop fee.",
   "groups": [
     {
       "id": "metal",
@@ -32,7 +33,7 @@
     },
     {
       "id": "stones",
-      "name": "Stones",
+      "name": "Stone type",
       "choices": [
         {
           "id": "lab-grown-diamonds",

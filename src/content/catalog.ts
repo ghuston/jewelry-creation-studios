@@ -1,14 +1,35 @@
 /**
- * The catalog's interface words: the estimate wording, the filter bar, the empty state, the quote builder and the lines of
- * the estimate email. Plain defaults in the owner's first-person voice, like src/content/blog.ts. Piece names, prices and
+ * The catalog's interface words: the price wording, the filter bar, the empty state, the quote builder and the lines of
+ * the price email. Plain defaults in the owner's first-person voice, like src/content/blog.ts. Piece names, prices and
  * filter labels live in the content files. A client wanting other wording edits this module. The email lines carry no
- * greeting and no visitor input: the Worker fills in the piece, choices and estimate from its own figures.
+ * greeting and no visitor input: the Worker fills in the piece, choices and price from its own figures.
  */
 export const catalogWords = {
-  estimateTag: "Estimate",
-  about: "About",
   to: "to",
+  /** The facts row on a piece's page: the materials range, before the workshop fee and tax. */
+  rangeFact: "Price range (before workshop fee and tax)",
+  /** The itemized price: the same four rows on the page, in the summary above the quote form and without JavaScript. */
+  price: {
+    heading: "Your price",
+    materials: (labels: string[]) => `Materials (${labels.join(", ")})`,
+    fee: "Workshop fee (per ring)",
+    tax: (rate: number) => `Sales tax (${rate}%, materials only)`,
+    total: "Total",
+  },
   onRequest: "Price on request",
+  /** The line above the grid. `fee` is the one workshop fee every piece shares, already formatted ("$249"). */
+  materialsNote: (fee: string) => `Prices shown are for materials. The workshop fee (${fee} a ring) and sales tax are added at checkout.`,
+  /** The budget filter's name and its values ("Materials under $500"; the figure is formatted in the site's currency). */
+  budget: { name: "Budget", under: (amount: string) => `Materials under ${amount}` },
+  sort: {
+    label: "Sort by",
+    featured: "Featured",
+    "price-low": "Price: low to high",
+    "price-high": "Price: high to low",
+    carats: "Carat weight: most first",
+  },
+  /** A card's price when none of its metals or stones is among the visitor's choices. */
+  notOffered: "Not in your choices",
   filter: "Filter",
   filters: "Filters",
   clearAll: "Clear all",
@@ -52,23 +73,21 @@ export const catalogWords = {
     choosePiece: (singular: string) => `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`,
     /** The select's first option, the prompt. */
     choosePrompt: (singular: string) => `Choose a ${singular}`,
-    pickToSee: (singular: string) => `Choose a ${singular} to see its estimate.`,
-    estimateLabel: "Estimate",
-    estimateSpoken: "Estimate:",
+    pickToSee: (singular: string) => `Choose a ${singular} to see its price.`,
     peopleHint: (min: number, max: number) => `${min} to ${max}`,
     /** The stepper buttons, named with the field's label in lowercase. */
     decrease: (label: string) => `Fewer ${label}`,
     increase: (label: string) => `More ${label}`,
-    noScript: "To ask for an estimate, write to us from the contact page.",
+    noScript: "To ask about a design, write to us from the contact page.",
     summaryPiece: "Piece",
     formHeading: "Your details",
     changeSelection: "Change my selection",
   },
   email: {
-    intro: "Here is the estimate you asked for.",
+    intro: "Here is the price you asked for.",
     piece: "Piece:",
-    estimate: "Estimate:",
+    /** The line for a piece with no materials amounts: its base price, before materials, the workshop fee and tax are itemized. */
+    price: "Price:",
     link: "Link:",
-    disclaimer: "This is an estimate, not a firm price.",
   },
 } as const;

@@ -98,7 +98,7 @@ function fieldInfo(name: string, field: Field): FieldInfo {
     if (field.min !== undefined) info.min = field.min;
   } else if (field.kind === "action") info.max = field.labelMax;
   else if (field.kind === "choice") info.options = field.options;
-  else if (field.kind === "number") info.note = `a whole number from ${field.min} to ${field.max}`;
+  else if (field.kind === "number") info.note = field.decimals ? `a number from ${field.min} to ${field.max}, up to ${field.decimals} decimals` : `a whole number from ${field.min} to ${field.max}`;
   else if (field.kind === "form") info.note = "the id of a live form (never the contact form)";
   else if (field.kind === "price") info.note = 'a low and a high in whole currency units, or "ask" for price on request';
   else if (field.kind === "filter-values") info.note = "filter ids from catalog.json, each with 1 to 6 of that filter's value ids";

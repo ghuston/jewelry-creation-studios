@@ -61,8 +61,8 @@ export type ListField = FieldBase & Optionality & {
 export type ObjectField = FieldBase & Optionality & { kind: "object"; fields: Fields };
 /** A calendar date written YYYY-MM-DD. */
 export type DateField = FieldBase & Optionality & { kind: "date" };
-/** A whole number from `min` to `max`. */
-export type NumberField = FieldBase & Optionality & { kind: "number"; min: number; max: number };
+/** A whole number from `min` to `max`, or (with `decimals`) a number with at most that many decimals. */
+export type NumberField = FieldBase & Optionality & { kind: "number"; min: number; max: number; decimals?: number };
 /** The id of a live form (src/content/forms/<id>.json) other than the contact form. */
 export type FormRefField = FieldBase & Optionality & { kind: "form" };
 /** A Spotify or Apple Podcasts episode address (the audio allowlist in embeds.ts). */

@@ -23,11 +23,8 @@
     "good-for": [
       "wedding-bands"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "over-2000"
     ]
   },
   "price": {
@@ -38,5 +35,6 @@
     "metal",
     "stones"
   ],
+  "carats": 1.1,
   "order": 2390
 }

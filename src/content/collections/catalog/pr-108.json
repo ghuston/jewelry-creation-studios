@@ -34,11 +34,8 @@
     "good-for": [
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "over-2000"
     ]
   },
   "price": {
@@ -49,5 +46,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.59,
   "order": 1730
 }

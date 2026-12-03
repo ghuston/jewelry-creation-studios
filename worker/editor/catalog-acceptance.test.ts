@@ -19,7 +19,7 @@ const catalogSettings = {
   itemWord: { singular: "piece", plural: "pieces" },
   filters: [
     { id: "type", name: "Type", values: [{ id: "ring", label: "Ring" }, { id: "band", label: "Band" }, { id: "pendant", label: "Pendant" }] },
-    { id: "metal", name: "Metal", values: [{ id: "gold", label: "Gold" }, { id: "platinum", label: "Platinum" }] },
+    { id: "material", name: "Metal", values: [{ id: "gold", label: "Gold" }, { id: "platinum", label: "Platinum" }] },
   ],
 };
 
@@ -52,7 +52,7 @@ const piece = (name: string, order: number, extra: Record<string, unknown> = {})
   name,
   photos: [photo(name.toLowerCase().replace(/ /g, "-"))],
   description: `A ${name.toLowerCase()}, made to order.`,
-  filters: { type: ["ring"], metal: ["gold"] },
+  filters: { type: ["ring"], material: ["gold"] },
   price: { low: 1200, high: 1800 },
   options: ["metal"],
   order,
@@ -61,7 +61,7 @@ const piece = (name: string, order: number, extra: Record<string, unknown> = {})
 
 const pieces: Record<string, Record<string, unknown>> = {
   "oval-halo-ring": piece("Oval halo ring", 1),
-  "plain-band": piece("Plain band", 2, { price: { low: 400, high: 600 }, filters: { type: ["band"], metal: ["gold"] } }),
+  "plain-band": piece("Plain band", 2, { price: { low: 400, high: 600 }, filters: { type: ["band"], material: ["gold"] } }),
   "stacking-ring": piece("Stacking ring", 3, { price: { low: 1000, high: 1200 } }),
   "pearl-studs": piece("Pearl studs", 4, { price: { low: 250, high: 250 }, options: [], filters: { type: ["pendant"] } }),
 };
@@ -137,7 +137,7 @@ test('"Add this piece with the photo I just uploaded": the photo and its card ar
     name: "Emerald pendant",
     photos: [{ src: `upload:${id}`, alt: "A pendant with a green stone on a velvet tray" }],
     description: "A pendant with an emerald, set in gold.",
-    filters: { type: ["pendant"], metal: ["gold"] },
+    filters: { type: ["pendant"], material: ["gold"] },
     price: { low: 800, high: 1000 },
     options: ["metal"],
     order: 5,
@@ -171,7 +171,7 @@ test("an upload used as a piece's second photo gets its card committed too", asy
       { src: `upload:${second}`, alt: "The same pendant seen from the back" },
     ],
     description: "A pendant with an emerald, set in gold.",
-    filters: { type: ["pendant"], metal: ["gold"] },
+    filters: { type: ["pendant"], material: ["gold"] },
     price: { low: 800, high: 1000 },
     options: ["metal"],
     order: 6,
@@ -222,8 +222,8 @@ test('"Raise 18k gold by 5 percent": one operation, every exact price, and the p
   assert.match(proposed.text, /Pricing table:/);
   assert.match(proposed.text, /Multiplies by:\s+was: 1\.25\s+now: 1\.3125/);
   assert.ok(proposed.text.includes("This changes the price of 3 pieces."), proposed.text);
-  assert.ok(proposed.text.includes("Oval halo ring, with 18k gold: About $2,100 → About $2,205"), proposed.text);
-  assert.ok(proposed.text.includes("Plain band, with 18k gold: About $900 → About $945"), proposed.text);
+  assert.ok(proposed.text.includes("Oval halo ring, with 18k gold: $2,100 → $2,205"), proposed.text);
+  assert.ok(proposed.text.includes("Plain band, with 18k gold: $900 → $945"), proposed.text);
   assert.ok(proposed.text.includes("Stacking ring, with 18k gold: $1,250 to $1,500 → $1,310 to $1,575"), proposed.text);
   assert.ok(!proposed.text.includes("Pearl studs"), "a piece with no metal option does not move");
   const list = String(proposed.data.change_list).trimEnd();
@@ -288,7 +288,7 @@ test('"Add a filter called Style with Vintage and Modern": ids are made from the
 
   const { files: committed } = await publishAndMerge(t, ai, proposalId(proposed));
   const settings = JSON.parse(committed["src/content/catalog.json"]) as typeof catalogSettings;
-  assert.deepEqual(settings.filters.map((filter) => filter.id), ["type", "metal", "style"]);
+  assert.deepEqual(settings.filters.map((filter) => filter.id), ["type", "material", "style"]);
   assert.deepEqual(settings.filters[2].values.map((value) => value.id), ["vintage", "modern"]);
   assert.deepEqual(settings.filters[0], catalogSettings.filters[0], "the other filters are untouched");
 });
@@ -299,6 +299,16 @@ test("renaming a filter value's label keeps its id, and a piece that uses the id
   const { files: committed } = await publishAndMerge(t, aiApp(t), proposalId(proposed));
   const settings = JSON.parse(committed["src/content/catalog.json"]) as typeof catalogSettings;
   assert.deepEqual(settings.filters[0].values[1], { id: "band", label: "Wedding band" });
+});
+
+test("changing the budgets is described in the change list and committed", async () => {
+  const t = site();
+  const proposed = await propose(aiApp(t), "Set the budget limits", [setOn({ settings: "catalog" }, "/budgets", [500, 1000, 2000])]);
+  assert.match(proposed.text, /Catalog settings \(filters, budgets and the word for a piece\)/);
+  assert.match(proposed.text, /Budgets/);
+  assert.match(proposed.text, /1000/);
+  const { files: committed } = await publishAndMerge(t, aiApp(t), proposalId(proposed));
+  assert.deepEqual((JSON.parse(committed["src/content/catalog.json"]) as { budgets: number[] }).budgets, [500, 1000, 2000]);
 });
 
 test("removing a filter value a piece uses is refused in the site check's words", async () => {
@@ -327,7 +337,7 @@ test('"Hide the price on this piece": the price becomes "ask" and the change lis
 test("a new price range for a piece shows the old and the new estimate", async () => {
   const t = site();
   const proposed = await propose(aiApp(t), "Reprice the pearl studs", [setOn({ item: "catalog/pearl-studs" }, "/price", { low: 300, high: 340 })]);
-  assert.ok(proposed.text.includes("Estimate for the usual choices: About $250 → $300 to $340"), proposed.text);
+  assert.ok(proposed.text.includes("Estimate for the usual choices: $250 → $300 to $340"), proposed.text);
 });
 
 // ---- (e) archive ----
@@ -379,7 +389,7 @@ test("list_collections and get_collection cover the catalog, with each piece's e
   const collection = await ai("get_collection", { collection: "catalog" });
   assert.equal(collection.isError, false, collection.text);
   assert.ok(collection.text.includes(`catalog/oval-halo-ring "Oval halo ring": ${status}, order 1, estimate $1,200 to $1,800`), collection.text);
-  assert.ok(collection.text.includes(`catalog/pearl-studs "Pearl studs": ${status}, order 4, estimate About $250`), collection.text);
+  assert.ok(collection.text.includes(`catalog/pearl-studs "Pearl studs": ${status}, order 4, estimate $250`), collection.text);
 });
 
 test("the tools' schemas accept the catalog and scale_price", async () => {

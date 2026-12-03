@@ -5,7 +5,7 @@ import { validateCatalogSettings, validatePricing } from "../../src/catalog/vali
 import { catalogWords } from "../../src/content/catalog.ts";
 import { isObject } from "./json.ts";
 
-const WORDS = { about: catalogWords.about, to: catalogWords.to, onRequest: catalogWords.onRequest };
+const WORDS = { to: catalogWords.to, onRequest: catalogWords.onRequest };
 
 export const pricingFrom = (value: unknown): PricingTable | null => (isObject(value) && validatePricing(value).length === 0 ? (value as unknown as PricingTable) : null);
 export const catalogSettingsFrom = (value: unknown): CatalogSettings | null =>
@@ -37,7 +37,7 @@ export function pricingLines(data: unknown): string[] {
   if (pricing === null) return [];
   const lines = [
     `Currency ${pricing.currency}. Estimates are rounded to a multiple of ${pricing.rounding}${pricing.spread > 0 ? ` and are widened by ${pricing.spread} percent each way` : ""}.`,
-    `Note shown with every estimate: ${JSON.stringify(pricing.note)}`,
+    `Note shown with every price: ${JSON.stringify(pricing.note)}`,
     pricing.groups.length === 0 ? "Option groups: none yet." : "Option groups (the first choice of each is the default):",
   ];
   for (const group of pricing.groups) {

@@ -47,12 +47,12 @@ test("an exact price that changes shows under its own choice", () => {
   const now = table({ exact: { a: { metal: { "18k-gold": 2100 } } } });
   const impact = priceImpact(was, now, [ring("a"), ring("b")]);
   assert.equal(impact.total, 1);
-  assert.deepEqual(impact.lines, [{ name: "Ring a", choice: "18k gold", was: "About $2,000", now: "About $2,100" }]);
+  assert.deepEqual(impact.lines, [{ name: "Ring a", choice: "18k gold", was: "$2,000", now: "$2,100" }]);
 });
 
 test("a piece with no options is named 'no options' when its own range moves", () => {
   const impact = priceImpact(table(), table({ spread: 10 }), [plain]);
-  assert.deepEqual(impact.lines, [{ name: "Plain piece", choice: "no options", was: "About $500", now: "$450 to $550" }]);
+  assert.deepEqual(impact.lines, [{ name: "Plain piece", choice: "no options", was: "$500", now: "$450 to $550" }]);
 });
 
 test("pieces are listed by order then name, at most 12, and the rest are counted", () => {

@@ -23,11 +23,8 @@
     "good-for": [
       "stacking"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "750-to-1250"
     ]
   },
   "price": {
@@ -38,5 +35,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.25,
   "order": 2560
 }

@@ -5,7 +5,7 @@ import type { Choice, Currency, OptionGroup, PriceItem, PriceResult, PricingTabl
 
 export type Resolved = { ok: true; choices: { group: OptionGroup; choice: Choice }[]; people: number | null } | { ok: false; problem: string };
 export type Priced = { ok: true; result: PriceResult } | { ok: false; problem: string };
-export type RangeWords = { about: string; to: string; onRequest: string };
+export type RangeWords = { to: string; onRequest: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -146,9 +146,9 @@ export function formatMoney(n: number, currency: Currency | string): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n);
 }
 
-/** "About $2,100" when both ends match, "$1,200 to $1,800" otherwise, and the on-request words for a price to ask about. */
+/** "$2,100" when both ends match, "$1,200 to $1,800" otherwise, and the on-request words for a price to ask about. */
 export function formatRange(result: PriceResult, currency: Currency | string, words: RangeWords): string {
   if (result.kind === "ask") return words.onRequest;
-  if (result.low === result.high) return `${words.about} ${formatMoney(result.low, currency)}`;
+  if (result.low === result.high) return formatMoney(result.low, currency);
   return `${formatMoney(result.low, currency)} ${words.to} ${formatMoney(result.high, currency)}`;
 }

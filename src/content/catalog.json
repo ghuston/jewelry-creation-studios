@@ -35,23 +35,14 @@
       ]
     },
     {
-      "id": "stones",
-      "name": "Stones",
+      "id": "stone-count",
+      "name": "How many stones",
       "values": [
         { "id": "no-stones", "label": "No stones" },
         { "id": "a-few-accents", "label": "A few accents" },
         { "id": "lots-of-sparkle", "label": "Lots of sparkle" }
       ]
-    },
-    {
-      "id": "price-range",
-      "name": "Price range",
-      "values": [
-        { "id": "under-750", "label": "Under $750" },
-        { "id": "750-to-1250", "label": "$750 to $1,250" },
-        { "id": "1250-to-2000", "label": "$1,250 to $2,000" },
-        { "id": "over-2000", "label": "Over $2,000" }
-      ]
     }
-  ]
+  ],
+  "budgets": [500, 1000, 2000]
 }

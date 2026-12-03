@@ -32,11 +32,8 @@
       "wedding-bands",
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "1250-to-2000"
     ]
   },
   "price": {
@@ -47,5 +44,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.16,
   "order": 1900
 }

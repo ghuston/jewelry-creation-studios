@@ -11,16 +11,28 @@ import {
 import { createPortal } from "react-dom";
 import { TextLink } from "@/components/hl/TextLink";
 import { catalogWords } from "@/content/catalog";
+import { formatWholeRange } from "@/catalog/final-price";
+import {
+  SORTS,
+  browseCounts,
+  budgetFilter,
+  cardValues,
+  chosenRange,
+  decodeAmounts,
+  optionFilters,
+  parseSort,
+  sortPositions,
+  type BrowseCard,
+  type SortId,
+} from "@/blocks/catalog-browse";
 import {
   RETURN_KEY,
-  facetCounts,
   matchingPositions,
   mergeSearch,
   parseSearch,
   selectedOf,
   toggle,
   toSearch,
-  type CardValues,
   type FilterDef,
   type Pick,
   type Selected,
@@ -31,6 +43,11 @@ const PAGE = 24;
 
 type Props = {
   filters: FilterDef[];
+  /** The pricing table's option groups (Metal, Stone type): each becomes a filter that also sets the prices shown. */
+  groups: { id: string; name: string; choices: { id: string; label: string }[] }[];
+  /** The budget limits, whole amounts; none means no Budget filter. */
+  budgets: number[];
+  currency: string;
   itemWord: { singular: string; plural: string };
   total: number;
   /** The id of the server-drawn list of cards this island shows and hides. */
@@ -130,24 +147,55 @@ function Values({
  * on load, so a link from an ad lands on a filtered view. "Show more" is drawn into the server's empty place after the list.
  */
 export function CatalogFilters({
-  filters,
+  filters: siteFilters,
+  groups,
+  budgets,
+  currency,
   itemWord,
   total,
   gridId,
   moreId,
 }: Props) {
   const prefix = useId();
-  const [cards, setCards] = useState<CardValues[] | null>(null);
+  const [cards, setCards] = useState<BrowseCard[] | null>(null);
+  const [sort, setSort] = useState<SortId>("featured");
   const [picks, setPicks] = useState<Pick[]>([]);
   const [limit, setLimit] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
   const [moreHost, setMoreHost] = useState<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const cardEls = useRef<HTMLElement[]>([]);
+  // The price text the server drew on each card, to put back when no metal or stone is chosen.
+  const serverPrices = useRef<string[]>([]);
   const focusAt = useRef<number | null>(null);
   // Set when a control that is about to unmount (a chip, "Clear all", "Undo") was used; the number is the place of the pick removed.
   const refocus = useRef<number | null>(null);
   const addressSynced = useRef(false);
+
+  const groupIds = useMemo(() => groups.map((group) => group.id), [groups]);
+  // Metal, Stone type, Budget, then the site's own filters.
+  const filters = useMemo(
+    () => [
+      ...optionFilters(groups),
+      ...(budgets.length > 0
+        ? [budgetFilter(budgets, currency, catalogWords.budget)]
+        : []),
+      ...siteFilters,
+    ],
+    [groups, budgets, currency, siteFilters],
+  );
+  // The address also carries the sort, as one more parameter this island owns (the default, featured, is left out).
+  const addressFilters = useMemo<FilterDef[]>(
+    () => [
+      ...filters,
+      {
+        id: "sort",
+        name: catalogWords.sort.label,
+        values: SORTS.filter((id) => id !== "featured").map((id) => ({ id, label: catalogWords.sort[id] })),
+      },
+    ],
+    [filters],
+  );
 
   // Once, in the browser: read the cards the server drew, and the choices the address holds.
   useEffect(() => {
@@ -157,38 +205,88 @@ export function CatalogFilters({
       grid.querySelectorAll<HTMLElement>(":scope > [data-card]"),
     );
     cardEls.current = els;
+    serverPrices.current = els.map(
+      (el) => el.querySelector("[data-price]")?.textContent ?? "",
+    );
     /* eslint-disable react-hooks/set-state-in-effect -- the browser's address and the server's cards are only readable after mount. */
     setCards(
-      els.map((el) =>
-        Object.fromEntries(
-          filters.map((filter) => [
-            filter.id,
-            (el.getAttribute(`data-f-${filter.id}`) ?? "")
-              .split(" ")
-              .filter(Boolean),
-          ]),
-        ),
-      ),
+      els.map((el) => {
+        const carats = el.getAttribute("data-carats") ?? "";
+        return {
+          values: Object.fromEntries(
+            siteFilters.map((filter) => [
+              filter.id,
+              (el.getAttribute(`data-f-${filter.id}`) ?? "")
+                .split(" ")
+                .filter(Boolean),
+            ]),
+          ),
+          amounts: decodeAmounts(el.getAttribute("data-amounts") ?? ""),
+          carats: carats === "" || !Number.isFinite(Number(carats)) ? null : Number(carats),
+        };
+      }),
     );
     setPicks(parseSearch(window.location.search, filters));
+    setSort(parseSort(window.location.search));
     setMoreHost(document.getElementById(moreId));
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [gridId, moreId, filters]);
+  }, [gridId, moreId, siteFilters, filters]);
 
   const selected = useMemo(() => selectedOf(picks), [picks]);
+  const chosen = useMemo(
+    () => Object.fromEntries(groupIds.map((id) => [id, selected[id] ?? []])),
+    [groupIds, selected],
+  );
   const matches = useMemo(
-    () => (cards === null ? null : matchingPositions(cards, selected)),
-    [cards, selected],
+    () =>
+      cards === null
+        ? null
+        : matchingPositions(
+            cards.map((card) => cardValues(card, selected, groupIds, budgets)),
+            selected,
+          ),
+    [cards, selected, groupIds, budgets],
+  );
+  const sorted = useMemo(
+    () =>
+      cards === null || matches === null
+        ? null
+        : sortPositions(matches, cards, sort, chosen),
+    [cards, matches, sort, chosen],
   );
   const counts = useMemo(
-    () => (cards === null ? null : facetCounts(cards, filters, selected)),
-    [cards, filters, selected],
+    () =>
+      cards === null
+        ? null
+        : browseCounts(cards, filters, selected, groupIds, budgets),
+    [cards, filters, selected, groupIds, budgets],
   );
+
+  // A card's price follows the metals and stones chosen; with none chosen it is the server's text again.
+  useEffect(() => {
+    if (cards === null) return;
+    const any = groupIds.some((id) => (chosen[id] ?? []).length > 0);
+    cardEls.current.forEach((el, index) => {
+      const target = el.querySelector("[data-price]");
+      const card = cards[index];
+      if (!target || !card) return;
+      const range =
+        any && Object.keys(card.amounts).length > 0
+          ? chosenRange(card, chosen)
+          : undefined;
+      target.textContent =
+        range === undefined
+          ? (serverPrices.current[index] ?? "")
+          : range === null
+            ? catalogWords.notOffered
+            : formatWholeRange(range, currency, catalogWords.to);
+    });
+  }, [cards, chosen, groupIds, currency]);
 
   // Show the cards that fit (up to the limit), mark the list ready, keep the address and the way back in step.
   useEffect(() => {
-    if (matches === null) return;
-    const shown = new Set(matches.slice(0, limit));
+    if (matches === null || sorted === null) return;
+    const shown = new Set(sorted.slice(0, limit));
     cardEls.current.forEach((el, index) => {
       el.hidden = !shown.has(index);
     });
@@ -196,12 +294,22 @@ export function CatalogFilters({
     if (grid) {
       grid.hidden = matches.length === 0;
       grid.setAttribute("data-ready", "");
+      // The page order is the visual order: the sorted matches first, then the rest as the server drew them.
+      const listed = new Set(sorted);
+      const order = [
+        ...sorted,
+        ...cardEls.current.flatMap((_, index) => (listed.has(index) ? [] : [index])),
+      ].flatMap((index) => cardEls.current[index] ?? []);
+      if (order.some((el, place) => grid.children[place] !== el))
+        grid.append(...order);
     }
-    const search = toSearch(picks, filters);
+    const asked: Pick[] =
+      sort === "featured" ? picks : [...picks, { filter: "sort", value: sort }];
+    const search = toSearch(asked, addressFilters);
     try {
       // On the first run the picks came from the address, so it is left exactly as the visitor (or the ad) wrote it.
       if (addressSynced.current) {
-        const next = mergeSearch(window.location.search, picks, filters);
+        const next = mergeSearch(window.location.search, asked, addressFilters);
         if (next !== window.location.search)
           window.history.replaceState(
             null,
@@ -215,12 +323,12 @@ export function CatalogFilters({
       // The address and the way back are conveniences; the filters still work without them.
     }
     if (focusAt.current !== null) {
-      const position = matches[focusAt.current];
+      const position = sorted[focusAt.current];
       focusAt.current = null;
       if (position !== undefined)
         cardEls.current[position]?.querySelector("a")?.focus();
     }
-  }, [matches, limit, picks, filters, gridId]);
+  }, [matches, sorted, sort, limit, picks, addressFilters, gridId]);
 
   // A removed chip, "Clear all" or "Undo" took the focused control with it: move focus to the next chip, else the first trigger.
   useEffect(() => {
@@ -360,13 +468,34 @@ export function CatalogFilters({
                 </div>
               </>
             ) : null}
-            <p
-              aria-live="polite"
-              aria-atomic="true"
-              className="ml-auto font-voice text-subhead italic text-ink-2"
-            >
-              {catalogWords.count(shownCount, total, plural)}
-            </p>
+            <div className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-3">
+              <label className="flex items-center gap-3 font-ui text-chip font-medium text-ink">
+                {catalogWords.sort.label}
+                <select
+                  value={sort}
+                  onChange={(event) => {
+                    const next = SORTS.find((id) => id === event.target.value);
+                    if (next === undefined) return;
+                    setSort(next);
+                    setLimit(PAGE);
+                  }}
+                  className="min-h-11 rounded-pill border border-ink-2 bg-white px-4 font-ui text-chip font-medium text-ink"
+                >
+                  {SORTS.map((id) => (
+                    <option key={id} value={id}>
+                      {catalogWords.sort[id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p
+                aria-live="polite"
+                aria-atomic="true"
+                className="font-voice text-subhead italic text-ink-2"
+              >
+                {catalogWords.count(shownCount, total, plural)}
+              </p>
+            </div>
           </div>
         </div>
 

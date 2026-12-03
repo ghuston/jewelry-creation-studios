@@ -8,10 +8,10 @@
     "style": "Style",
     "motif": "Motif",
     "good-for": "Good for",
-    "stones": "Stones",
-    "price-range": "Price range"
+    "stone-count": "Stones"
   },
   "options": "Options",
+  "carats": "Carats",
   "amounts": {
     "metal/14k-gold": "Metal 14K",
     "metal/18k-gold": "Metal 18K",

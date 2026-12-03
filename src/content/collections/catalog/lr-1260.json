@@ -31,11 +31,8 @@
       "engagement",
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "a-few-accents"
-    ],
-    "price-range": [
-      "750-to-1250"
     ]
   },
   "price": {
@@ -46,5 +43,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.1,
   "order": 1420
 }

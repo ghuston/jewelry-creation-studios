@@ -4,10 +4,10 @@ export const quoteBuilderDefinition = defineBlock({
   type: "quote-builder",
   title: "Quote builder",
   description:
-    "A panel where the visitor picks a piece, chooses its options, sees the price estimate change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.",
+    "A panel where the visitor picks a piece, chooses its options, sees the price change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.",
   source: "library",
   collection: "catalog",
-  interactive: "The options, the changing estimate and the quote form need JavaScript. Without it the panel shows the contact route.",
+  interactive: "The options, the changing price and the quote form need JavaScript. Without it the panel shows the contact route.",
   fields: {
     heading: { kind: "text", label: "Heading", max: 90 },
     intro: { kind: "text", label: "Introduction", max: 280, required: false },
