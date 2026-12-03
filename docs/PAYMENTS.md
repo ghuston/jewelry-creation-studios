@@ -136,6 +136,23 @@ open. The emails, the ledger and the calendar are described in [BOOKING.md](BOOK
 A booking can also be paid in part or in full with a gift certificate, when `giftCardRedemption` is on. The rules are in
 "Gift certificates at booking" below.
 
+### Partial payment (booking from the cart)
+
+With `cart` set in `booking.json` (BOOKING.md, "Booking from the cart"), the visitor chooses how much the card pays now.
+
+- **What is charged.** Only the figure the Worker accepted: the workshop fees, the full total, or an amount between, less any
+  gift certificate. Stripe's page (or PayPal's order) shows that one amount. The browser's figure is a request, never a price.
+  The card part is 0 or at least the card minimum (50 cents); 1 to 49 cents is refused. When it is 0 (a certificate covers
+  the fees and the visitor pays no more), no payment page opens and the booking is confirmed at once.
+- **What Christian collects later.** The balance (total minus paid now) is due at least 3 days before the first session. He
+  sends a PayPal request for it; the site does not charge it, so no card is stored and no second payment is made.
+- **Where it is recorded.** The metadata on the payment holds the amount due now, the amount due later and the total with its
+  parts (`mat`, `fees`, `tax`, `due_by`). The Sheet row has Paid now, Balance and Balance due by. A booking whose parts do not
+  add up to the total is treated as malformed.
+- **The owner email.** When a balance remains, the owner's confirmation email includes the line "Send a PayPal request for
+  $<balance> by <Weekday, Month D>". When the booking was paid in full, there is no such line.
+- **Refunds.** The refund line is a placeholder until Christian confirms it. Refunds stay manual (see "Refunds" below).
+
 ## Gift certificates at booking (off by default)
 
 **What it does.** A visitor with a gift certificate enters its code on the booking page. The site looks the code up and
