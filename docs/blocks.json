@@ -3096,7 +3096,8 @@
           "help": "The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones.",
           "required": false,
           "min": 0,
-          "max": 100
+          "max": 100,
+          "decimals": 3
         },
         {
           "name": "perPerson",

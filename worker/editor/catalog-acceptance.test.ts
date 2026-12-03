@@ -301,6 +301,16 @@ test("renaming a filter value's label keeps its id, and a piece that uses the id
   assert.deepEqual(settings.filters[0].values[1], { id: "band", label: "Wedding band" });
 });
 
+test("changing the budgets is described in the change list and committed", async () => {
+  const t = site();
+  const proposed = await propose(aiApp(t), "Set the budget limits", [setOn({ settings: "catalog" }, "/budgets", [500, 1000, 2000])]);
+  assert.match(proposed.text, /Catalog settings \(filters, budgets and the word for a piece\)/);
+  assert.match(proposed.text, /Budgets/);
+  assert.match(proposed.text, /1000/);
+  const { files: committed } = await publishAndMerge(t, aiApp(t), proposalId(proposed));
+  assert.deepEqual((JSON.parse(committed["src/content/catalog.json"]) as { budgets: number[] }).budgets, [500, 1000, 2000]);
+});
+
 test("removing a filter value a piece uses is refused in the site check's words", async () => {
   const t = site();
   const text = await refused(aiApp(t), [{ op: "remove_item", settings: "catalog", pointer: "/filters/0/values", at: 2 }]);

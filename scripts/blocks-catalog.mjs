@@ -126,6 +126,7 @@ function describeField(name, field) {
   if (field.kind === "number") {
     out.min = field.min;
     out.max = field.max;
+    if (field.decimals !== undefined) out.decimals = field.decimals;
   }
   if (field.kind === "body") {
     out.maxParts = field.maxParts;
@@ -320,7 +321,7 @@ function limitsWords(f) {
     case "date":
       return "a date, YYYY-MM-DD";
     case "number":
-      return `a whole number from ${f.min} to ${f.max}`;
+      return f.decimals ? `a number from ${f.min} to ${f.max}, with up to ${f.decimals} decimals` : `a whole number from ${f.min} to ${f.max}`;
     case "audio":
       return `a ${audioNames.join(" or ")} episode link`;
     case "form":

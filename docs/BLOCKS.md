@@ -233,7 +233,7 @@ The pieces in the catalog, in the order you choose. Each is a page under the cat
 | `filters` | Filters. For each filter, the values that fit this piece. Leave a filter out when it does not apply. | no | filter ids from src/content/catalog.json, each with 1 to 6 of that filter's value ids |
 | `price` | Price. A low and a high in whole currency units, or "ask" to show "Price on request". | yes | a low and a high in whole currency units (0 to 10,000,000, low not above high), or "ask" for price on request |
 | `options` | Options. Up to 4 option groups from the pricing table that change this piece's estimate. | no | up to 4 option group ids from src/content/pricing.json |
-| `carats` | Total carat weight. The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones. | no | a whole number from 0 to 100 |
+| `carats` | Total carat weight. The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones. | no | a number from 0 to 100, with up to 3 decimals |
 | `perPerson` | Per-person fee. The pricing table's per-person fee applies to this piece. | no | yes or no |
 | `order` | Order. Lower numbers come first. | yes | a whole number from 0 to 9999 |
 

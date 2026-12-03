@@ -367,6 +367,7 @@ const CATALOG_FIELDS: Field = {
         },
       },
     },
+    budgets: { kind: "list", label: "Budgets", min: 0, max: 6, of: text("Budget limit") },
   },
 };
 
@@ -430,7 +431,7 @@ const giftCardsSection = (old: Record<string, unknown>, now: Record<string, unkn
 const catalogSection = (old: Record<string, unknown>, now: Record<string, unknown>, ctx: Ctx): string => {
   const entries: Entry[] = [];
   diffValue(old, now, CATALOG_FIELDS, [], entries, ctx);
-  return ["Catalog settings (filters and the word for a piece):", ...render(entries)].join("\n");
+  return ["Catalog settings (filters, budgets and the word for a piece):", ...render(entries)].join("\n");
 };
 
 const pricingSection = (old: Record<string, unknown>, now: Record<string, unknown>, ctx: Ctx): string => {

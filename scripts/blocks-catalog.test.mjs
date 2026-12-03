@@ -160,6 +160,27 @@ test("an image field shows its shape, and the page rules cover focus and files",
   assert.match(md, /- \*\*Files\.\*\* A link may point to a PDF under \/files\//);
 });
 
+test("a number field with decimals says so in words and in the JSON", () => {
+  const block = defineBlock({
+    type: "weights",
+    title: "Weights",
+    description: "A decimal number.",
+    source: "library",
+    fields: { carats: { kind: "number", label: "Carats", min: 0, max: 100, decimals: 3, required: false }, count: { kind: "number", label: "Count", min: 0, max: 9 } },
+    variants: [{ id: "plain", label: "Plain", description: "Plain." }],
+    placement: "anywhere",
+    motion: { entrance: "default" },
+    example: { carats: 1.01, count: 1 },
+  });
+  const catalog = buildCatalog([block]);
+  const [carats, count] = catalog.blocks[0].fields;
+  assert.equal(carats.decimals, 3);
+  assert.equal("decimals" in count, false);
+  const md = renderBlocksMarkdown(catalog);
+  assert.match(md, /a number from 0 to 100, with up to 3 decimals/);
+  assert.match(md, /a whole number from 0 to 9/);
+});
+
 // ---- collections, settings and the new field kinds ---------------------------------------------------------------
 
 test("the new field kinds are described in plain words with their limits", () => {
