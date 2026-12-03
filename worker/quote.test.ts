@@ -266,7 +266,7 @@ describe("a quote request", () => {
     for (const text of [rowOf()[4] ?? "", notifyOf().text, copyOf().text]) {
       assert.ok(text.includes(DIAMOND_LINES.join("\n")), text);
       assert.ok(text.includes("Piece: Diamond ring\nLink: https://example.test/shop/diamond-ring\nGold: 14K gold\nStones: Lab-grown diamonds\nMaterials ("), text);
-      assert.deepEqual(text.split("\n").filter((line) => /estimate|^about\b/i.test(line)), [], text);
+      assert.deepEqual(text.split("\n").filter((line) => /estimate|^about\b|\babout \$/i.test(line)), [], text);
       assert.ok(!text.split("\n").some((line) => line.startsWith("Price:")));
     }
   });

@@ -184,7 +184,7 @@ The form on `/contact` (`src/components/hl/ContactForm.tsx`) posts JSON to `POST
 
 **Destinations** (`contact.destination` in `site.config.ts`, default `"sheet"`):
 - `"sheet"`: the Google Sheet, written by the Sheet writer below.
-- `"pipeline"`: the client's Pipeline app copy. The Worker POSTs `{ name, email, message, business? }` server to server to `contact.pipelineUrl` + `/intake`, with the secret `INTAKE_SECRET` in the `X-Intake-Secret` header. It retries once on a 429, a 5xx or a network error, gives up after 8 seconds and refuses redirects. Any 2xx answer means saved. The Pipeline app has no field for the other answers, so they are added to `message` as labelled lines (capped at 5,000 characters). The secret never reaches browser code.
+- `"pipeline"`: the client's Pipeline app copy. The Worker POSTs `{ name, email, message, business? }` server to server to `contact.pipelineUrl` + `/intake`, with the secret `INTAKE_SECRET` in the `X-Intake-Secret` header. It retries once on a 429, a 5xx or a network error, gives up after 8 seconds and refuses redirects. Any 2xx answer means saved. A form that accepts an email or a phone number (the quote form) can send a lead with no email: `email` is then left out of the POST and the phone number is in `message`. The Pipeline app has no field for the other answers, so they are added to `message` as labelled lines (capped at 5,000 characters). The secret never reaches browser code.
 
 **Sheet writers** (`contact.sheetWriter` in `site.config.ts`, used when the destination is `"sheet"`):
 

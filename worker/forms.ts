@@ -1,3 +1,4 @@
+import { emailOf } from "../src/forms/answers.ts";
 import { BOOKING_FORM_ID } from "../src/booking/schema.ts";
 import { honeypot } from "../src/content/contact-fields.ts";
 import { formFiles } from "../src/forms/registry.generated.ts";
@@ -119,7 +120,9 @@ export function formSpec(config: WorkerConfig, def: FormDefinition, id: string):
         log("download_link_invalid");
         return { ok: true, delivered: false };
       }
-      const visitor = formPipelineLead(def, value).email;
+      const visitor = emailOf(def, value);
+      // A form that takes an email or a phone number can be answered with a phone number only: there is no one to email, and that is expected, not a failure.
+      if (visitor === "") return { ok: true };
       const email = downloadEmail(config, download, mode, visitor);
       const to = mode === "production" ? visitor : siteEmail;
       const sent = await sendEmail(

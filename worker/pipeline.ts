@@ -11,7 +11,8 @@ import { isHttpsOrigin } from "./pipeline-url.ts";
 
 export interface PipelineLead {
   name: string;
-  email: string;
+  /** Left out of the request when empty: a form that takes an email or a phone number can send a lead with phone only (the phone is in the message). */
+  email?: string;
   /** At most 5,000 characters (the app's limit). */
   message: string;
   /** Left out of the request when empty. */
@@ -30,7 +31,7 @@ export async function sendToPipeline(baseUrl: string | null | undefined, secret:
   }
   const body = JSON.stringify({
     name: lead.name,
-    email: lead.email,
+    ...(lead.email ? { email: lead.email } : {}),
     message: lead.message,
     ...(lead.business ? { business: lead.business } : {}),
     ...(lead.source ? { source: lead.source } : {}),

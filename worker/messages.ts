@@ -146,7 +146,7 @@ export function formPipelineLead(def: FormDefinition, value: SubmissionValue, le
   const email = emailOf(def, value);
   const message = cap(`Form: ${def.name}\n\n${[...lead, ...answerLines(def, value).map(answerText)].join("\n")}`, PIPELINE_MESSAGE_MAX);
   const business = organizationOf(def, value);
-  return { name: nameOf(def, value) || email, email, message, ...(business ? { business } : {}) };
+  return { name: nameOf(def, value) || email, ...(email ? { email } : {}), message, ...(business ? { business } : {}) };
 }
 
 /** The internal email for a form: plain text, every answer labelled, whether it was saved, and the mode when not live. */
