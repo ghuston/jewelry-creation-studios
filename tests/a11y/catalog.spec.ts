@@ -141,7 +141,8 @@ test.describe("with JavaScript", () => {
     }
     const ask = page.getByRole("button", { name: catalogWords.quote.askLink });
     await expect(page.getByRole("button", { name: /Request this quote|Book this design/ })).toHaveCount(0);
-    await expect(ask).toHaveAttribute("aria-expanded", "false");
+    // The button leaves when the form opens, so it carries no expanded state.
+    await expect(ask).not.toHaveAttribute("aria-expanded", /.*/);
     await ask.click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
     await expectClean(page, `${exampleItemRoute} with the question form open`);
@@ -153,12 +154,23 @@ test.describe("with JavaScript", () => {
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
     await page.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
     await page.getByLabel("Your question", { exact: true }).fill("Is it hand made?");
-    await page.getByRole("button", { name: "Send my question" }).click();
     const email = page.getByLabel("Email", { exact: true });
-    await expect(page.getByText("Please add an email or a phone number so Christian can reply.")).toBeVisible();
+    const phone = page.getByLabel("Phone", { exact: true });
+    // Before sending, an instruction says one of the two is needed, and both fields are described by it.
+    const hint = page.getByText("Add an email or a phone number so Christian can reply.", { exact: true });
+    await expect(hint).toBeVisible();
+    const hintId = (await hint.getAttribute("id")) ?? "";
+    for (const field of [email, phone]) expect(((await field.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(hintId);
+    await page.getByRole("button", { name: "Send my question" }).click();
+    const error = page.getByText("Please add an email or a phone number so Christian can reply.", { exact: true });
+    await expect(error).toBeVisible();
     await expect(email).toBeFocused();
-    await expect(email).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByLabel("Phone", { exact: true })).not.toHaveAttribute("aria-invalid", "true");
+    // The group failed, so both fields are invalid and both are described by the one error.
+    const errorId = await error.evaluate((el) => el.parentElement?.id ?? "");
+    for (const field of [email, phone]) {
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(((await field.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(errorId);
+    }
     await expectClean(page, `${exampleItemRoute} with the question form showing its error`);
   });
 

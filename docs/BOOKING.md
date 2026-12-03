@@ -175,6 +175,10 @@ cart takes the workshop fees online. The editor shows the change as "Booking fro
   state the balance and the date. The site never charges the balance.
 - **Phone-only bookings.** The details form needs an email or a phone number (`oneOf`). With no email, nothing is sent to the
   visitor: the thank-you page says the booking is confirmed, and the owner's email says to call or text.
+  The group has a `hint` in the form file, shown before the first of the two fields and tied to both by `aria-describedby`.
+- **After a booking.** The booked rings leave the cart (a free booking: before the thank-you page; a paid one: when the thank-you
+  page sees the payment). Rings added since stay. A cart booking counts people ("3 people"), never rings, in every email, the
+  calendar and the Sheet; the rings are listed one by one.
 - **Terms.** `bookingTerms` and `refundLine` in `src/content/terms.ts` show on the design pages, `/cart`, `/book`, the
   thank-you page and the visitor's email. `refundLine` is a `[[placeholder]]` until Christian confirms it.
 - **Showcase.** `/blocks` shows the cart flow with example rings. `/blocks/booking-services` shows the older service flow.
