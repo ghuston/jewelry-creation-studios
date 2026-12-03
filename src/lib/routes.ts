@@ -81,6 +81,9 @@ export const auditRoutes: string[] = [...pageRoutes, ...blog.posts.slice(0, 1), 
 /** The block showcase: every block and variant with its example content. Built, scanned and audited, never indexed. */
 export const showcaseRoute = "/blocks";
 
+/** The booking block with the template's example services (no cart), under /blocks so a production build removes it with the showcase. Scanned, never indexed. */
+export const servicesShowcaseRoute = `${showcaseRoute}/booking-services`;
+
 /** Every example piece of the showcase has a page at /blocks/catalog/<slug> (built outside production, like /blocks). */
 export const showcaseItemRoutes: string[] = exampleCatalog.items.map((item) => `${showcaseRoute}/catalog/${item.slug}`);
 /** The one example item page the accessibility scan covers (the others are the same design with other data). */
@@ -105,4 +108,4 @@ const cartRoute = "/cart";
 export const noindexAuditRoutes: string[] = [cartRoute];
 
 /** Real pages that stay out of the sitemap (noindex): the thanks page, the cart, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
-export const noindexRoutes = ["/contact/thanks", cartRoute, ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];
+export const noindexRoutes = ["/contact/thanks", cartRoute, ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, servicesShowcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];

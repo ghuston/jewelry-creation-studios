@@ -357,7 +357,8 @@ test.describe("booking from the cart, on the showcase", () => {
     expect(request.turnstileToken).toMatch(/^test-token-/);
     expect(request).not.toHaveProperty("item");
     expect(request).not.toHaveProperty("giftCode");
-    expect(Object.keys(request).filter((key) => /price|amount|total/i.test(key))).toEqual([]);
+    // Exactly these keys: choices only, never a price, an amount or a total (the Worker prices the rings and judges payNow).
+    expect(Object.keys(request).sort()).toEqual(["answers", "cart", "company_fax", "party", "payNow", "returnPath", "service", "starts", "turnstileToken"]);
     expect(events).toContainEqual(["begin_checkout", { value: 498, currency: "USD" }]);
   });
 
@@ -471,13 +472,16 @@ test.describe("booking from the cart, on the showcase", () => {
     });
   }
 
-  test("a booking a certificate covers entirely goes to the thank-you page", async ({ page }) => {
+  for (const emailed of [true, false]) {
+  test(`a booking a certificate covers entirely goes to the thank-you page (${emailed ? "with an email" : "phone number only"})`, async ({ page }) => {
     test.skip(!existsSync("out/booking/thanks.html"), "this build has no booking thank-you page");
     const certificateText = "$498.00 from gift certificate ending JKMN, nothing left on it";
-    const booked = { ok: true, kind: "booked", summary: { ...summaryFor({ service: "workshop-with-stones", party: 1, starts: [1, 2] } as CheckoutRequest), certificateText } };
+    const booked = { ok: true, kind: "booked", summary: { ...summaryFor({ service: "workshop-with-stones", party: 1, starts: [1, 2] } as CheckoutRequest), certificateText }, emailed };
     const { sent } = await setUp(page, { gift: { body: { ok: true, ending: "JKMN", balanceMinor: FEES_CENTS, currency: "usd" } }, checkout: { status: 200, body: booked } });
     const flow = block(page);
-    await toPayment(page, flow);
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    await pickBoth(flow);
+    await fillDetails(flow, emailed ? "email" : "phone");
     await apply(flow);
     await expect(payRadio(flow, "Workshop fees only $0.00")).toBeChecked();
     await expect(flow.getByText(words.coveredNote)).toBeVisible();
@@ -486,8 +490,11 @@ test.describe("booking from the cart, on the showcase", () => {
     expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: FEES_CENTS, payNow: 0 });
     await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeVisible();
     await expect(page.getByText(certificateText)).toBeVisible();
+    await expect(page.getByText(words.thanks.booked.emailed)).toHaveCount(emailed ? 1 : 0);
+    await expect(page.getByText(words.thanks.booked.notEmailed)).toHaveCount(emailed ? 0 : 1);
     await expectClean(page, "/booking/thanks (free booking)");
   });
+  }
 });
 
 // The gift certificate step (design G1, G4, G10 to G13), now off the rings' own total: $498.00 in fees, $3,227.89 in all.
@@ -523,7 +530,7 @@ test.describe("a gift certificate at booking", () => {
     await pay(flow, "$398.00").click();
     await page.waitForURL(PAY_PAGE);
     expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: 10000, payNow: 39800 });
-    expect(Object.keys(sent[0] ?? {}).filter((key) => /price|total/i.test(key))).toEqual([]);
+    expect(Object.keys(sent[0] ?? {}).sort()).toEqual(["answers", "cart", "company_fax", "giftApplied", "giftCode", "party", "payNow", "returnPath", "service", "starts", "turnstileToken"]);
   });
 
   test("lower case, spaces and a trailing line break are read as the code", async ({ page }) => {

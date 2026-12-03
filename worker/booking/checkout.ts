@@ -544,7 +544,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     if (!dev) return reply({ ok: false, error: "failed" }, 502);
     if (dueNowMinor > 0) return reply({ ok: true, kind: "checkout", url: cancelUrl, sessionId: "dev", dueNow: dueNowMinor / 100, currency: currency.toUpperCase(), releaseToken: input.releaseToken }, 200);
     const summary: BookingSummary = { ...summaryOf(deps, dev), reference: "dev" };
-    return reply({ ok: true, kind: "booked", summary }, 200);
+    return reply({ ok: true, kind: "booked", summary, emailed: dev.email !== "" }, 200);
   }
 
   const calendarId = writeCalendarId(deps);
@@ -652,5 +652,5 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     // try again" would be false and a second try would spend it twice over. The booking stands and the visitor is told so.
     if (!ctx.certificate) return reply({ ok: false, error: "failed" }, 502);
   }
-  return reply({ ok: true, kind: "booked", summary: summaryOf(deps, written) }, 200);
+  return reply({ ok: true, kind: "booked", summary: summaryOf(deps, written), emailed: written.email !== "" }, 200);
 }

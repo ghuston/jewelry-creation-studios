@@ -37,13 +37,23 @@ export function cartTotals(rings: readonly CartRing[], data: Pick<CatalogData, "
 
 /**
  * What a gift certificate pays of a cart, by the one shared rule (`redeemSplit`): it comes off the workshop fees first, then off
- * the rest. When that would leave the fees owing more than 0 and less than the card minimum, it pays that much less, so the lowest
- * amount the visitor can pay now is always 0 or a chargeable amount. When the whole amount is due now (`full`), the same holds for
- * the whole amount, so the one accepted figure is chargeable too. `appliedMinor` never exceeds the total.
+ * the rest. The visitor may then pay anything from the fees to the whole total (each less the certificate), so both ends must be 0 or
+ * chargeable (at least the card minimum). `redeemSplit` already makes the card's share of the fees so; this also makes what is left
+ * of the total so: when the certificate would leave 1 to (minimum - 1) of it, it pays that much less. When the whole amount is due
+ * now (`full`), the same holds for the whole amount, so the one accepted figure is chargeable too. `appliedMinor` never exceeds the total.
  */
 export function cartGiftSplit(totals: Pick<CartTotals, "feesCents" | "totalCents">, balanceMinor: number, cardMinimumMinor: number, full = false): Split {
   const dueNowMinor = full ? totals.totalCents : totals.feesCents;
-  return redeemSplit({ dueNowMinor, dueLaterMinor: totals.totalCents - dueNowMinor }, balanceMinor, cardMinimumMinor);
+  const laterBase = totals.totalCents - dueNowMinor;
+  const first = redeemSplit({ dueNowMinor, dueLaterMinor: laterBase }, balanceMinor, cardMinimumMinor);
+  const chargeable = (cents: number): boolean => cents <= 0 || cents >= cardMinimumMinor;
+  const valid = (applied: number): boolean => chargeable(totals.totalCents - applied) && (full || chargeable(totals.feesCents - applied));
+  let applied = first.appliedMinor;
+  // Less certificate, one cent at a time, until both ends of the range can be charged; the search is short (at most twice the minimum).
+  for (let steps = 0; applied > 0 && !valid(applied) && steps < 2 * cardMinimumMinor + 2; steps += 1) applied -= 1;
+  if (applied === first.appliedMinor || !valid(applied)) return first;
+  const toNow = Math.min(applied, dueNowMinor);
+  return { appliedMinor: applied, cardMinor: dueNowMinor - toNow, laterMinor: laterBase - (applied - toNow) };
 }
 
 const isCents = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;

@@ -196,7 +196,7 @@ export const bookingWords = {
     /** PayPal sites: the hold ran out before the visitor was back, so the payment was never taken. */
     lapsed: { heading: "That time is no longer held", body: "I could not keep it until your payment finished. Nothing was charged. Please choose a time again.", back: "Choose a time again" },
     error: { heading: "I could not check your booking", body: "If you paid, your payment is safe. Please get in touch and I will confirm it by hand." },
-    freeMissing: { heading: "Thank you", body: "Your booking is confirmed. The details are in your inbox." },
+    freeMissing: { heading: "Thank you", body: "Your booking is confirmed." },
     noScript: { heading: "Thank you", body: "If you booked, the details are in your inbox. If you do not see them soon, please get in touch." },
     summary: { reference: "Reference", people: "Rings", service: "Service", forItem: "For" },
   },

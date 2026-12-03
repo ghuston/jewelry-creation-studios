@@ -439,12 +439,23 @@ describe("booking from the cart: gift certificates", () => {
     const booked = await checkout(w, cartBody({ giftCode: CODE, giftApplied: 30_000, payNow: 0 }));
     assert.equal(booked.status, 200, JSON.stringify(booked.body));
     assert.ok(booked.body.ok && booked.body.kind === "booked");
+    assert.equal(booked.body.emailed, true, "the visitor gave an email, so the page may say the details are in their inbox");
     assert.equal(booked.body.summary.paidText, "");
     assert.equal(booked.body.summary.dueLaterText, "$2,678.89 due later");
     assert.equal(paypal.calls.length, 0, "nothing to pay by card, so PayPal is never asked");
     assert.equal(calendar.kind("booking").length, 2);
     assert.equal(sheet.rows("Bookings").length, 1);
     assert.equal(sheet.rows("Gift card uses")[0]?.[2], "300.00");
+  });
+
+  test("a phone-only visitor whose certificate covers what is due now: booked, and the answer says no email goes to them", async () => {
+    sheet.add("Gift cards", cardRow(CODE, "$300.00"));
+    const w = worker();
+    const booked = await checkout(w, cartBody({ answers: { name: NAME, phone: "(555) 010-0100" }, giftCode: CODE, giftApplied: 30_000, payNow: 0 }));
+    assert.equal(booked.status, 200, JSON.stringify(booked.body));
+    assert.ok(booked.body.ok && booked.body.kind === "booked");
+    assert.equal(booked.body.emailed, false);
+    assert.equal(sheet.rows("Bookings").length, 1);
   });
 
   test("a card charge under the card minimum is refused even inside the range", async () => {

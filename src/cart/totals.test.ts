@@ -120,12 +120,30 @@ describe("cartGiftSplit", () => {
     }
   });
   test("when the whole amount is due now, that amount is 0 or chargeable too", () => {
-    assert.equal(cartGiftSplit(t, 297840, 50).appliedMinor, 297840);
+    assert.equal(cartGiftSplit(t, 297840, 50).appliedMinor, 297839);
     assert.equal(cartGiftSplit(t, 297840, 50, true).appliedMinor, 297839);
     for (const balance of [0, 10000, 24900, 297838, 297839, 297840, 297888, 297889, 500000]) {
       const { maxCents } = paymentRange(t, cartGiftSplit(t, balance, 50, true).appliedMinor);
       assert.ok(maxCents === 0 || maxCents >= 50, String(balance));
       assert.deepEqual(judgePayNow(maxCents, paymentRange(t, cartGiftSplit(t, balance, 50, true).appliedMinor), true, 50), { ok: true, cents: maxCents }, String(balance));
+    }
+  });
+  test("when the balance is not yet due, 'Pay in full' is never 1 to 49 cents: the certificate pays less instead", () => {
+    const big = { feesCents: 49800, totalCents: 322789 };
+    const split = cartGiftSplit(big, 322750, 50);
+    assert.equal(split.appliedMinor, 322739);
+    assert.deepEqual(paymentRange(big, split.appliedMinor), { minCents: 0, maxCents: 50 });
+    assert.deepEqual(split, { appliedMinor: 322739, cardMinor: 0, laterMinor: big.totalCents - big.feesCents - (322739 - big.feesCents) });
+    // Every figure the page offers is one the Worker's judge accepts, whatever the balance and however small the later part is.
+    for (const totals of [big, t, { feesCents: 24900, totalCents: 24930 }, { feesCents: 24900, totalCents: 24900 }]) {
+      for (const full of [false, true]) {
+        for (let balance = 0; balance <= totals.totalCents + 100; balance += balance < 200 || balance > totals.totalCents - 200 ? 1 : 997) {
+          const { appliedMinor } = cartGiftSplit(totals, balance, 50, full);
+          const range = paymentRange(totals, appliedMinor);
+          const offers = full ? [range.maxCents] : [range.minCents, range.maxCents];
+          for (const cents of offers) assert.deepEqual(judgePayNow(cents, range, full, 50), { ok: true, cents }, `${JSON.stringify(totals)} balance ${balance} full ${full} offers ${cents}`);
+        }
+      }
     }
   });
 });

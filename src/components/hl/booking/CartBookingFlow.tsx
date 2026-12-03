@@ -331,7 +331,7 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
     if (body.ok) {
       clearResume(browserStorage("session"), RESUME_KEY);
       try {
-        window.sessionStorage.setItem(FREE_SUMMARY_KEY, JSON.stringify(body.summary));
+        window.sessionStorage.setItem(FREE_SUMMARY_KEY, JSON.stringify({ ...body.summary, emailed: body.emailed }));
       } catch {
         // The thank-you page then says the booking is confirmed without its details.
       }

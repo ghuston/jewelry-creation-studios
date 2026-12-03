@@ -252,3 +252,19 @@ test("a production build with booking set keeps the page", () => {
   assert.equal(result.bookingRemoved, false);
   assert.equal(existsSync(join(outDir, "booking", "thanks.html")), true);
 });
+
+test("a production build removes the booking-by-service showcase with /blocks; other builds keep it", () => {
+  const withPage = () => {
+    const outDir = fakeOut();
+    writeFileSync(join(outDir, "blocks", "booking-services.html"), "showcase");
+    writeFileSync(join(outDir, "blocks", "booking-services.txt"), "showcase");
+    return outDir;
+  };
+  const prod = withPage();
+  finishBuild({ outDir: prod, env: { WORKERS_CI_BRANCH: "main" }, productionBranch: "main" });
+  assert.equal(existsSync(join(prod, "blocks", "booking-services.html")), false);
+  assert.equal(existsSync(join(prod, "blocks")), false);
+  const preview = withPage();
+  finishBuild({ outDir: preview, env: { WORKERS_CI_BRANCH: "feat/x" }, productionBranch: "main" });
+  assert.equal(existsSync(join(preview, "blocks", "booking-services.html")), true);
+});

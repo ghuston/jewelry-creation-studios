@@ -14,7 +14,7 @@ import { TextLink } from "./TextLink";
 type View =
   | { kind: "checking" }
   | { kind: "paid"; answer: Extract<ConfirmAnswer, { status: "paid" }> }
-  | { kind: "free"; summary: BookingSummary | null }
+  | { kind: "free"; summary: BookingSummary | null; emailed: boolean }
   | { kind: "notPaid" }
   | { kind: "lapsed" }
   | { kind: "error" };
@@ -48,16 +48,19 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
 
     if (new URLSearchParams(search).get("booked") === "1") {
       let summary: BookingSummary | null = null;
+      let emailed = false;
       try {
         const raw = window.sessionStorage.getItem(FREE_SUMMARY_KEY);
-        summary = raw === null ? null : readSummary(JSON.parse(raw));
+        const kept: unknown = raw === null ? null : JSON.parse(raw);
+        summary = readSummary(kept);
+        emailed = typeof kept === "object" && kept !== null && (kept as { emailed?: unknown }).emailed === true;
       } catch {
         summary = null;
       }
       clearResume(storage("session"), RESUME_KEY);
       queueMicrotask(() => {
         if (stopped) return;
-        setView({ kind: "free", summary });
+        setView({ kind: "free", summary, emailed });
         if (summary !== null && !reported.current) {
           reported.current = true;
           if (firstReport(storage("local"), `booking-${summary.reference}`)) track("lead", { form_id: "booking" });
@@ -141,7 +144,7 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
       } else {
         summary = view.summary;
         heading = words.booked.heading;
-        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), words.booked.emailed];
+        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), view.emailed ? words.booked.emailed : words.booked.notEmailed];
       }
       break;
     case "notPaid":

@@ -79,6 +79,16 @@ export function getShowcaseBooking(): BookingView | null {
       cartMax: catalogFile.cartMax,
     };
   }
+  return servicesShowcase(form);
+}
+
+/** The template's example services (src/booking/example.ts), whatever this site's settings say: the service flow the accessibility checks keep under test on /blocks/booking-services. */
+export function getServicesShowcaseBooking(): BookingView | null {
+  const form = bookingForm();
+  return form === null ? null : servicesShowcase(form);
+}
+
+function servicesShowcase(form: NonNullable<BookingView["form"]>): BookingView {
   return {
     settings: withLiveServices(exampleBooking),
     currency: "usd",
