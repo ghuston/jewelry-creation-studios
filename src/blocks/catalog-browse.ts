@@ -63,7 +63,7 @@ const hasAmounts = (amounts: ItemAmounts): boolean => Object.keys(amounts).lengt
 const chosenOf = (selected: Selected, groupIds: readonly string[]): Chosen => Object.fromEntries(groupIds.map((id) => [id, selected[id] ?? []]));
 
 /** The card's lowest and highest materials for the chosen choices; null when it has no amounts or lacks a chosen choice. */
-function rangeOf(card: BrowseCard, chosen: Chosen): { low: number; high: number } | null {
+export function chosenRange(card: BrowseCard, chosen: Chosen): { low: number; high: number } | null {
   return hasAmounts(card.amounts) ? materialsRange(card.amounts, chosen) : null;
 }
 
@@ -71,7 +71,7 @@ function rangeOf(card: BrowseCard, chosen: Chosen): { low: number; high: number 
 export function cardValues(card: BrowseCard, selected: Selected, groupIds: readonly string[], budgets: readonly number[]): CardValues {
   const values: Record<string, readonly string[]> = { ...card.values };
   for (const id of groupIds) values[id] = Object.hasOwn(card.amounts, id) ? Object.keys(card.amounts[id] ?? {}) : [];
-  const range = rangeOf(card, chosenOf(selected, groupIds));
+  const range = chosenRange(card, chosenOf(selected, groupIds));
   values["budget"] = range === null ? [] : budgets.filter((limit) => range.low < limit).map((limit) => `under-${limit}`);
   return values;
 }
@@ -110,7 +110,7 @@ export function sortPositions(positions: readonly number[], cards: readonly Brow
     const card = cards[position];
     if (card === undefined) return null;
     if (sort === "carats") return card.carats;
-    const range = rangeOf(card, chosen);
+    const range = chosenRange(card, chosen);
     if (range === null) return null;
     return sort === "price-low" ? range.low : -range.high;
   };

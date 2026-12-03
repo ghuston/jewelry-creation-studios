@@ -172,7 +172,11 @@ test.describe("with JavaScript", () => {
     expect(visible.length).toBeGreaterThan(0);
     expect(visible.every((text) => text.includes("stones="))).toBe(true);
     expect(await grid.locator("[data-card]").count()).toBeGreaterThan(visible.length);
-    await expect(grid.locator("[data-card]:not([hidden]) [data-price]").first()).toHaveText(/^\$[\d,]+( to \$[\d,]+)?$/);
+    // Design 51591: its price follows the stones chosen, and the server's text returns when the choice is cleared.
+    const price = grid.locator("[data-card]").filter({ has: page.locator('a[href$="/designs/51591"]') }).locator("[data-price]");
+    await expect(price).toHaveText("$2,478 to $4,588");
+    await page.getByRole("button", { name: catalogWords.clearAll }).click();
+    await expect(price).toHaveText("$408 to $4,588");
   });
 
   test("a priced piece shows the itemized price in dollars and cents, and changing the metal changes the Total", async ({ page }) => {

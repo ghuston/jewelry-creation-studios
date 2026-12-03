@@ -7,6 +7,7 @@ import {
   browseCounts,
   budgetFilter,
   cardValues,
+  chosenRange,
   decodeAmounts,
   encodeAmounts,
   optionFilters,
@@ -160,5 +161,19 @@ describe("sorting", () => {
     assert.equal(parseSort("?type=a&sort=price-high"), "price-high");
     assert.equal(parseSort("?sort=carats"), "carats");
     assert.deepEqual([...SORTS], ["featured", "price-low", "price-high", "carats"]);
+  });
+});
+
+describe("the range for the chosen choices", () => {
+  it("covers every choice when none is chosen", () => {
+    assert.deepEqual(chosenRange(D51591, {}), { low: 408, high: 1715 + 2222 });
+  });
+  it("limits each group to its chosen choices", () => {
+    assert.deepEqual(chosenRange(D51591, { stones: ["natural-diamonds"] }), { low: 256 + 2222, high: 1715 + 2222 });
+    assert.deepEqual(chosenRange(D51591, { metal: ["14k-gold"], stones: ["cubic-zirconia"] }), { low: 1867, high: 1867 });
+  });
+  it("is null with no amounts or a group the piece lacks", () => {
+    assert.equal(chosenRange(NOAMOUNTS, {}), null);
+    assert.equal(chosenRange(D32, { stones: ["natural-diamonds"] }), null);
   });
 });

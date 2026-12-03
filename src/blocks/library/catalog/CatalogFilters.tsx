@@ -11,12 +11,13 @@ import {
 import { createPortal } from "react-dom";
 import { TextLink } from "@/components/hl/TextLink";
 import { catalogWords } from "@/content/catalog";
-import { formatWholeRange, materialsRange } from "@/catalog/final-price";
+import { formatWholeRange } from "@/catalog/final-price";
 import {
   SORTS,
   browseCounts,
   budgetFilter,
   cardValues,
+  chosenRange,
   decodeAmounts,
   optionFilters,
   parseSort,
@@ -271,7 +272,7 @@ export function CatalogFilters({
       if (!target || !card) return;
       const range =
         any && Object.keys(card.amounts).length > 0
-          ? materialsRange(card.amounts, chosen)
+          ? chosenRange(card, chosen)
           : undefined;
       target.textContent =
         range === undefined
