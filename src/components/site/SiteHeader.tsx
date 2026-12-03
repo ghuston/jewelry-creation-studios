@@ -16,7 +16,7 @@ export function SiteHeader() {
         <div className="justify-self-center">
           <Wordmark place="header" />
         </div>
-        <div className="flex items-center gap-3.5 justify-self-end md:gap-6.5">
+        <div className="flex items-center gap-6.5 justify-self-end">
           <HlLink href={siteChrome.prices.href} className="hidden min-h-11 items-center font-ui text-nav font-medium text-ink lg:inline-flex">
             <span className="hl-u">{siteChrome.prices.label}</span>
           </HlLink>

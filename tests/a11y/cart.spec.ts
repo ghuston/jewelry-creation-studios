@@ -28,7 +28,8 @@ async function seed(page: Page, rings: Seed[]) {
   );
 }
 
-const headerCart = (page: Page) => page.locator("header").getByRole("link", { name: /^Cart,/ });
+// The cart link is in the header from 768px up and in the menu panel below it; either way its words are "Cart, N rings".
+const headerCart = (page: Page) => page.locator("header a[href='/cart']").first();
 const ringHeadings = (page: Page) => page.locator("main ul > li h2");
 
 test("an empty cart says so and points to the designs", async ({ page }) => {
@@ -51,7 +52,7 @@ test("a cart with two rings lists them, totals them and has no violations", asyn
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(2);
   await expect(page.getByRole("link", { name: cartWords.book.label })).toHaveAttribute("href", cartWords.book.href);
   await expect(page.getByText("Refund on cancellation: Christian to confirm")).toBeVisible();
-  await expect(headerCart(page)).toHaveAccessibleName("Cart, 2 rings");
+  await expect(headerCart(page)).toContainText("Cart, 2 rings");
   await expectClean(page, "/cart (two rings)");
 });
 
@@ -62,7 +63,7 @@ test("removing a ring moves focus to the next ring, then to the page heading, an
   await page.getByRole("button", { name: cartWords.removeName(names[0]!) }).click();
   await expect(ringHeadings(page)).toHaveCount(1);
   await expect(ringHeadings(page).first()).toBeFocused();
-  await expect(headerCart(page)).toHaveAccessibleName("Cart, 1 ring");
+  await expect(headerCart(page)).toContainText("Cart, 1 ring");
   await page.getByRole("button", { name: cartWords.removeName(names[1]!) }).click();
   await expect(page.getByText(cartWords.empty)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -95,10 +96,10 @@ test("Add to cart on a design's page adds a ring, says so, and the header shows 
   const add = page.getByRole("button", { name: cartWords.addToCart });
   await add.click();
   await expect(page.getByRole("status").filter({ hasText: cartWords.added })).toContainText(cartWords.viewCart(1));
-  await expect(headerCart(page)).toHaveAccessibleName("Cart, 1 ring");
+  await expect(headerCart(page)).toContainText("Cart, 1 ring");
   await add.click();
   await expect(page.getByRole("status").filter({ hasText: cartWords.added })).toContainText(cartWords.viewCart(2));
-  await expect(headerCart(page)).toHaveAccessibleName("Cart, 2 rings");
+  await expect(headerCart(page)).toContainText("Cart, 2 rings");
   await expect(page.getByText("To book, you pay the workshop fee for each ring.")).toBeVisible();
   await expectClean(page, "/designs/51591 after adding to the cart");
   await page.getByRole("link", { name: cartWords.viewCart(2) }).click();
@@ -112,23 +113,30 @@ test("a full cart says so instead of adding another ring", async ({ page }) => {
   await page.goto("/designs/51591", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: cartWords.addToCart }).click();
   await expect(page.getByRole("status").filter({ hasText: cartWords.full(6) })).toBeVisible();
-  await expect(headerCart(page)).toHaveAccessibleName("Cart, 6 rings");
+  await expect(headerCart(page)).toContainText("Cart, 6 rings");
 });
 
-test("with rings in the cart the header's menu, wordmark, cart link and booking button never overlap", async ({ page }) => {
+test("with rings in the cart, the header shows the cart link from 768px up and the menu panel carries it below, with nothing overlapping", async ({ page }) => {
   await seed(page, [GOLD, SILVER]);
-  for (const width of [320, 360, 390, 768, 1024]) {
+  for (const width of [320, 360, 390, 767, 768, 1024]) {
     await page.setViewportSize({ width, height: 700 });
     await page.goto("/", { waitUntil: "networkidle" });
-    // Below 360px the link is left out so the booking button stays on screen.
-    await expect(headerCart(page)).toBeVisible({ visible: width >= 360 });
-    const [menu, wordmark, cart, book] = await Promise.all(
-      [page.locator("header button[aria-expanded]"), page.locator("header a[href='/']"), headerCart(page), page.locator("header > div > div").last().locator("a").last()].map((box) => box.boundingBox()),
-    );
+    const link = page.locator("header .justify-self-end a[href='/cart']");
+    await expect(link).toHaveCount(1);
+    const wide = width >= 768;
+    const header = page.locator("header > div > div").last();
+    const [menu, wordmark, book] = await Promise.all([page.locator("header button[aria-expanded]"), page.locator("header a[href='/']"), header.locator("a").last()].map((box) => box.boundingBox()));
     expect(menu && wordmark && menu.x + menu.width <= wordmark.x, `menu and wordmark at ${width}`).toBe(true);
+    expect(wordmark && book && wordmark.x + wordmark.width <= book.x, `wordmark and button at ${width}`).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scroll at ${width}`).toBeLessThanOrEqual(width);
-    if (width < 360) continue;
-    expect(wordmark && cart && wordmark.x + wordmark.width <= cart.x, `wordmark and cart link at ${width}`).toBe(true);
-    expect(cart && book && cart.x + cart.width <= book.x, `cart link and button at ${width}`).toBe(true);
+    if (wide) {
+      const cart = await link.boundingBox();
+      expect(wordmark && cart && book && wordmark.x + wordmark.width <= cart.x && cart.x + cart.width <= book.x, `cart link between the wordmark and the button at ${width}`).toBe(true);
+    } else {
+      await expect(link).toBeHidden();
+      await page.locator("header button[aria-expanded]").click();
+      const item = page.locator("#site-menu").getByRole("link", { name: "Cart, 2 rings" });
+      await expect(item).toBeVisible();
+    }
   }
 });
