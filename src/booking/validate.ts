@@ -7,6 +7,8 @@ import {
   BOOKING_PATH,
   BUFFER_MAX,
   CALENDAR_OFF_MESSAGE,
+  CART_NEEDS_PAYMENTS_MESSAGE,
+  CART_SERVICE_KEYS,
   CHANGE_WORDING_MAX,
   GIFT_CARD_LINE_MAX,
   HOURS_KEYS,
@@ -17,6 +19,7 @@ import {
   OPTIONAL_SERVICE_KEYS,
   MAX_WINDOWS_PER_DAY,
   NOTICE_HOURS_MAX,
+  OPTIONAL_SETTINGS_KEYS,
   PAID_NEEDS_PAYMENTS_MESSAGE,
   PARTY_MAX,
   PERCENT,
@@ -252,12 +255,26 @@ function checkService(service: unknown, index: number, seen: Set<string>, out: s
   }
 }
 
+/** `cart`: which live service a cart with stones books, and which one a cart without. */
+function checkCart(value: unknown, services: unknown, out: string[]): void {
+  if (!isRecord(value)) return void out.push(`${where}: "cart" must be {"withStones": "service-id", "withoutStones": "service-id"}.`);
+  checkKeys(value, CART_SERVICE_KEYS, "cart", out);
+  const live = Array.isArray(services) ? services.filter((service) => isRecord(service) && service["status"] === "live").map((service) => (service as Record<string, unknown>)["id"]) : [];
+  const all = Array.isArray(services) ? services.filter(isRecord).map((service) => service["id"]) : [];
+  for (const key of CART_SERVICE_KEYS) {
+    const id = value[key];
+    if (typeof id !== "string" || id === "") out.push(`${where}: cart: "${key}" must be the id of a service in this file.`);
+    else if (!all.includes(id)) out.push(`${where}: cart: "${key}" is "${id}", but no service has that id.`);
+    else if (!live.includes(id)) out.push(`${where}: cart: "${key}" is "${id}", which is archived; a cart can only book a live service.`);
+  }
+}
+
 /** Why `booking.json` is not acceptable. `calendarOn` is whether site.config.ts has `booking` set; `paymentsOn` whether it has `payments`. */
 export function validateBooking(data: unknown, options: { calendarOn: boolean; paymentsOn: boolean }): string[] {
   if (!isRecord(data)) return [`${where}: the file must be an object with ${SETTINGS_KEYS.map((key) => `"${key}"`).join(", ")}.`];
   const out: string[] = [];
   checkKeys(data, SETTINGS_KEYS, "the file", out);
-  for (const key of SETTINGS_KEYS) if (!(key in data)) out.push(`${where}: "${key}" is missing.`);
+  for (const key of SETTINGS_KEYS) if (!OPTIONAL_SETTINGS_KEYS.includes(key) && !(key in data)) out.push(`${where}: "${key}" is missing.`);
 
   if ("taking" in data && typeof data["taking"] !== "boolean") out.push(`${where}: "taking" must be true or false.`);
   if ("policy" in data) checkText(data["policy"], POLICY_MAX, "the policy", out);
@@ -277,6 +294,9 @@ export function validateBooking(data: unknown, options: { calendarOn: boolean; p
       services.forEach((service, index) => checkService(service, index, seen, out));
     }
   }
+
+  if ("cart" in data) checkCart(data["cart"], services, out);
+  if (data["taking"] === true && isRecord(data["cart"]) && !options.paymentsOn) out.push(CART_NEEDS_PAYMENTS_MESSAGE);
 
   if (data["taking"] === true && !options.calendarOn) out.push(CALENDAR_OFF_MESSAGE);
   if (Array.isArray(services)) {

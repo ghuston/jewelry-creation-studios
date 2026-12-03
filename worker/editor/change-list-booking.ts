@@ -88,7 +88,8 @@ const unitOf = (service: Record<string, unknown>): UnitWords => {
   return unitWords({ ...(typeof unit === "string" ? { unit } : {}), ...(typeof unitPlural === "string" ? { unitPlural } : {}) });
 };
 
-const countedIn = (words: UnitWords): string => (words.custom ? `${words.many} (one is a ${quote(words.one)})` : "people");
+const cartText = (value: unknown): string => (isObject(value) ? `with stones ${quote(value.withStones)}, without stones ${quote(value.withoutStones)}` : "off");
+const countedIn =(words: UnitWords): string => (words.custom ? `${words.many} (one is a ${quote(words.one)})` : "people");
 
 const paymentText = (value: unknown, symbol: string): string => {
   const payment = record(value);
@@ -150,6 +151,7 @@ export function bookingSection(old: Record<string, unknown>, now: Record<string,
   const was = new Map(list(old.services).filter(isObject).map((service) => [String(service.id), service]));
   const is = new Map(list(now.services).filter(isObject).map((service) => [String(service.id), service]));
   for (const id of new Set([...was.keys(), ...is.keys()])) lines.push(...serviceLines(was.get(id), is.get(id), id, symbol));
+  if (!deepEqual(old.cart, now.cart)) lines.push(`  Booking from the cart: ${cartText(old.cart)} → ${cartText(now.cart)}`);
   if (old.taking !== true && now.taking === true) lines.push(`  ${BOOKING_ON_LINE}`);
   if (old.taking === true && now.taking !== true) lines.push(`  ${BOOKING_OFF_LINE}`);
   return lines.join("\n");

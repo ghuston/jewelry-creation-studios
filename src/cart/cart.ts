@@ -24,13 +24,17 @@ function parseRing(raw: unknown): CartRing | null {
   return { id, item, options: clean, ringSize: cleanSize(ringSize) };
 }
 
-/** The rings in saved data: malformed rings are dropped, and only the first `max` stay. */
+/** The rings in saved data: malformed rings and repeats of a ring id (after its first) are dropped, and only the first `max` stay. */
 export function parseCart(raw: unknown, max: number): CartRing[] {
   if (!Array.isArray(raw)) return [];
   const rings: CartRing[] = [];
+  const seen = new Set<string>();
   for (const entry of raw) {
     const ring = parseRing(entry);
-    if (ring !== null) rings.push(ring);
+    if (ring !== null && !seen.has(ring.id)) {
+      seen.add(ring.id);
+      rings.push(ring);
+    }
     if (rings.length >= max) break;
   }
   return rings;
@@ -49,8 +53,14 @@ export function setRingSize(rings: readonly CartRing[], id: string, size: string
   return rings.map((ring) => (ring.id === id ? { ...ring, ringSize: cleanSize(size) } : ring));
 }
 
+/**
+ * The part of the browser's `Storage` the cart uses. Named here, not taken from the DOM types, because the Worker shares this module
+ * (to read a cart sent at checkout) and type-checks without the DOM.
+ */
+export type CartStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
+
 /** The saved cart, or an empty one when storage is missing, blocked or holds junk. */
-export function readCart(storage: Storage | null, max: number): CartRing[] {
+export function readCart(storage: CartStorage | null, max: number): CartRing[] {
   try {
     const text = storage?.getItem(CART_KEY);
     return text ? parseCart(JSON.parse(text), max) : [];
@@ -60,7 +70,7 @@ export function readCart(storage: Storage | null, max: number): CartRing[] {
 }
 
 /** Saves the cart and tells the page. False when storage refuses. */
-export function writeCart(storage: Storage | null, rings: readonly CartRing[]): boolean {
+export function writeCart(storage: CartStorage | null, rings: readonly CartRing[]): boolean {
   if (storage === null) return false;
   try {
     storage.setItem(CART_KEY, JSON.stringify(rings));
@@ -68,7 +78,9 @@ export function writeCart(storage: Storage | null, rings: readonly CartRing[]): 
     return false;
   }
   try {
-    if (typeof globalThis.dispatchEvent === "function" && typeof Event === "function") globalThis.dispatchEvent(new Event(CART_EVENT));
+    // A plain view of the page's dispatchEvent: the Worker's types give globalThis a different one, and the Worker never calls this.
+    const page = globalThis as unknown as { dispatchEvent?: (event: Event) => boolean };
+    if (typeof page.dispatchEvent === "function" && typeof Event === "function") page.dispatchEvent(new Event(CART_EVENT));
   } catch {
     // The save worked; a listener's failure is not the cart's problem.
   }

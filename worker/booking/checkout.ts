@@ -5,8 +5,12 @@ import { CHECKOUT_MINUTES, MAX_SESSIONS, type Service } from "../../src/booking/
 import { checkSelection } from "../../src/booking/slots.ts";
 import { countText, customUnit } from "../../src/booking/unit.ts";
 import { findService } from "../../src/booking/validate.ts";
+import { parseCart, type CartRing } from "../../src/cart/cart.ts";
+import { balanceDueDate, fullRequired } from "../../src/cart/payment.ts";
+import { cartGiftSplit, cartTotals, judgePayNow, paymentRange, type CartTotals } from "../../src/cart/totals.ts";
+import type { CatalogData } from "../../src/catalog/schema.ts";
 import { normalizeGiftCode } from "../../src/gift-cards/code.ts";
-import { CARD_MINIMUM, redeemSplit } from "../../src/gift-cards/redeem.ts";
+import { CARD_MINIMUM, redeemSplit, type Split } from "../../src/gift-cards/redeem.ts";
 import { bookingEmails } from "../../src/content/booking-emails.ts";
 import { honeypot } from "../../src/content/contact-fields.ts";
 import { answerLines, emailOf, nameOf } from "../../src/forms/answers.ts";
@@ -27,7 +31,7 @@ import type { BookingDeps } from "./deps.ts";
 import { bookingEvent, holdEvent, insertOrAdopt, loadBusyForBooking, removeEvents, summaryOf, writeCalendarId } from "./events.ts";
 import { finishFree } from "./fulfil.ts";
 import { hasTimeLeft, type Claim, type Lease } from "./lock.ts";
-import { bookingMetadata, cardMinor, laterMinor, newBookingReference, parseBooking, type Booking, type BookingInput, type GiftUse } from "./metadata.ts";
+import { bookingMetadata, cardMinor, laterMinor, METADATA_KEY_BUDGET, newBookingReference, parseBooking, ringsJson, type Booking, type BookingCart, type BookingInput, type GiftUse } from "./metadata.ts";
 
 /**
  * POST /api/booking/checkout. The same layers, in the same order, as the gift card route (worker/gift-cards/checkout.ts):
@@ -45,6 +49,12 @@ import { bookingMetadata, cardMinor, laterMinor, newBookingReference, parseBooki
  * value is taken ("post, then list") after the page and before the holds (card part), or before the bookings (fully covered).
  * Any failure after the take gives it back; a booking written to the calendar whose rollback failed keeps the take, and settling on
  * the next read decides from the calendar.
+ * Booking from the cart (only while the settings have `cart`; `cart` and `payNow` are unknown keys otherwise): the Worker reads the
+ * site's own `/catalog.json` and prices the rings itself (`cartTotals`); a ring that no longer prices answers 409 `changed`, and the
+ * service must be the one the rings need (400). The visitor's `payNow` is only judged (`judgePayNow`, against `paymentRange` after the
+ * certificate, the whole amount once the balance would be due), never used to work anything out: anything else answers 409
+ * `amount_refused` with the Worker's range. Then the card pays `payNow`, `due = payNow + certificate` and `later = total - due`, and
+ * every later step (holds, the page, the gift-only path) is the same as for any booking. All of it happens before anything is held.
  */
 
 export const CHECKOUT_BODY_BYTES = 16_384;
@@ -55,6 +65,9 @@ const MAX_TOKEN_LENGTH = 2048;
 const KEYS = new Set<string>(["service", "party", "starts", "answers", "item", "returnPath", TOKEN_KEY, honeypot.name]);
 /** The two keys a certificate adds; unknown keys while the setting is off, like any other. */
 const GIFT_KEYS = ["giftCode", "giftApplied"];
+/** The two keys booking from the cart adds, and needs; unknown keys while the booking settings have no `cart`. */
+const CART_KEYS = ["cart", "payNow"];
+const RING_KEYS = new Set(["id", "item", "options", "ringSize"]);
 const MAX_GIFT_CODE_LENGTH = 100;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -62,10 +75,20 @@ const reply = (body: CheckoutAnswer, status: number): Response => json(status, b
 
 /** What the page said about a certificate: the code as typed and the figure it showed. Both, or neither. */
 type GiftAsk = { code: string; applied: number };
-type Shape = { service: string; party: number; starts: number[]; answers: Record<string, unknown>; item: string | null; returnPath: string; gift: GiftAsk | null };
+/** What the page sent from the cart: the rings as the cart holds them, and the amount the visitor chose to pay now (not yet judged). */
+type CartAsk = { rings: CartRing[]; payNow: number };
+type Shape = { service: string; party: number; starts: number[]; answers: Record<string, unknown>; item: string | null; returnPath: string; gift: GiftAsk | null; cart: CartAsk | null };
 
-/** The request's shape, or null when no person could have made it through the page. */
-function readShape(fields: Record<string, unknown>): Shape | null {
+/** The cart exactly as the page's cart holds it: 1 to `max` well-formed rings, no unknown key, no ring id twice. Anything else is null. */
+function readCartRings(raw: unknown, max: number): CartRing[] | null {
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > max) return null;
+  if (!raw.every((entry) => isRecord(entry) && Object.keys(entry).every((key) => RING_KEYS.has(key)))) return null;
+  const rings = parseCart(raw, max);
+  return rings.length === raw.length ? rings : null;
+}
+
+/** The request's shape, or null when no person could have made it through the page. `cartMax` is set only while booking from the cart. */
+function readShape(fields: Record<string, unknown>, cartMax: number | null): Shape | null {
   const { service, party, starts, answers, item, returnPath } = fields;
   if (typeof service !== "string" || typeof party !== "number" || !Number.isInteger(party)) return null;
   if (!Array.isArray(starts) || starts.length < 1 || starts.length > MAX_SESSIONS || !starts.every((start) => Number.isSafeInteger(start))) return null;
@@ -77,7 +100,15 @@ function readShape(fields: Record<string, unknown>): Shape | null {
     if (typeof giftCode !== "string" || giftCode.length === 0 || giftCode.length > MAX_GIFT_CODE_LENGTH || typeof giftApplied !== "number" || !Number.isSafeInteger(giftApplied) || giftApplied < 1) return null;
     gift = { code: giftCode, applied: giftApplied };
   }
-  return { service, party, starts: starts as number[], answers, item: typeof item === "string" && SLUG.test(item) && item.length <= 100 ? item : null, returnPath, gift };
+  let cart: CartAsk | null = null;
+  if (cartMax !== null) {
+    const rings = readCartRings(fields["cart"], cartMax);
+    const { payNow } = fields;
+    // Only the type is checked here: whether the amount is one the Worker takes is judged once the rings are priced (409, not 400).
+    if (rings === null || typeof payNow !== "number" || !Number.isFinite(payNow)) return null;
+    cart = { rings, payNow };
+  }
+  return { service, party, starts: starts as number[], answers, item: typeof item === "string" && SLUG.test(item) && item.length <= 100 ? item : null, returnPath, gift, cart };
 }
 
 /** The name, the email and the first phone field's answer; every other answer is a note. */
@@ -121,6 +152,8 @@ interface Context {
   claims: Claim[];
   /** Proves to the release route that the browser that started this checkout is the one asking (metadata `rt`). */
   releaseToken: string;
+  /** What a certificate with this balance pays of this booking: the one rule for this booking's kind (a service's price, or a cart). */
+  splitFor: (balanceMinor: number) => Split;
 }
 
 /** 32 hex characters from the platform's random source. */
@@ -173,7 +206,7 @@ async function certificateUnderLock(ctx: Context, lease: Lease, certificate: Cer
   const { account } = certificate;
   const fresh = await readBalance(ledger, account.accountId);
   if (!fresh.ok) return reply({ ok: false, error: "unavailable" }, 502);
-  const split = redeemSplit({ dueNowMinor: ctx.booking.dueNowMinor, dueLaterMinor: ctx.booking.dueLaterMinor }, fresh.value.availableMinor, CARD_MINIMUM[config.payments.currency]);
+  const split = ctx.splitFor(fresh.value.availableMinor);
   if (split.appliedMinor !== certificate.applied) return reply({ ok: false, error: "gift_changed", balanceMinor: fresh.value.availableMinor }, 409);
   const built = ctx.withGift({ code: certificate.code, appliedMinor: split.appliedMinor, leftMinor: fresh.value.availableMinor - split.appliedMinor, accountId: account.accountId });
   if (!built) {
@@ -313,6 +346,56 @@ async function underLock(ctx: Context, lease: Lease): Promise<Response | "free_w
   return reply({ ok: true, kind: "checkout", url: created.url, sessionId, dueNow: booking.dueNowMinor / 100, currency: booking.currency.toUpperCase(), releaseToken: ctx.releaseToken }, 200);
 }
 
+/** A cart the Worker has priced and whose amount it has judged. */
+interface PricedCart {
+  totals: CartTotals;
+  /** What the card pays now, judged: within the range after the certificate the page named. */
+  payNow: number;
+  /** `payNow` plus the certificate the page named; the certificate's figure is checked against the ledger before anything is held. */
+  dueNowMinor: number;
+  /** True when the balance would be due already, so only the whole amount is taken. */
+  full: boolean;
+  record: BookingCart;
+}
+
+/**
+ * The cart's price and the visitor's amount, judged by the Worker (no network): stale rings answer 409 `changed`, a service the rings
+ * do not need 400, an amount outside the range (or a card part under the card minimum) 409 `amount_refused`. `giftApplied` is the
+ * page's figure for the certificate (0 without one); the caller refuses the booking (`gift_changed`) unless the ledger agrees.
+ */
+function judgeCart(deps: BookingDeps, service: Service, shape: Shape, ask: CartAsk, catalog: CatalogData, giftApplied: number, cardMinimum: number, now: number): { ok: true; cart: PricedCart } | { ok: false; response: Response } {
+  const { settings, config } = deps;
+  const refuse = (body: CheckoutAnswer, status: number, reason: string) => {
+    log("booking_refused", { reason });
+    return { ok: false as const, response: reply(body, status) };
+  };
+  const cart = settings.cart;
+  if (!cart) return refuse({ ok: false, error: "rejected" }, 400, "cart_off");
+  const totals = cartTotals(ask.rings, catalog);
+  if (totals.stale.length > 0) return refuse({ ok: false, error: "changed" }, 409, "cart_changed");
+  if (service.id !== (totals.hasStones ? cart.withStones : cart.withoutStones)) return refuse({ ok: false, error: "rejected" }, 400, "cart_service");
+  // The page works its certificate figure out with cartGiftSplit, which never passes the total; a bigger one is not from the page.
+  if (!Number.isSafeInteger(giftApplied) || giftApplied < 0 || giftApplied > totals.totalCents) return refuse({ ok: false, error: "rejected" }, 400, "cart_gift");
+  const first = Math.min(...shape.starts);
+  const dueBy = balanceDueDate(first, config.timeZone);
+  const full = fullRequired(dueBy, now, config.timeZone);
+  const range = paymentRange(totals, giftApplied);
+  const judged = judgePayNow(ask.payNow, range, full, cardMinimum);
+  if (!judged.ok) return refuse({ ok: false, error: "amount_refused", minCents: range.minCents, maxCents: range.maxCents, full }, 409, "amount");
+  const rings = ask.rings.map((ring) => ({ item: ring.item, options: { ...ring.options }, ringSize: ring.ringSize }));
+  if (ringsJson(rings) === null) return refuse({ ok: false, error: "rejected" }, 400, "cart_too_long");
+  return {
+    ok: true,
+    cart: {
+      totals,
+      payNow: judged.cents,
+      dueNowMinor: judged.cents + giftApplied,
+      full,
+      record: { rings, materialsMinor: totals.materialsCents, feesMinor: totals.feesCents, taxMinor: totals.taxCents, dueBy },
+    },
+  };
+}
+
 export async function handleCheckout(request: Request, deps: BookingDeps): Promise<Response> {
   const { config, env, mode, url, settings } = deps;
 
@@ -333,7 +416,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
   } catch {
     return reply({ ok: false, error: "rejected" }, 400);
   }
-  const allowed = config.giftCardRedemption ? new Set([...KEYS, ...GIFT_KEYS]) : KEYS;
+  const allowed = new Set([...KEYS, ...(config.giftCardRedemption ? GIFT_KEYS : []), ...(settings.cart ? CART_KEYS : [])]);
   if (!isRecord(data) || Object.keys(data).some((key) => !allowed.has(key))) return reply({ ok: false, error: "rejected" }, 400);
   const fields = data;
 
@@ -356,7 +439,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     return reply({ ok: false, error: "rejected" }, 400);
   }
 
-  const shape = readShape(fields);
+  const shape = readShape(fields, settings.cart ? deps.cartMax : null);
   if (!shape) return reply({ ok: false, error: "rejected" }, 400);
   const submission = validateSubmission(deps.form, shape.answers);
   if (!submission.ok) {
@@ -399,12 +482,26 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     log("booking_refused", { reason: first.reason, index: first.index });
     return reply({ ok: false, error: "rejected" }, 400);
   }
-  const price = bookingPrice(service, shape.party);
-  const totalMinor = price?.totalMinor ?? 0;
-  const dueNowMinor = price?.dueNowMinor ?? 0;
-  const dueLaterMinor = price?.dueLaterMinor ?? 0;
   // Development calls nothing outside, so a code is ignored there like everything else that needs Stripe.
   const ask = mode === "development" ? null : shape.gift;
+  const currency = config.payments?.currency ?? "usd";
+  let catalog: CatalogData | null = null;
+  let priced: PricedCart | null = null;
+  if (shape.cart) {
+    catalog = await loadCatalogData(env, url.href);
+    if (catalog === null) {
+      log("booking_catalog_unavailable");
+      return reply({ ok: false, error: "unavailable" }, 502);
+    }
+    const judged = judgeCart(deps, service, shape, shape.cart, catalog, ask?.applied ?? 0, CARD_MINIMUM[currency], now);
+    if (!judged.ok) return judged.response;
+    priced = judged.cart;
+  }
+  const price = priced ? null : bookingPrice(service, shape.party);
+  const totalMinor = priced ? priced.totals.totalCents : (price?.totalMinor ?? 0);
+  const dueNowMinor = priced ? priced.dueNowMinor : (price?.dueNowMinor ?? 0);
+  const dueLaterMinor = priced ? priced.totals.totalCents - priced.dueNowMinor : (price?.dueLaterMinor ?? 0);
+  const splitFor = (balanceMinor: number): Split => (priced ? cartGiftSplit(priced.totals, balanceMinor, CARD_MINIMUM[currency], priced.full) : redeemSplit({ dueNowMinor, dueLaterMinor }, balanceMinor, CARD_MINIMUM[currency]));
   if (ask && totalMinor === 0) return reply({ ok: false, error: "gift_refused", problem: "empty" }, 409);
   const giftCode = ask ? normalizeGiftCode(ask.code) : null;
   if (ask && giftCode === null) return reply({ ok: false, error: "gift_refused", problem: "not_found" }, 409);
@@ -412,7 +509,6 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     log("booking_refused", { reason: "payments_off" });
     return reply({ ok: false, error: "rejected" }, 400);
   }
-  const currency = config.payments?.currency ?? "usd";
   const cancelUrl = `${url.origin}${shape.returnPath}?checkout=cancelled`;
 
   const received = new Date(now);
@@ -439,6 +535,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     siteMode: mode,
     site: config.workerName,
     releaseToken: newReleaseToken(),
+    ...(priced ? { cart: priced.record } : {}),
   };
 
   if (mode === "development") {
@@ -479,12 +576,17 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
 
   // The catalog piece is only a label for the emails and the ledger; one the site does not know is dropped, never an error.
   if (shape.item !== null) {
-    const catalog = await loadCatalogData(env, url.href);
+    catalog ??= await loadCatalogData(env, url.href);
     const known = catalog !== null && Object.hasOwn(catalog.items, shape.item) ? catalog.items[shape.item] : undefined;
     if (known) input.item = { slug: shape.item, name: known.name };
     else log("booking_item_dropped");
   }
   const metadata = bookingMetadata(input, attribution, receivedAt);
+  // The certificate's key is added inside the lock; room for it is kept now, so a booking is refused before anything is held.
+  if (Object.keys(metadata).length + (ask ? 1 : 0) > METADATA_KEY_BUDGET) {
+    log("booking_metadata_too_big");
+    return reply({ ok: false, error: "rejected" }, 400);
+  }
   const booking = parseBooking(metadata);
   if (!booking) {
     log("booking_metadata_invalid");
@@ -501,10 +603,12 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     if (!provider) return reply({ ok: false, error: "failed" }, 502);
     const prepared = await prepareCertificate(deps, provider, giftCode);
     if (!prepared.ok) return prepared.problem === "unavailable" ? reply({ ok: false, error: "unavailable" }, 502) : reply({ ok: false, error: "gift_refused", problem: prepared.problem }, 409);
-    const split = redeemSplit({ dueNowMinor, dueLaterMinor }, prepared.balance.availableMinor, CARD_MINIMUM[currency]);
+    const split = splitFor(prepared.balance.availableMinor);
     if (split.appliedMinor === 0) return reply({ ok: false, error: "gift_refused", problem: "empty" }, 409);
     if (split.appliedMinor !== ask.applied) return reply({ ok: false, error: "gift_changed", balanceMinor: prepared.balance.availableMinor }, 409);
-    if (split.cardMinor > 0 && config.payments && deliveryProblem(config.payments, env)) {
+    // From the cart the card pays what the visitor chose, already judged against this same figure.
+    const cardPart = priced ? priced.payNow : split.cardMinor;
+    if (cardPart > 0 && config.payments && deliveryProblem(config.payments, env)) {
       log("payments_misconfigured", { reason: "no_webhook_secret" });
       return reply({ ok: false, error: "payments_misconfigured" }, 502);
     }
@@ -521,7 +625,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     const read = parseBooking(written);
     return read ? { booking: read, metadata: written } : null;
   };
-  const ctx: Context = { deps, service, party: shape.party, booking, metadata, certificate, withGift, calendarId, provider, cancelUrl, claims: [], releaseToken: input.releaseToken };
+  const ctx: Context = { deps, service, party: shape.party, booking, metadata, certificate, withGift, calendarId, provider, cancelUrl, claims: [], releaseToken: input.releaseToken, splitFor };
   let outcome: Response | "free_written";
   try {
     outcome = await underLock(ctx, lease);

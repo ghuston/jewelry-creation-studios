@@ -22,6 +22,10 @@ describe("parseCart", () => {
     const mixed = parseCart([ring("good"), { id: "bad id!", item: "x", options: {}, ringSize: "" }, { ...ring("b2"), item: "Not A Slug" }, { ...ring("b3"), options: { metal: "BAD" } }, { ...ring("b4"), options: { "Bad Key": "x" } }, { ...ring("b5"), ringSize: 7 }, { ...ring("b6"), options: [] }], 6);
     assert.deepEqual(mixed.map((r) => r.id), ["good"]);
   });
+  test("a repeated ring id keeps only its first ring", () => {
+    const out = parseCart([ring("a"), ring("b"), ring("a", { ringSize: "9" })], 6);
+    assert.deepEqual(out.map((r) => [r.id, r.ringSize]), [["a", "7"], ["b", "7"]]);
+  });
   test("an empty ring size is allowed and extra keys are dropped", () => {
     const out = parseCart([{ ...ring("a"), ringSize: "", extra: 1 }], 6);
     assert.deepEqual(out, [{ id: "a", item: "51591", options: { metal: "14k-gold" }, ringSize: "" }]);

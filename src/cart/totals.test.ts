@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { CatalogData } from "../catalog/schema.ts";
 import type { CartRing } from "./cart.ts";
-import { cartTotals, judgePayNow, paymentRange } from "./totals.ts";
+import { cartGiftSplit, cartTotals, judgePayNow, paymentRange } from "./totals.ts";
 
 const data: Pick<CatalogData, "items" | "pricing"> = {
   pricing: {
@@ -68,6 +68,9 @@ describe("paymentRange", () => {
   test("a gift above the total is zero both", () => {
     assert.deepEqual(paymentRange(t as never, 400000), { minCents: 0, maxCents: 0 });
   });
+  test("a gift that is not whole cents, 0 or more, counts as none and never lowers the range", () => {
+    for (const bad of [-1, -10000, 0.5, NaN, Infinity, -Infinity]) assert.deepEqual(paymentRange(t as never, bad), { minCents: 49800, maxCents: 322789 }, String(bad));
+  });
 });
 
 describe("judgePayNow", () => {
@@ -81,5 +84,48 @@ describe("judgePayNow", () => {
   test("when full, only the max", () => {
     assert.deepEqual(judgePayNow(100000, range, true), { ok: true, cents: 100000 });
     assert.deepEqual(judgePayNow(50000, range, true), { ok: false });
+  });
+  test("never hands back -0", () => {
+    const answer = judgePayNow(-0, { minCents: 0, maxCents: 100 }, false);
+    assert.ok(answer.ok);
+    assert.ok(Object.is(answer.cents, 0));
+  });
+  test("a card charge is 0 or at least the card minimum", () => {
+    const open = { minCents: 0, maxCents: 100000 };
+    for (const v of [1, 49]) assert.deepEqual(judgePayNow(v, open, false, 50), { ok: false }, String(v));
+    for (const v of [0, 50, 100000]) assert.deepEqual(judgePayNow(v, open, false, 50), { ok: true, cents: v }, String(v));
+  });
+  test("refuses Infinity and numbers past safe integers", () => {
+    for (const v of [Infinity, -Infinity, 2 ** 53]) assert.deepEqual(judgePayNow(v, { minCents: 0, maxCents: Number.MAX_VALUE }, false), { ok: false }, String(v));
+  });
+});
+
+describe("cartGiftSplit", () => {
+  const t = { feesCents: 24900, totalCents: 297889 };
+  test("comes off the fees first, then the rest, never past the total", () => {
+    assert.equal(cartGiftSplit(t, 10000, 50).appliedMinor, 10000);
+    assert.equal(cartGiftSplit(t, 30000, 50).appliedMinor, 30000);
+    assert.equal(cartGiftSplit(t, 400000, 50).appliedMinor, 297889);
+  });
+  test("leaves the fees at 0 or at least the card minimum, so the range's minimum can always be charged", () => {
+    const split = cartGiftSplit(t, 24880, 50);
+    assert.equal(split.appliedMinor, 24850);
+    assert.deepEqual(paymentRange(t, split.appliedMinor), { minCents: 50, maxCents: 297889 - 24850 });
+    for (const balance of [0, 1, 24849, 24850, 24851, 24899, 24900, 24901, 297838, 297839, 297840, 297889, 500000]) {
+      const { appliedMinor } = cartGiftSplit(t, balance, 50);
+      const range = paymentRange(t, appliedMinor);
+      assert.ok(appliedMinor >= 0 && appliedMinor <= t.totalCents, String(balance));
+      assert.ok(range.minCents <= range.maxCents, String(balance));
+      assert.ok(range.minCents === 0 || range.minCents >= 50, String(balance));
+    }
+  });
+  test("when the whole amount is due now, that amount is 0 or chargeable too", () => {
+    assert.equal(cartGiftSplit(t, 297840, 50).appliedMinor, 297840);
+    assert.equal(cartGiftSplit(t, 297840, 50, true).appliedMinor, 297839);
+    for (const balance of [0, 10000, 24900, 297838, 297839, 297840, 297888, 297889, 500000]) {
+      const { maxCents } = paymentRange(t, cartGiftSplit(t, balance, 50, true).appliedMinor);
+      assert.ok(maxCents === 0 || maxCents >= 50, String(balance));
+      assert.deepEqual(judgePayNow(maxCents, paymentRange(t, cartGiftSplit(t, balance, 50, true).appliedMinor), true, 50), { ok: true, cents: maxCents }, String(balance));
+    }
   });
 });

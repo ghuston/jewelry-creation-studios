@@ -1,5 +1,6 @@
 // What the booking block and the Worker say to each other (design R8 to R13). Import-free types and names only, so the
 // browser and the Worker share one shape. Times are Unix milliseconds; money is minor units with a display text beside it.
+import type { CartRing } from "../cart/cart.ts";
 
 export const TIMES_PATH = "/api/booking/times";
 export const CHECKOUT_PATH = "/api/booking/checkout";
@@ -62,6 +63,15 @@ export interface CheckoutRequest {
   /** A gift certificate code the visitor applied, and what the page showed it paying (minor units, now and later together). Both or neither; the Worker uses its own figure and answers `gift_changed` when it differs. */
   giftCode?: string;
   giftApplied?: number;
+  /**
+   * Booking from the cart (only while the booking settings have `cart`; unknown keys otherwise, and both required then): the rings
+   * as the cart holds them (1 to the catalog's `cartMax`, no ring id twice), and what the visitor chose to pay now by card, in
+   * minor units. The Worker prices the rings itself and only judges `payNow`: a whole number from the workshop fees to the total,
+   * each less the certificate; 0 or at least the card minimum; the total once the balance would be due (3 days before the first
+   * session). `service` must be the one the rings need (`cart.withStones` when any ring has stones).
+   */
+  cart?: CartRing[];
+  payNow?: number;
   /** The honeypot (`honeypot.name` in src/content/contact-fields.ts), always empty from a person. */
   [honeypot: string]: unknown;
 }
@@ -110,6 +120,14 @@ export type CheckoutAnswer =
   | { ok: false; error: "gift_changed"; balanceMinor: number }
   /** The certificate cannot pay this booking: nothing was charged or taken. */
   | { ok: false; error: "gift_refused"; problem: "not_found" | "expired" | "refunded" | "empty" }
+  /**
+   * Cart only: `payNow` is not an amount the Worker takes. Nothing was held or charged. The range is the Worker's own, in minor
+   * units, after the certificate; `full` is true when only `maxCents` is accepted (the first session is 3 days away or less).
+   * A card part must also be 0 or at least the card minimum (`CARD_MINIMUM`), which the range alone does not show.
+   */
+  | { ok: false; error: "amount_refused"; minCents: number; maxCents: number; full: boolean }
+  /** Cart only: a ring's design is gone or no longer has a chosen option, so the cart's prices are out of date. Nothing was held or charged. */
+  | { ok: false; error: "changed" }
   | { ok: false; error: "rejected" | "closed" | "rate_limited" | "failed" | "unavailable" | "payments_misconfigured" | "preview_calendar_missing" };
 
 /**

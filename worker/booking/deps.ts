@@ -15,6 +15,8 @@ export interface BookingOptions {
   calendar?: CalendarClient;
   /** The slot lock. Default: the `BOOKING_LOCK` Durable Object; without the binding the routes fail closed. */
   lock?: SlotLock;
+  /** The most rings a cart booking takes. Default: `cartMax` in the bundled `src/content/catalog.json`, the cart's own limit. */
+  cartMax?: number;
 }
 
 /** What every booking route needs, built once per request (or per cron run) by `createWorker`. */
@@ -35,6 +37,8 @@ export interface BookingDeps {
   calendar: CalendarClient;
   /** Null without the binding: checkout and fulfilment then fail closed. */
   lock: SlotLock | null;
+  /** The most rings a cart booking takes (the catalog settings' `cartMax`). */
+  cartMax: number;
   /** The one place a ledger row is saved (`saveSubmission` in worker/contact.ts). */
   save: (mode: Mode, delivery: Delivery) => Promise<SaveStatus>;
 }

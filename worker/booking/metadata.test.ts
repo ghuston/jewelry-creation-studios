@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bookingMetadata, newBookingReference, parseBooking, type BookingInput } from "./metadata.ts";
+import { bookingMetadata, METADATA_KEY_BUDGET, newBookingReference, parseBooking, ringsJson, type BookingCart, type BookingInput } from "./metadata.ts";
 
 const INPUT: BookingInput = {
   reference: "BK-ABCD2345",
@@ -77,4 +77,63 @@ test("a custom unit travels as `unit`; the default adds no key (design G17)", ()
   assert.equal(rings["unit"], "ring|rings");
   assert.deepEqual(parseBooking(rings)?.unit, { one: "ring", many: "rings" });
   for (const bad of ["ring", "Ring|rings", "a|b|c", ""]) assert.equal(parseBooking({ ...rings, unit: bad })?.unit, null);
+});
+
+const CART: BookingCart = {
+  rings: [
+    { item: "51591", options: { metal: "14k-gold", stones: "lab-grown-diamonds" }, ringSize: "7" },
+    { item: "d-32", options: { metal: "sterling-silver" }, ringSize: "" },
+  ],
+  materialsMinor: 252_300,
+  feesMinor: 49_800,
+  taxMinor: 20_689,
+  dueBy: "2026-11-28",
+};
+const CART_INPUT: BookingInput = { ...INPUT, totalMinor: 322_789, dueNowMinor: 49_800, dueLaterMinor: 272_989, cart: CART };
+
+test("a cart booking keeps its rings and how its total is made up; one without a cart has no cart keys", () => {
+  const metadata = bookingMetadata(CART_INPUT, null, "2026-11-27T12:00:00.000Z");
+  assert.deepEqual([metadata["mat"], metadata["fees"], metadata["tax"], metadata["due_by"]], ["252300", "49800", "20689", "2026-11-28"]);
+  assert.equal(metadata["rg0"], JSON.stringify([["51591", { metal: "14k-gold", stones: "lab-grown-diamonds" }, "7"], ["d-32", { metal: "sterling-silver" }, ""]]));
+  assert.equal(metadata["rg1"], undefined);
+  assert.deepEqual(parseBooking(metadata)?.cart, CART);
+  const plain = bookingMetadata(INPUT, null, "2026-11-27T12:00:00.000Z");
+  for (const key of ["mat", "fees", "tax", "due_by", "rg0"]) assert.equal(plain[key], undefined);
+  assert.equal(parseBooking(plain)?.cart, null);
+});
+
+test("six long rings fit in the ring keys, each value within Stripe's limit; a cart past them is refused by ringsJson", () => {
+  const long = { item: "a".repeat(40), options: { ["g".repeat(40)]: "c".repeat(40), ["h".repeat(40)]: "d".repeat(40) }, ringSize: "s".repeat(40) };
+  const six = Array.from({ length: 6 }, () => long);
+  assert.ok(ringsJson(six));
+  const metadata = bookingMetadata({ ...CART_INPUT, cart: { ...CART, rings: six } }, null, "2026-11-27T12:00:00.000Z");
+  for (const value of Object.values(metadata)) assert.ok(value.length <= 500);
+  assert.equal(parseBooking(metadata)?.cart?.rings.length, 6);
+  assert.equal(ringsJson(Array.from({ length: 20 }, () => long)), null);
+});
+
+test("a cart that cannot be read, or whose parts do not add up to the total, makes the booking malformed", () => {
+  const good = bookingMetadata(CART_INPUT, null, "2026-11-27T12:00:00.000Z");
+  const broken: Record<string, string>[] = [
+    { ...good, mat: "1" },
+    { ...good, tax: "-5" },
+    { ...good, due_by: "28/11/2026" },
+    { ...good, rg0: "[" },
+    { ...good, rg0: "[]" },
+    { ...good, rg0: JSON.stringify([["Not A Slug", {}, "7"]]) },
+    { ...good, rg0: JSON.stringify([["51591", { metal: 5 }, "7"]]) },
+    { ...good, rg0: JSON.stringify([["51591", {}, "x".repeat(41)]]) },
+    { ...good, rg0: JSON.stringify([["51591", {}]]) },
+  ];
+  for (const metadata of broken) assert.equal(parseBooking(metadata), null, JSON.stringify(metadata));
+  const missing = { ...good };
+  delete missing["fees"];
+  assert.equal(parseBooking(missing), null);
+});
+
+test("the booking's own keys leave room for every step mark: answers, unit, phone, item and a certificate still fit", () => {
+  assert.equal(METADATA_KEY_BUDGET, 39);
+  const answers = Array.from({ length: 8 }, (_, i) => ({ label: `Question ${i}`, text: "z".repeat(400) }));
+  const full = bookingMetadata({ ...INPUT, unit: { one: "ring", many: "rings" }, answers, gift: { code: "ABCD-EFGH-JKMN", appliedMinor: 100, leftMinor: 0, accountId: "acct_1" } }, null, "2026-11-27T12:00:00.000Z");
+  assert.ok(Object.keys(full).length <= METADATA_KEY_BUDGET, String(Object.keys(full).length));
 });

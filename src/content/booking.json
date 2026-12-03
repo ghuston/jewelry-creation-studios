@@ -44,5 +44,6 @@
       "payment": { "kind": "free" },
       "unit": "ring"
     }
-  ]
+  ],
+  "cart": { "withStones": "workshop-with-stones", "withoutStones": "workshop-without-stones" }
 }

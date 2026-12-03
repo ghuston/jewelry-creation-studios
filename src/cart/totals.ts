@@ -1,6 +1,7 @@
 // What a cart costs, ring by ring, from the same itemized price the item page shows. Import-free apart from siblings.
 import { itemizedPrice, type Itemized } from "../catalog/final-price.ts";
 import type { CatalogData } from "../catalog/schema.ts";
+import { redeemSplit, type Split } from "../gift-cards/redeem.ts";
 import type { CartRing } from "./cart.ts";
 
 export type CartTotals = {
@@ -34,15 +35,37 @@ export function cartTotals(rings: readonly CartRing[], data: Pick<CatalogData, "
   return totals;
 }
 
-/** What may be paid now: at least the fees, at most everything, each less the gift certificate. */
-export function paymentRange(totals: Pick<CartTotals, "feesCents" | "totalCents">, giftAppliedCents: number): { minCents: number; maxCents: number } {
-  return { minCents: Math.max(0, totals.feesCents - giftAppliedCents), maxCents: Math.max(0, totals.totalCents - giftAppliedCents) };
+/**
+ * What a gift certificate pays of a cart, by the one shared rule (`redeemSplit`): it comes off the workshop fees first, then off
+ * the rest. When that would leave the fees owing more than 0 and less than the card minimum, it pays that much less, so the lowest
+ * amount the visitor can pay now is always 0 or a chargeable amount. When the whole amount is due now (`full`), the same holds for
+ * the whole amount, so the one accepted figure is chargeable too. `appliedMinor` never exceeds the total.
+ */
+export function cartGiftSplit(totals: Pick<CartTotals, "feesCents" | "totalCents">, balanceMinor: number, cardMinimumMinor: number, full = false): Split {
+  const dueNowMinor = full ? totals.totalCents : totals.feesCents;
+  return redeemSplit({ dueNowMinor, dueLaterMinor: totals.totalCents - dueNowMinor }, balanceMinor, cardMinimumMinor);
 }
 
-/** The amount to charge now, or not ok. A whole number of cents within the range; the maximum when the whole balance is due. */
-export function judgePayNow(payNowCents: unknown, range: { minCents: number; maxCents: number }, full: boolean): { ok: true; cents: number } | { ok: false } {
-  if (typeof payNowCents !== "number" || !Number.isInteger(payNowCents)) return { ok: false };
+const isCents = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
+
+/**
+ * What may be paid now: at least the fees, at most everything, each less the gift certificate. A gift that is not a whole number
+ * of cents, 0 or more, counts as no gift, which never lowers what must be paid; the Worker only ever passes its own whole figure.
+ */
+export function paymentRange(totals: Pick<CartTotals, "feesCents" | "totalCents">, giftAppliedCents: number): { minCents: number; maxCents: number } {
+  const gift = isCents(giftAppliedCents) ? giftAppliedCents : 0;
+  return { minCents: Math.max(0, totals.feesCents - gift), maxCents: Math.max(0, totals.totalCents - gift) };
+}
+
+/**
+ * The amount to charge now, or not ok. A whole number of cents within the range; the maximum when the whole balance is due. A card
+ * charge must be 0 (the certificate covers what is due) or at least `cardMinimumCents`, the smallest charge a card takes.
+ */
+export function judgePayNow(payNowCents: unknown, range: { minCents: number; maxCents: number }, full: boolean, cardMinimumCents = 0): { ok: true; cents: number } | { ok: false } {
+  if (typeof payNowCents !== "number" || !Number.isSafeInteger(payNowCents)) return { ok: false };
   if (payNowCents < range.minCents || payNowCents > range.maxCents) return { ok: false };
   if (full && payNowCents !== range.maxCents) return { ok: false };
-  return { ok: true, cents: payNowCents };
+  if (payNowCents > 0 && payNowCents < cardMinimumCents) return { ok: false };
+  // `-0` passes every comparison above; it is always handed back as a plain 0.
+  return { ok: true, cents: payNowCents === 0 ? 0 : payNowCents };
 }

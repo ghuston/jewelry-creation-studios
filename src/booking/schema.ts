@@ -95,6 +95,18 @@ export interface BookingSettings {
   giftCardLine: string;
   hours: Hours;
   services: Service[];
+  /**
+   * Booking from the cart (optional). When set, every booking comes from the visitor's cart: the cart sets the price (materials,
+   * workshop fees and tax, from the catalog's price data) and the visitor chooses what to pay now, from the workshop fees to the
+   * whole amount. The service is picked by the rings: `withStones` when any ring has stones, else `withoutStones`. Those services
+   * set only the sessions and the party range; their own price and payment are not used for a cart. Both are ids of live services.
+   */
+  cart?: CartServices;
+}
+
+export interface CartServices {
+  withStones: string;
+  withoutStones: string;
 }
 
 /** The calendar connection in site.config.ts (owner-only). null means booking is off and nothing ships. */
@@ -118,7 +130,10 @@ export interface Interval {
 
 // ---- limits ----
 
-export const SETTINGS_KEYS = ["taking", "policy", "changeWording", "giftCardLine", "hours", "services"] as const;
+export const SETTINGS_KEYS = ["taking", "policy", "changeWording", "giftCardLine", "hours", "services", "cart"] as const;
+/** Settings a file may leave out. */
+export const OPTIONAL_SETTINGS_KEYS: readonly string[] = ["cart"];
+export const CART_SERVICE_KEYS = ["withStones", "withoutStones"] as const;
 export const HOURS_KEYS = ["weekly", "starts", "bufferMinutes", "noticeHours", "aheadDays", "closed"] as const;
 export const SERVICE_KEYS = ["id", "name", "description", "status", "sessions", "between", "party", "price", "payment", "hours", "unit", "unitPlural"] as const;
 /** Service keys a file may leave out. */
@@ -165,4 +180,5 @@ export const TIMES_DAYS_MAX = 14;
 // ---- the owner's refusals (editor and content check) ----
 
 export const CALENDAR_OFF_MESSAGE = "Booking cannot be turned on yet: the calendar is not connected on this site. Huston Logic connects it (docs/BOOKING.md).";
+export const CART_NEEDS_PAYMENTS_MESSAGE = "Booking from the cart takes the workshop fees online, so it cannot be turned on yet: payments are not set up on this site. Ask Huston Logic to set up payments (docs/PAYMENTS.md).";
 export const PAID_NEEDS_PAYMENTS_MESSAGE = "A service that takes payment cannot be offered yet: payments are not set up on this site. Make it free (paid on the day), or ask Huston Logic to set up payments (docs/PAYMENTS.md).";
