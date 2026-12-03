@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { buildCatalogData } from "../src/catalog/data.ts";
 import { formatWholeRange } from "../src/catalog/final-price.ts";
+import { catalogWords } from "../src/content/catalog.ts";
 import { priceRange } from "../src/catalog/price.ts";
 import type { PricingTable, CatalogData, Selection } from "../src/catalog/schema.ts";
 import { buildWorkerConfig, type WorkerSiteConfig } from "./config.ts";
@@ -201,7 +202,7 @@ function priceLineFor(slug: string, selection: Selection = {}): string {
   assert.ok(entry);
   const priced = priceRange(entry, pricing, selection, slug);
   assert.ok(priced.ok && priced.result.kind === "range");
-  return `Price: ${formatWholeRange(priced.result, pricing.currency)}`;
+  return `Price: ${formatWholeRange(priced.result, pricing.currency, catalogWords.to)}`;
 }
 
 const DIAMOND_LINES = [

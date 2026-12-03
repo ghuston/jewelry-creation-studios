@@ -101,7 +101,7 @@ test("filter, open a piece, choose, request: the Sheet, the owner and the visito
     "everyday-dinner-set-ash-glaze",
   );
   expect(shared.ok).toBe(true);
-  const price = shared.ok && shared.result.kind === "range" ? formatWholeRange(shared.result, exampleCatalog.pricing.currency) : "";
+  const price = shared.ok && shared.result.kind === "range" ? formatWholeRange(shared.result, exampleCatalog.pricing.currency, catalogWords.to) : "";
   // What the page shows is the shared function's figure, in whole dollars (this piece has no materials amounts).
   await expect(page.getByText(price, { exact: true }).first()).toBeVisible();
 

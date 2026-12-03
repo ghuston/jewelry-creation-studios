@@ -61,8 +61,8 @@ export function cardPrice(view: ItemView, pricing: PricingTable): { text: string
 /** The price on a gallery card: the materials range of a piece with its own amounts, else its base range, else "Price on request". */
 export function listPrice(view: ItemView, pricing: PricingTable): string {
   const materials = materialsRangeOf(view, pricing);
-  if (materials) return formatWholeRange(materials, pricing.currency);
-  return view.price === "ask" ? catalogWords.onRequest : formatWholeRange(view.price, pricing.currency);
+  if (materials) return formatWholeRange(materials, pricing.currency, catalogWords.to);
+  return view.price === "ask" ? catalogWords.onRequest : formatWholeRange(view.price, pricing.currency, catalogWords.to);
 }
 
 /** An item's filter values as names and labels, in the site's filter order, for the facts on its page. */

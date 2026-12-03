@@ -55,6 +55,7 @@ export function itemizedPrice(
   const resolved = resolveSelection(item, pricing, selection);
   if (!resolved.ok) return resolved;
   if (item.price === "ask" || item.price.low !== item.price.high) return fail("This piece does not have one workshop fee.");
+  if (item.perPerson === true && pricing.perPerson !== null) return fail("This piece is priced per person.");
 
   const all = pricing.amounts ?? {};
   const amounts = Object.hasOwn(all, slug) ? (all[slug] ?? {}) : {};
@@ -82,13 +83,29 @@ export function itemizedPrice(
   };
 }
 
-/** Dollars and cents, like $2,978.89. */
-export function formatCents(cents: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(cents / 100);
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function formatterFor(currency: string, whole: boolean): Intl.NumberFormat {
+  const key = `${currency}|${whole ? "w" : "c"}`;
+  let found = formatters.get(key);
+  if (found === undefined) {
+    found = new Intl.NumberFormat("en-US", whole ? { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 } : { style: "currency", currency });
+    formatters.set(key, found);
+  }
+  return found;
 }
 
-/** Whole dollars: "$189 to $1,766", or "$189" when both ends match. */
-export function formatWholeRange(range: { low: number; high: number }, currency: string): string {
-  const money = (n: number): string => new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n);
-  return range.low === range.high ? money(range.low) : `${money(range.low)} to ${money(range.high)}`;
+/** Dollars and cents, like $2,978.89. */
+export function formatCents(cents: number, currency: string): string {
+  return formatterFor(currency, false).format(cents / 100);
+}
+
+/** Whole dollars, like $1,766. */
+export function formatWhole(amount: number, currency: string): string {
+  return formatterFor(currency, true).format(amount);
+}
+
+/** Whole dollars: "$189 to $1,766", or "$189" when both ends match. `to` is the site's word between the two ends. */
+export function formatWholeRange(range: { low: number; high: number }, currency: string, to: string): string {
+  return range.low === range.high ? formatWhole(range.low, currency) : `${formatWhole(range.low, currency)} ${to} ${formatWhole(range.high, currency)}`;
 }

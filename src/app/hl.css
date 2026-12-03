@@ -736,7 +736,7 @@
   padding-top: 28px;
 }
 
-:is([data-block="quote-builder"], .hl-item) .hl-js-only > div:has(> div > p[aria-live]) {
+:is([data-block="quote-builder"], .hl-item) .hl-js-only > div:has(> dl [aria-live], > p[aria-live]) {
   border-top-color: var(--hl-ink);
 }
 

@@ -37,7 +37,7 @@ export function pricingLines(data: unknown): string[] {
   if (pricing === null) return [];
   const lines = [
     `Currency ${pricing.currency}. Estimates are rounded to a multiple of ${pricing.rounding}${pricing.spread > 0 ? ` and are widened by ${pricing.spread} percent each way` : ""}.`,
-    `Note shown with every estimate: ${JSON.stringify(pricing.note)}`,
+    `Note shown with every price: ${JSON.stringify(pricing.note)}`,
     pricing.groups.length === 0 ? "Option groups: none yet." : "Option groups (the first choice of each is the default):",
   ];
   for (const group of pricing.groups) {

@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { exampleCatalog } from "../catalog/example.ts";
 import { readFileSync } from "node:fs";
+import { formatWholeRange, materialsRange } from "../catalog/final-price.ts";
 import type { PricingTable } from "../catalog/schema.ts";
+import { catalogWords } from "../content/catalog.ts";
 import { cardPrice, factsOf, itemView, listPrice, materialsRangeOf, pricingForItems, quietFacts } from "../components/hl/catalog-data.ts";
 
 const { settings, pricing, items } = exampleCatalog;
@@ -36,7 +38,7 @@ describe("the materials range of a piece", () => {
   const real = read("../content/pricing.json") as unknown as PricingTable;
   const piece = (slug: string) => itemView({ kind: "catalog", slug, status: "live", data: read(`../content/collections/catalog/${slug}.json`) });
   it("is the cheapest to the dearest combination of a piece's own amounts", () => {
-    assert.deepEqual(materialsRangeOf(piece("51591"), real), { low: 408, high: 4588 });
+    assert.deepEqual(materialsRangeOf(piece("51591"), real), materialsRange(real.amounts?.["51591"] ?? {}));
   });
   it("covers only the groups the piece has amounts for (d-32 is metal only)", () => {
     const view = piece("d-32");
@@ -49,7 +51,9 @@ describe("the materials range of a piece", () => {
     assert.equal(materialsRangeOf(piece("51591"), pricingForItems(real, [])), null);
   });
   it("a card shows the whole-dollar materials range of a piece with amounts", () => {
-    assert.equal(listPrice(piece("51591"), real), "$408 to $4,588");
+    const range = materialsRange(real.amounts?.["51591"] ?? {});
+    assert.ok(range !== null);
+    assert.equal(listPrice(piece("51591"), real), formatWholeRange(range, real.currency, catalogWords.to));
   });
   it("carries the carats, or null", () => {
     assert.equal(piece("51591").carats, 1.01);

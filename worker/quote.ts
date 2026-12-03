@@ -92,7 +92,7 @@ function priceLines(data: CatalogData, value: QuoteValue): string[] {
   // No amounts: the same range the page shows (the base price with the chosen options and party size), in whole dollars.
   const priced = priceRange(item, data.pricing, value.selection, value.slug);
   if (!priced.ok || priced.result.kind === "ask") return [catalogWords.onRequest];
-  return [`${catalogWords.email.price} ${formatWholeRange(priced.result, currency)}`];
+  return [`${catalogWords.email.price} ${formatWholeRange(priced.result, currency, catalogWords.to)}`];
 }
 
 function quoteParts(data: CatalogData, value: QuoteValue, siteUrl: string): Parts | null {

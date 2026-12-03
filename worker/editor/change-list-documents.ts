@@ -378,7 +378,8 @@ const PRICING_FIELDS: Field = {
     currency: text("Currency"),
     rounding: text("Rounds to"),
     spread: text("Spread (percent)"),
-    note: text("Note shown with every estimate"),
+    note: text("Note shown with every price"),
+    taxRate: text("Sales tax rate (%)"),
     groups: {
       kind: "list",
       label: "Option groups",

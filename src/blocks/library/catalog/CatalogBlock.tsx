@@ -38,6 +38,11 @@ export function CatalogBlock({ content, variant, anchor, headingId, catalog }: B
   const gridId = `${headingId}-grid`;
   const moreId = `${headingId}-more`;
   const fee = sharedFee(catalog.items.map((item) => itemView(item).price));
+  // An option group is a filter only when some visible piece has its own amounts for it; otherwise no card could match it.
+  const all = pricing.amounts ?? {};
+  const filterGroups = pricing.groups.filter((group) =>
+    catalog.items.some((item) => Object.hasOwn(all, item.slug) && Object.hasOwn(all[item.slug] ?? {}, group.id)),
+  );
   return (
     <section id={anchor} aria-labelledby={headingId} className="scroll-mt-24">
       <Container>
@@ -53,7 +58,7 @@ export function CatalogBlock({ content, variant, anchor, headingId, catalog }: B
         <div className="mt-10">
           <CatalogFilters
             filters={settings.filters.map((filter) => ({ id: filter.id, name: filter.name, values: filter.values.map((value) => ({ id: value.id, label: value.label })) }))}
-            groups={pricing.groups.map((group) => ({ id: group.id, name: group.name, choices: group.choices.map((choice) => ({ id: choice.id, label: choice.label })) }))}
+            groups={filterGroups.map((group) => ({ id: group.id, name: group.name, choices: group.choices.map((choice) => ({ id: choice.id, label: choice.label })) }))}
             budgets={settings.budgets ?? []}
             currency={pricing.currency}
             itemWord={settings.itemWord}

@@ -166,8 +166,8 @@ describe("amounts that add to the base", () => {
   const text = (it: PriceItem, pricing: PricingTable, selection: object, slug = "ring") => formatRange(range(it, pricing, selection, slug), "USD", words);
   test("base plus the amount of each chosen choice, shown as one rounded figure", () => assert.equal(text(ring, jewel, { options: { metal: "gold", stones: "lab" } }), "$2,530"));
   test("an amount of 0 is an amount", () => assert.deepEqual(range(item({ price: { low: 249, high: 249 }, options: ["metal"] }), table({ amounts: { ring: { metal: { "14k": 5, "18k": 0, plat: 5 } } } }), { options: { metal: "18k" } }), { kind: "range", low: 249, high: 249 }));
-  test("one group with an amount, rounding 10 reads $250",() => assert.equal(text(item({ price: { low: 249, high: 249 }, options: ["metal"] }), table({ rounding: 10, amounts: { ring: { metal: { "14k": 0, "18k": 9, plat: 9 } } } }), {}), "$250"));
-  test("rounding 1 reads $249",() => assert.equal(text(item({ price: { low: 249, high: 249 }, options: ["metal"] }), table({ rounding: 1, amounts: { ring: { metal: { "14k": 0, "18k": 9, plat: 9 } } } }), {}), "$249"));
+  test("one group with an amount, rounding 10 reads $250", () => assert.equal(text(item({ price: { low: 249, high: 249 }, options: ["metal"] }), table({ rounding: 10, amounts: { ring: { metal: { "14k": 0, "18k": 9, plat: 9 } } } }), {}), "$250"));
+  test("rounding 1 reads $249", () => assert.equal(text(item({ price: { low: 249, high: 249 }, options: ["metal"] }), table({ rounding: 1, amounts: { ring: { metal: { "14k": 0, "18k": 9, plat: 9 } } } }), {}), "$249"));
   test("the group's own multiply is not used for that piece", () => assert.deepEqual(range(ring, jewel, { options: { metal: "gold", stones: "none" } }), { kind: "range", low: 2020, high: 2020 }));
   test("another group's multiply and add still apply, multiplying the base not the amounts", () => {
     const it = item({ price: { low: 100, high: 100 }, options: ["metal", "size"] });

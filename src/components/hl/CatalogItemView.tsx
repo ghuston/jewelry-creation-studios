@@ -93,7 +93,7 @@ export function CatalogItemView({
                       {catalogWords.rangeFact}
                     </dt>
                     <dd className="text-list tabular-nums">
-                      {formatWholeRange(range, pricing.currency)}
+                      {formatWholeRange(range, pricing.currency, catalogWords.to)}
                     </dd>
                   </div>
                 ) : null}

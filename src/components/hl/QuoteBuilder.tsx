@@ -128,7 +128,7 @@ export function QuoteBuilder({
   // A piece with no final price keeps its range (whole dollars), else "Price on request".
   const range =
     priced !== null && priced.ok && priced.result.kind === "range"
-      ? formatWholeRange(priced.result, pricing.currency)
+      ? formatWholeRange(priced.result, pricing.currency, catalogWords.to)
       : catalogWords.onRequest;
   const selection: FormSelection | null =
     item === null

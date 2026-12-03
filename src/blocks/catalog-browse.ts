@@ -1,7 +1,7 @@
 // What a catalog card carries so the browser can sort and filter by final price: the piece's own materials amounts as
 // one line of text on the card (`data-amounts`), and the rules that sort and filter by it. Import-free apart from its two
 // sibling rule modules.
-import { materialsRange, formatWholeRange, type ItemAmounts } from "../catalog/final-price.ts";
+import { materialsRange, formatWhole, type ItemAmounts } from "../catalog/final-price.ts";
 import { fits, type CardValues, type FilterDef, type Selected } from "./catalog-filtering.ts";
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -55,7 +55,7 @@ export function budgetFilter(budgets: readonly number[], currency: string, words
   return {
     id: "budget",
     name: words.name,
-    values: budgets.map((limit) => ({ id: `under-${limit}`, label: words.under(formatWholeRange({ low: limit, high: limit }, currency)) })),
+    values: budgets.map((limit) => ({ id: `under-${limit}`, label: words.under(formatWhole(limit, currency)) })),
   };
 }
 

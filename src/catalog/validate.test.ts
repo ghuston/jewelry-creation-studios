@@ -127,6 +127,12 @@ describe("validateCatalogLinks", () => {
     const clash = { ...settings(), filters: [{ id: "metal", name: "Metal", values: [{ id: "a", label: "A" }] }] };
     has(links({ settings: clash }), 'the filter id "metal" is also an option group id');
   });
+  test("the filter ids budget and sort are reserved", () => {
+    for (const id of ["budget", "sort"]) {
+      const clash = { ...settings(), filters: [{ id, name: "X", values: [{ id: "a", label: "A" }] }] };
+      has(links({ settings: clash }), `the filter id "${id}" is reserved`);
+    }
+  });
   test("an item names a filter or value that is gone, and a live item says it cannot lose it", () => {
     const out = links({ items: [item("ring", { filters: { glaze: ["moss"], size: ["small"] } })] });
     has(out, 'src/content/collections/catalog/ring.json: "moss" is not a value of the filter "glaze"');

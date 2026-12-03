@@ -56,6 +56,9 @@ function checkId(value: unknown, what: string, where: string, seen: Set<string>,
   seen.add(value);
 }
 
+/** Ids the catalog's own controls use in the page address, so a site filter cannot take them. */
+const RESERVED_FILTER_IDS: readonly string[] = ["budget", "sort"];
+
 /** Why `catalog.json` is not acceptable: the item word and the filters. */
 export function validateCatalogSettings(data: unknown): string[] {
   const where = CATALOG_SETTINGS_PATH;
@@ -257,6 +260,7 @@ export function validateCatalogLinks(input: { settings: CatalogSettings | null; 
   if (pricing === null) return out;
   if (settings !== null) {
     for (const filter of settings.filters) {
+      if (RESERVED_FILTER_IDS.includes(filter.id)) out.push(`${CATALOG_SETTINGS_PATH}: the filter id "${filter.id}" is reserved for the catalog's own ${filter.id} control; use another id.`);
       if (pricing.groups.some((g) => g.id === filter.id)) out.push(`${CATALOG_SETTINGS_PATH}: the filter id "${filter.id}" is also an option group id in ${PRICING_PATH}; a filter and an option group need different ids.`);
     }
   }

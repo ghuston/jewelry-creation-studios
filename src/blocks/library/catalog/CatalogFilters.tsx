@@ -279,7 +279,7 @@ export function CatalogFilters({
           ? (serverPrices.current[index] ?? "")
           : range === null
             ? catalogWords.notOffered
-            : formatWholeRange(range, currency);
+            : formatWholeRange(range, currency, catalogWords.to);
     });
   }, [cards, chosen, groupIds, currency]);
 

@@ -52,10 +52,15 @@ describe("itemizedPrice", () => {
     assert.equal(priced.result.totalCents, 24900);
   });
   test("a missing taxRate means no tax", () => {
-    const priced = itemizedPrice(metalOnly, { ...pricing, taxRate: undefined },{ options: { metal: "14k-gold" } }, "d-32");
+    const priced = itemizedPrice(metalOnly, { ...pricing, taxRate: undefined }, { options: { metal: "14k-gold" } }, "d-32");
     assert.ok(priced.ok);
     assert.equal(priced.result.taxCents, 0);
     assert.equal(priced.result.totalCents, 102000 + 24900);
+  });
+  test("refuses a per-person piece when the table has a per-person fee", () => {
+    const perPerson: PricingTable = { ...pricing, perPerson: { label: "Guests", amount: 20, min: 1, max: 50 } };
+    assert.equal(itemizedPrice({ ...metalOnly, perPerson: true }, perPerson, { options: { metal: "14k-gold" } }, "d-32").ok, false);
+    assert.equal(itemizedPrice({ ...metalOnly, perPerson: true }, pricing, { options: { metal: "14k-gold" } }, "d-32").ok, true);
   });
   test("refuses a range price, a group without amounts and a bad selection", () => {
     assert.equal(itemizedPrice({ ...both, price: { low: 249, high: 300 } }, pricing, {}, "51591").ok, false);
@@ -86,7 +91,7 @@ describe("formatting", () => {
     assert.equal(formatCents(297889, "USD"), "$2,978.89");
   });
   test("formatWholeRange", () => {
-    assert.equal(formatWholeRange({ low: 189, high: 1766 }, "USD"), "$189 to $1,766");
-    assert.equal(formatWholeRange({ low: 189, high: 189 }, "USD"), "$189");
+    assert.equal(formatWholeRange({ low: 189, high: 1766 }, "USD", "to"), "$189 to $1,766");
+    assert.equal(formatWholeRange({ low: 189, high: 189 }, "USD", "to"), "$189");
   });
 });
