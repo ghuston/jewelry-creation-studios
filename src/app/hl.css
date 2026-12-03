@@ -740,13 +740,6 @@
   border-top-color: var(--hl-ink);
 }
 
-/* On a piece's page the request for a quote is the second action; "Book this design" under it is the first. */
-.hl-item .hl-js-only button[aria-expanded].rounded-btn {
-  background: var(--hl-white);
-  box-shadow: inset 0 0 0 1px var(--hl-ink);
-  color: var(--hl-ink);
-}
-
 /* A legend inside its box, not on its border. */
 :is([data-block="quote-builder"], .hl-item) .hl-js-only > .space-y-6 > fieldset > legend {
   float: left;

@@ -64,7 +64,7 @@ export async function createCheckoutSession(key: string, params: CheckoutParams,
   const body = encodeForm({
     mode: "payment",
     line_items: [{ quantity: 1, price_data: { currency: params.currency, unit_amount: params.amountMinor, product_data: { name: params.productName } } }],
-    customer_email: params.customerEmail,
+    ...(params.customerEmail ? { customer_email: params.customerEmail } : {}),
     success_url: params.successUrl,
     cancel_url: params.cancelUrl,
     metadata: params.metadata,

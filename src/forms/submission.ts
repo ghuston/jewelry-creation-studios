@@ -3,7 +3,7 @@
 // so the contact page does not ship them. The Worker still judges the file with `parseForm` (validate.ts) and fails closed.
 import { cleanLine, cleanText, EMAIL_PATTERN } from "./clean.ts";
 import { LIMITS } from "./schema.ts";
-import type { FieldType, FormDefinition, FormField, PublicForm } from "./schema.ts";
+import type { FieldType, FormDefinition, FormField, OneOfGroup, PublicForm } from "./schema.ts";
 
 export function defaultMax(type: FieldType): number | undefined {
   if (type === "short-text") return LIMITS.shortText.default;
@@ -17,15 +17,26 @@ export function defaultRequired(type: FieldType): boolean {
   return type === "short-text" || type === "long-text" || type === "email" || type === "dropdown";
 }
 
+function oneOfFromFile(raw: unknown): OneOfGroup[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((group) => {
+    const record = group as Record<string, unknown>;
+    const hint = record["hint"];
+    return { fields: [...(record["fields"] as string[])], error: record["error"] as string, ...(typeof hint === "string" ? { hint } : {}) };
+  });
+}
+
 /** A form file as a definition with every default filled in. It does not judge the file: call it only on data already checked. */
 export function formFromFile(data: Record<string, unknown>): FormDefinition {
+  const oneOf = oneOfFromFile(data["oneOf"]);
+  const inGroup = new Set(oneOf.flatMap((group) => group.fields));
   const fields = (data["fields"] as Record<string, unknown>[]).map((raw): FormField => {
     const type = raw["type"] as FieldType;
     const field: FormField = {
       id: raw["id"] as string,
       type,
       label: raw["label"] as string,
-      required: type === "email" ? true : typeof raw["required"] === "boolean" ? raw["required"] : defaultRequired(type),
+      required: type === "email" ? !(raw["required"] === false && inGroup.has(raw["id"] as string)) : typeof raw["required"] === "boolean" ? raw["required"] : defaultRequired(type),
     };
     if (raw["help"] !== undefined) field.help = raw["help"] as string;
     if (raw["error"] !== undefined) field.error = raw["error"] as string;
@@ -45,6 +56,7 @@ export function formFromFile(data: Record<string, unknown>): FormDefinition {
     button: data["button"] as string,
     thanks: data["thanks"] as string,
   };
+  if (oneOf.length > 0) def.oneOf = oneOf;
   const download = data["download"];
   if (typeof download === "object" && download !== null && !Array.isArray(download)) {
     const record = download as Record<string, unknown>;
@@ -66,6 +78,7 @@ export function publicForm(def: FormDefinition): PublicForm {
     fields: def.fields.map((field) => ({ ...field, ...(field.options !== undefined ? { options: [...field.options] } : {}) })),
     button: def.button,
     thanks: def.thanks,
+    ...(def.oneOf !== undefined ? { oneOf: def.oneOf.map((group) => ({ fields: [...group.fields], error: group.error, ...(group.hint !== undefined ? { hint: group.hint } : {}) })) } : {}),
     delivers: def.download !== undefined,
   };
 }
@@ -77,6 +90,8 @@ export type SubmissionResult =
       ok: false;
       /** Field ids with a problem a person can fix, in form order. */
       fields: string[];
+      /** The message a oneOf group shows on its first field, by field id. Left out when no group failed. */
+      messages?: Record<string, string>;
       /** A value no person could enter through the form (an unnamed key, a wrong type, an unknown option, over a limit). */
       malformed: boolean;
     };
@@ -122,6 +137,16 @@ export function validateSubmission(def: FormDefinition, input: Record<string, un
       if (!PHONE_PATTERN.test(text) || digits < LIMITS.phoneDigits.min || digits > LIMITS.phoneDigits.max) fields.push(field.id);
     }
   }
-  if (fields.length > 0 || malformed) return { ok: false, fields, malformed };
+  // A oneOf group fails when none of its fields has an answer; its error goes on the first field of the group.
+  const messages: Record<string, string> = {};
+  for (const group of def.oneOf ?? []) {
+    const first = group.fields[0];
+    if (first !== undefined && group.fields.every((id) => value[id] === undefined || value[id] === "")) {
+      messages[first] = group.error;
+      if (!fields.includes(first)) fields.push(first);
+    }
+  }
+  const inOrder = def.fields.map((field) => field.id).filter((id) => fields.includes(id));
+  if (inOrder.length > 0 || malformed) return { ok: false, fields: inOrder, malformed, ...(Object.keys(messages).length > 0 ? { messages } : {}) };
   return { ok: true, value };
 }

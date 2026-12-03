@@ -105,11 +105,11 @@ test("filter, open a piece, choose, request: the Sheet, the owner and the visito
   // What the page shows is the shared function's figure, in whole dollars (this piece has no materials amounts).
   await expect(page.getByText(price, { exact: true }).first()).toBeVisible();
 
-  await page.getByRole("button", { name: catalogWords.quote.requestQuote }).click();
+  await page.getByRole("button", { name: catalogWords.quote.askLink }).click();
   await page.getByLabel("Your name").fill("Ada Lovelace");
   await page.getByLabel("Email").fill("ada@example.org");
-  await page.getByRole("button", { name: "Send my quote request" }).click();
-  await expect(page.getByText(/Thanks\. I have your request/)).toBeVisible();
+  await page.getByRole("button", { name: "Send my question" }).click();
+  await expect(page.getByText(/Thanks\. Christian will get back to you soon/)).toBeVisible();
 
   // The browser sent ids and a number, never a figure.
   expect(posted["selection"]).toEqual({ item: "everyday-dinner-set-ash-glaze", options: { "glaze-colour": "cobalt" }, people: 6 });

@@ -1,6 +1,7 @@
 import { CHECKOUT_PATH, CONFIRM_PATH, GIFT_CERTIFICATE_PATH, RELEASE_PATH, TIMES_PATH } from "../../src/booking/api.ts";
 import { BOOKING_FORM_ID, type BookingSettings } from "../../src/booking/schema.ts";
 import bundledBooking from "../../src/content/booking.json" with { type: "json" };
+import catalogSettings from "../../src/content/catalog.json" with { type: "json" };
 import { parseForm } from "../../src/forms/validate.ts";
 import type { WorkerConfig } from "../config.ts";
 import { log, type ContactEnv, type Mode, type SaveStatus } from "../env.ts";
@@ -48,8 +49,8 @@ export interface BuildInput {
 export function buildBookingDeps({ config, env, mode, url, options, save }: BuildInput): BookingDeps | null {
   const { booking } = config;
   if (!booking) return null;
-  const entry = formFiles.find((file) => file.id === BOOKING_FORM_ID);
-  const form = entry ? parseForm(entry.data, config.forms, BOOKING_FORM_ID) : null;
+  const data = options.form !== undefined ? options.form : formFiles.find((file) => file.id === BOOKING_FORM_ID)?.data;
+  const form = data !== undefined ? parseForm(data, config.forms, BOOKING_FORM_ID) : null;
   if (!form) {
     log("booking_form_invalid");
     return null;
@@ -66,6 +67,7 @@ export function buildBookingDeps({ config, env, mode, url, options, save }: Buil
     now: options.now ?? Date.now,
     calendar: options.calendar ?? googleCalendar(env.GOOGLE_SERVICE_ACCOUNT_KEY),
     lock: options.lock ?? durableLock(env.BOOKING_LOCK),
+    cartMax: options.cartMax ?? catalogSettings.cartMax,
     save,
   };
 }

@@ -7,6 +7,7 @@ import { SESSION_ID } from "../payments/session-id.ts";
 import type { PaymentProvider, PaymentSession } from "../payments/types.ts";
 import { releaseCertificate } from "./certificate.ts";
 import type { BookingDeps } from "./deps.ts";
+import { withRingLines } from "./cart-lines.ts";
 import { deleteHolds, summaryOf } from "./events.ts";
 import { fulfil, holdsStand, judgeBooking } from "./fulfil.ts";
 import { cardMinor, parseBooking, type Booking } from "./metadata.ts";
@@ -105,13 +106,15 @@ export async function handleConfirm(request: Request, deps: BookingDeps): Promis
   }
   if (judged.kind === "not_paid") return reply({ status: judged.pending ? "pending" : "unpaid" }, 200);
 
-  const { booking } = judged;
+  const booking = await withRingLines(deps, judged.booking);
   const payment = session.payment;
   if (!payment) return reply({ status: "error" }, 409);
   const marks = readMarks(session);
   let calendar: "booked" | "clash" | "waiting" = marks.hl_calendar === "booked" ? "booked" : marks.hl_calendar === "clash" ? "clash" : "waiting";
-  let emailed = calendar === "booked" ? marks.hl_buyer !== undefined : marks.hl_wait !== undefined;
-  const complete = calendar !== "waiting" && emailed;
+  // A step marked "no-email" is finished (the visitor gave a phone number only) but nothing was sent.
+  const emailMark = calendar === "booked" ? marks.hl_buyer : marks.hl_wait;
+  let emailed = emailMark === "sent";
+  const complete = calendar !== "waiting" && emailMark !== undefined;
   const takenAt = payment.paidAt ?? session.created;
   if (!complete && (justTaken || deps.now() / 1000 - takenAt > REPAIR_AFTER_SECONDS)) {
     if (!justTaken) log("webhook_repair");

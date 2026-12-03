@@ -5,6 +5,7 @@ import { bookingPrice } from "../booking/price.ts";
 import type { LocalDate, Service } from "../booking/schema.ts";
 import { unitWords } from "../booking/unit.ts";
 import { addDays } from "../booking/zone.ts";
+import { parseCart, type CartRing } from "../cart/cart.ts";
 import { bookingWords as words } from "../content/booking.ts";
 
 /** "$150", or "$112.50" when there are cents. */
@@ -88,7 +89,17 @@ export type Resume = {
   /** Proves to the release route that this browser started the checkout. */
   releaseToken: string | null;
   item: string | null;
+  /** Booking from the cart: the rings as they were sent, the way the visitor chose to pay and the card amount (minor units). Null otherwise. */
+  cart: CartRing[] | null;
+  payChoice: PayChoice | null;
+  payNow: number | null;
 };
+
+/** The three ways to pay now on /book: the workshop fees only, everything, or an amount in between. */
+export type PayChoice = "fees" | "full" | "other";
+
+/** The most rings a saved cart may hold when read back (the catalog's own cap is 20). */
+const RESUME_CART_MAX = 20;
 
 export type StorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
@@ -109,6 +120,9 @@ export function loadResume(storage: StorageLike | null, key: string): Resume | n
     const record = data as Record<string, unknown>;
     const starts = record["starts"];
     const answers = record["answers"];
+    const cart = parseCart(record["cart"], RESUME_CART_MAX);
+    const choice = record["payChoice"];
+    const payNow = record["payNow"];
     if (typeof record["service"] !== "string" || typeof record["party"] !== "number" || !Array.isArray(starts) || !starts.every((start) => typeof start === "number")) return null;
     if (typeof answers !== "object" || answers === null || Array.isArray(answers)) return null;
     const kept: Record<string, string | boolean> = {};
@@ -121,6 +135,9 @@ export function loadResume(storage: StorageLike | null, key: string): Resume | n
       sessionId: typeof record["sessionId"] === "string" ? record["sessionId"] : null,
       releaseToken: typeof record["releaseToken"] === "string" ? record["releaseToken"] : null,
       item: typeof record["item"] === "string" ? record["item"] : null,
+      cart: cart.length > 0 ? cart : null,
+      payChoice: choice === "fees" || choice === "full" || choice === "other" ? choice : null,
+      payNow: typeof payNow === "number" && Number.isSafeInteger(payNow) && payNow >= 0 ? payNow : null,
     };
   } catch {
     return null;
@@ -179,7 +196,31 @@ export function readSummary(body: unknown): BookingSummary | null {
     sessions.push({ start: entry["start"], end: entry["end"], label });
   }
   const item = body["item"];
-  return { reference, service, party, sessions, zoneName, paidText, dueLaterText, certificateText, item: typeof item === "string" ? item.slice(0, 300) : null };
+  // A cart booking's rings and the date its balance is due; a summary from before the cart has neither.
+  const rings: string[] = [];
+  if (body["rings"] !== undefined) {
+    if (!Array.isArray(body["rings"]) || body["rings"].length > 20) return null;
+    for (const ring of body["rings"]) {
+      const line = shortText(ring, 300);
+      if (line === null) return null;
+      rings.push(line);
+    }
+  }
+  const balanceDueBy = body["balanceDueBy"] === undefined ? undefined : shortText(body["balanceDueBy"], 80);
+  if (balanceDueBy === null) return null;
+  return {
+    reference,
+    service,
+    party,
+    sessions,
+    zoneName,
+    paidText,
+    dueLaterText,
+    certificateText,
+    item: typeof item === "string" ? item.slice(0, 300) : null,
+    ...(body["rings"] !== undefined ? { rings } : {}),
+    ...(balanceDueBy !== undefined ? { balanceDueBy } : {}),
+  };
 }
 
 /** The confirm route's answer as the page may use it, or null when it is not one. A "paid" answer must carry its summary and figures. */

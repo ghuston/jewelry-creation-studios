@@ -109,6 +109,7 @@ interface FakeOrder {
   currency: string;
   status: "PAYER_ACTION_REQUIRED" | "APPROVED" | "COMPLETED";
   returnUrl: string;
+  description: string;
   captures: { id: string; status: string; value: string; at: string }[];
   created: number;
 }
@@ -182,7 +183,7 @@ export class FakePayPal {
       assert.match(unit.amount.value, /^\d+\.\d{2}$/);
       const again = this.orders.find((order) => order.requestId === requestId);
       if (again) return json(this.view(again));
-      const order: FakeOrder = { id: `ORDER${String(this.orders.length + 1).padStart(12, "0")}`, requestId, customId: unit.custom_id, value: unit.amount.value, currency: unit.amount.currency_code, status: "PAYER_ACTION_REQUIRED", returnUrl: context["return_url"] ?? "", captures: [], created: this.clock() };
+      const order: FakeOrder = { id: `ORDER${String(this.orders.length + 1).padStart(12, "0")}`, requestId, customId: unit.custom_id, value: unit.amount.value, currency: unit.amount.currency_code, status: "PAYER_ACTION_REQUIRED", returnUrl: context["return_url"] ?? "", description: unit.description, captures: [], created: this.clock() };
       this.orders.push(order);
       return json(this.view(order), 201);
     }

@@ -8,6 +8,7 @@
 
 import { capitalised } from "../booking/unit.ts";
 import { payWords, type PayWords } from "../payments/words.ts";
+import { bookingTerms, refundLine } from "./terms.ts";
 
 export type Facts = {
   business: string;
@@ -27,6 +28,8 @@ export type Facts = {
   item: string | null;
   /** A gift certificate that paid some of it. `paid` is what it paid, `card` what the card paid ("" when nothing), `left` what it has left, `ending` the last four characters of its code and `code` all of it (only the owner's emails use that). Missing: no certificate, and every email is as it always was. */
   certificate?: { paid: string; ending: string; code: string; left: string; card: string } | null;
+  /** A booking made from the cart: one line per ring and the money, each written with its cents. `balance` is "" when nothing is due; `dueBy` is "Thursday, December 17" and `dueByFull` has the year. Missing: not from the cart, and every email is as it always was. */
+  cart?: { rings: string[]; ringNames: string[]; materials: string; fees: string; tax: string; total: string; balance: string; dueBy: string; dueByFull: string } | null;
 };
 
 export type Person = { name: string; email: string; phone: string };
@@ -41,9 +44,12 @@ const certificateLines = (v: Facts, reader: Reader): string[] =>
     : [];
 const moneyLines = (v: Facts, reader: Reader): string[] =>
   v.certificate ? [...certificateLines(v, reader), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])] : [...(v.paid ? [`Paid now: ${v.paid}`] : []), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])];
+/** The rings and what they cost, for a cart booking. The visitor's email names the rings but not the sizes they typed. */
+const cartLines = (v: Facts, reader: Reader): string[] =>
+  v.cart ? ["Rings:", ...(reader === "owner" ? v.cart.rings : v.cart.ringNames).map((ring) => `- ${ring}`), `Materials: ${v.cart.materials}`, `Workshop fees: ${v.cart.fees}`, `Sales tax: ${v.cart.tax}`, `Total: ${v.cart.total}`] : [];
 const itemLine = (v: Facts): string[] => (v.item ? [`For: ${v.item}`] : []);
 
-const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
+const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...cartLines(v, reader), ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
 
 /** What the owner does to put a certificate's value back when the booking cannot go ahead, where its balance is kept. */
 const putBack = (v: Facts, pay: PayWords): string => (v.certificate ? `The gift certificate paid ${v.certificate.paid} of it. If the booking cannot go ahead, put ${v.certificate.paid} back on certificate ${v.certificate.code} (${pay.giveBackPlace}), or refund it.` : "");
@@ -73,6 +79,8 @@ export const bookingEmails = {
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       paidSentence(v, `your booking with ${v.business} is confirmed`),
       detailsBlock(v, "visitor", v.choices),
+      ...(v.cart?.balance ? [`Your balance of ${v.cart.balance} is due by ${v.cart.dueByFull}.`] : []),
+      ...(v.cart ? [bookingTerms, refundLine] : []),
       "The attached file will add it to your calendar.",
       v.changeWording,
       v.policy,
@@ -97,20 +105,25 @@ export const bookingEmails = {
   },
 
   /** The note to the owner for every booking. `ledger` is one block of lines from `ledgerLines`. */
-  owner(v: Facts & Person & { notes: string[]; cameFrom: string; payment: string; visitorState: "sent" | "not-sent"; ledger: string[]; late: boolean; repairedByThanksPage: boolean; mode: string | null }, pay: PayWords = payWords.stripe): { subject: string; text: string } {
+  owner(v: Facts & Person & { notes: string[]; cameFrom: string; payment: string; visitorState: "sent" | "not-sent" | "no-email"; ledger: string[]; late: boolean; repairedByThanksPage: boolean; mode: string | null }, pay: PayWords = payWords.stripe): { subject: string; text: string } {
     const lines = [
       `New booking: ${v.service} for ${v.name || v.email}`,
       "",
       detailsBlock(v, "owner"),
+      ...(v.cart?.balance ? ["", `Send a PayPal request for ${v.cart.balance} by ${v.cart.dueBy}`] : []),
       "",
       `Name: ${v.name}`,
-      `Email: ${v.email}`,
+      ...(v.email ? [`Email: ${v.email}`] : []),
       ...(v.phone ? [`Phone: ${v.phone}`] : []),
       ...(v.notes.length > 0 ? ["", ...v.notes] : []),
       "",
       v.cameFrom,
       `Payment: ${v.payment}`,
-      v.visitorState === "sent" ? "Confirmation to the visitor: sent, with a calendar file" : "Confirmation to the visitor: NOT sent yet. The site will try again by itself; if it has not arrived, write to them.",
+      v.visitorState === "sent"
+        ? "Confirmation to the visitor: sent, with a calendar file"
+        : v.visitorState === "no-email"
+          ? "Confirmation to the visitor: NOT sent. They gave a phone number and no email, so please call or text them with their times."
+          : "Confirmation to the visitor: NOT sent yet. The site will try again by itself; if it has not arrived, write to them.",
       ...v.ledger,
       ...(v.late ? ["", "This booking was written to the calendar late, after a first attempt failed. Check that the time is right."] : []),
       ...(v.repairedByThanksPage ? ["", "The payment service's notice never arrived, so the visitor's thank-you page finished this booking."] : []),
@@ -135,12 +148,12 @@ export const bookingEmails = {
       detailsBlock(v, "owner"),
       "",
       `Name: ${v.name}`,
-      `Email: ${v.email}`,
+      ...(v.email ? [`Email: ${v.email}`] : []),
       ...(v.phone ? [`Phone: ${v.phone}`] : []),
       ...(v.notes.length > 0 ? ["", ...v.notes] : []),
       "",
       `Payment: ${v.payment}`,
-      "They have been told you will contact them about their time.",
+      v.email ? "They have been told you will contact them about their time." : "They gave a phone number and no email, so they have not been told. Please call or text them.",
       ...v.ledger,
       "",
       v.why === "clash" ? `What to do: write to them to agree a new time, then put it in your calendar. If it cannot work, refund the payment in ${pay.name}.` : "What to do: if this note is the last you hear of it, add the booking to your calendar yourself and write to them.",

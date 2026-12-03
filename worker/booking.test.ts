@@ -4,6 +4,7 @@
 // that drops a repeated idempotency key, an Apps Script that skips a booking reference it already holds, a Pipeline app and
 // a Turnstile. Nothing leaves the process and every value is obviously fake.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import type { CheckoutAnswer, ConfirmAnswer, TimesAnswer } from "../src/booking/api.ts";
 import type { BookingSettings, Hours, Interval, Service } from "../src/booking/schema.ts";
@@ -33,9 +34,11 @@ const EMAIL = "ada@example.org";
 const PHONE = "(555) 010-0100";
 const NOTE = "Allergic to cats";
 const DESIGN = "Stackable ring";
-/** A choice question of the form: how many people are coming. It is not the party, which counts rings and sets the price. */
-const PEOPLE = "4";
 const PEOPLE_LABEL = "How many people are coming?";
+const PEOPLE = "4";
+/** The real booking form plus a choice question (a dropdown), so the walk can show that a choice answer, and only a choice answer, reaches the visitor. */
+const CHOICE_FORM: { fields: Record<string, unknown>[] } = JSON.parse(readFileSync(new URL("../src/content/forms/booking.json", import.meta.url), "utf8"));
+CHOICE_FORM.fields.splice(3, 0, { id: "people", type: "dropdown", label: PEOPLE_LABEL, options: ["1", "2", "3", "4", "5", "6"], required: true, error: "Please tell us how many people are coming." });
 // Friday 2026-11-27, noon in Chicago.
 const START = Date.UTC(2026, 10, 27, 18, 0, 0);
 const TAGGED_PATH = "/?utm_source=google&utm_medium=cpc&utm_campaign=spring-sale&gclid=Abc_123-x";
@@ -193,6 +196,7 @@ type Session = {
   idempotencyKey: string;
   unit_amount: number;
   productName?: string;
+  customerEmail: string | null;
   currency: string;
   amount_total: number;
   status: "open" | "complete" | "expired";
@@ -269,6 +273,7 @@ async function stripe(url: string, init: RequestInit): Promise<Response> {
       idempotencyKey: key,
       unit_amount: amount,
       productName: form.get("line_items[0][price_data][product_data][name]") ?? "",
+      customerEmail: form.get("customer_email"),
       currency: form.get("line_items[0][price_data][currency]") ?? "",
       amount_total: amount,
       status: "open",
@@ -396,7 +401,7 @@ const baseBody = (starts: number[], overrides: Record<string, unknown> = {}) => 
   service: "workshop",
   party: 3,
   starts,
-  answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN, occasion: NOTE },
+  answers: { name: NAME, email: EMAIL, phone: PHONE, occasion: NOTE },
   returnPath: "/book",
   turnstileToken: "token-abc",
   company_fax: "",
@@ -549,9 +554,9 @@ describe("times", () => {
 
 describe("the walk: times, checkout, payment, one signed webhook", () => {
   test("a two-session workshop for three: the Worker's deposit, holds, then one booking per session, one email each, one row, the source", async () => {
-    const w = worker();
+    const w = worker(BASE, SETTINGS, { form: CHOICE_FORM });
     const cookie = await sourceCookie(w);
-    const response = await checkout(w, baseBody([FIRST(), SECOND()]), env(), cookie);
+    const response = await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, occasion: NOTE } }), env(), cookie);
     assert.equal(response.status, 200);
     assert.ok(response.body.ok && response.body.kind === "checkout");
     const token = response.body.ok && response.body.kind === "checkout" ? response.body.releaseToken : "";
@@ -677,6 +682,30 @@ describe("the walk: times, checkout, payment, one signed webhook", () => {
     assert.ok(emailsOf("owner")[0]?.text.includes("Visit evil.example"), "the owner still sees every answer");
   });
 
+  test("a visitor with a phone number and no email: the payment page has no email, no visitor email is sent, the owner's note says to call", async () => {
+    const w = worker();
+    const response = await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: NAME, phone: PHONE } }));
+    assert.equal(response.status, 200);
+    const [session] = sessions;
+    assert.ok(session);
+    assert.equal(session.customerEmail, null, "nothing to prefill on the payment page");
+    assert.equal(session.metadata["email"], undefined);
+    assert.equal(session.metadata["phone"], PHONE);
+    pay(session);
+    assert.equal((await deliver(w, session)).status, 200);
+    assert.equal(emailsOf("buyer").length, 0, "no email address to send to");
+    assert.equal(emailsOf("owner").length, 1);
+    assert.ok(emailsOf("owner")[0]?.text.includes("They gave a phone number and no email"));
+    assert.ok(!emailsOf("owner")[0]?.text.includes("Email:"));
+    assert.equal(bookingsIn(REAL_CAL).length, 2);
+    assert.equal(rows.length, 1);
+    assert.equal(session.piMetadata["hl_buyer"], "no-email");
+    // A second delivery changes nothing.
+    assert.equal((await deliver(w, session)).status, 200);
+    assert.equal(emails.length, 1);
+    assert.equal(rows.length, 1);
+  });
+
   test("the same webhook three times, and async_payment_succeeded after, still gives one of each", async () => {
     const w = worker();
     const { body } = await checkout(w, baseBody([FIRST(), SECOND()]));
@@ -787,7 +816,7 @@ describe("one winner", () => {
     calendar.lagMs = 5_000;
     const w = worker();
     const body = baseBody([FIRST(), SECOND()]);
-    const [a, b] = await Promise.all([checkout(w, body), checkout(w, { ...body, answers: { name: "Grace Hopper", email: "grace@example.org", phone: PHONE, people: PEOPLE, design: DESIGN } })]);
+    const [a, b] = await Promise.all([checkout(w, body), checkout(w, { ...body, answers: { name: "Grace Hopper", email: "grace@example.org", phone: PHONE } })]);
     const results = [a, b];
     assert.equal(results.filter((r) => r.status === 200 && r.body.ok && r.body.kind === "checkout").length, 1);
     const loser = results.find((r) => r.status === 409);
@@ -800,20 +829,20 @@ describe("one winner", () => {
     calendar.lagMs = 10_000;
     const w = worker();
     const start = local("2026-12-02", "10:00");
-    const body = baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } });
+    const body = baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } });
     const [a, b] = await Promise.all([checkout(w, body), checkout(w, body)]);
     assert.deepEqual([a.status, b.status].sort(), [200, 409]);
     assert.equal(bookingsIn(REAL_CAL).length, 1);
     // Later, still inside the lag, a third try is refused; a time two hours on is free.
     clock += 3_000;
     assert.equal((await checkout(w, body)).status, 409);
-    assert.equal((await checkout(w, baseBody([local("2026-12-02", "13:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }))).status, 200);
+    assert.equal((await checkout(w, baseBody([local("2026-12-02", "13:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }))).status, 200);
   });
 
   test("a different service on a time another service holds is refused too (one booking per time across services)", async () => {
     const w = worker();
     const start = local("2026-12-02", "10:00");
-    const own = { answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } };
+    const own = { answers: { name: NAME, email: EMAIL, phone: PHONE } };
     assert.equal((await checkout(w, baseBody([start], { service: "consult", party: 1, ...own }))).status, 200);
     const other = await checkout(w, baseBody([start], { service: "single", party: 2, ...own }));
     assert.equal(other.status, 409);
@@ -857,7 +886,7 @@ describe("refused with nothing written", () => {
       assert.deepEqual(written(), nothing);
     }
     // A forged price hidden in the answers is an unknown field and refused too.
-    assert.equal((await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN, price: "1" } }))).status, 400);
+    assert.equal((await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: NAME, email: EMAIL, phone: PHONE, price: "1" } }))).status, 400);
     assert.deepEqual(written(), nothing);
     // The honest request: the amount is the rule's, whatever the size of the party.
     assert.equal((await checkout(w, baseBody([FIRST(), SECOND()], { party: 10 }))).status, 200);
@@ -870,14 +899,16 @@ describe("refused with nothing written", () => {
     assert.equal((await w.fetch(checkoutRequest(body, { origin: "https://evil.test" }), env())).status, 403);
     assert.equal((await w.fetch(new Request(`${ORIGIN}/api/booking/checkout`, { method: "POST", headers: { origin: ORIGIN, "content-type": "text/plain", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) }), env())).status, 415);
     assert.equal((await checkout(w, { ...body, company_fax: "1" })).status, 400);
-    for (const people of ["", "0", "7", "2 <b>"]) {
-      const bad = await checkout(w, { ...body, answers: { name: NAME, email: EMAIL, phone: PHONE, people, design: DESIGN } });
-      assert.equal(bad.status, 400, `people "${people}"`);
-    }
-    const missing = await checkout(w, { ...body, answers: { name: NAME, email: "not an email", phone: PHONE, people: PEOPLE, design: DESIGN } });
+    // The form asks for an email or a phone number, at least one.
+    const neither = await checkout(w, { ...body, answers: { name: NAME } });
+    assert.equal(neither.status, 400);
+    assert.deepEqual(neither.body, { ok: false, error: "invalid", fields: ["email"] });
+    // The questions the form no longer asks are unknown answers now.
+    for (const extra of [{ people: "2" }, { design: DESIGN }, { "ring-size": "7" }]) assert.equal((await checkout(w, { ...body, answers: { name: NAME, email: EMAIL, ...extra } })).status, 400);
+    const missing = await checkout(w, { ...body, answers: { name: NAME, email: "not an email", phone: PHONE } });
     assert.equal(missing.status, 400);
     assert.deepEqual(missing.body, { ok: false, error: "invalid", fields: ["email"] });
-    assert.equal((await checkout(w, { ...body, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN, extra: "x" } })).status, 400);
+    assert.equal((await checkout(w, { ...body, answers: { name: NAME, email: EMAIL, phone: PHONE, extra: "x" } })).status, 400);
     turnstileOk = false;
     assert.equal((await checkout(w, body)).status, 403);
     assert.deepEqual(written(), nothing);
@@ -927,7 +958,7 @@ describe("daylight saving", () => {
       clock = local(today, "12:00");
       const w = worker();
       const start = local(date, "09:00");
-      const result = await checkout(w, baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+      const result = await checkout(w, baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
       assert.equal(result.status, 200, JSON.stringify(result.body));
       const [event] = bookingsIn(REAL_CAL);
       assert.equal(event?.start, start);
@@ -948,7 +979,7 @@ describe("free services and a site without payments", () => {
   test("a free service books with no Stripe call: calendar booking, visitor and owner emails, ledger", async () => {
     const w = worker();
     const start = local("2026-12-02", "10:00");
-    const result = await checkout(w, baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(w, baseBody([start], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(result.status, 200);
     assert.ok(result.body.ok && result.body.kind === "booked");
     if (!result.body.ok || result.body.kind !== "booked") return;
@@ -971,7 +1002,7 @@ describe("free services and a site without payments", () => {
   test("a free service with a price shows the whole price as due later and still skips Stripe", async () => {
     const priced: Service = { ...CONSULT, id: "priced", name: "Pay on the day", price: { amount: 40, per: "booking" } };
     const w = worker(BASE, { ...SETTINGS, services: [priced] });
-    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "priced", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "priced", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.ok(result.body.ok && result.body.kind === "booked");
     if (result.body.ok && result.body.kind === "booked") assert.equal(result.body.summary.dueLaterText, "$40.00 due later");
     assert.deepEqual(stripeCalls, []);
@@ -986,7 +1017,7 @@ describe("free services and a site without payments", () => {
     assert.equal(refused.status, 400);
     assert.deepEqual(refused.body, { ok: false, error: "rejected" });
     assert.equal(calendar.count("insert"), 0);
-    const free = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const free = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(free.status, 200);
     assert.equal(bookingsIn(REAL_CAL).length, 1);
     // The payments routes are a 404 here, so nothing pays and nothing hooks the webhook.
@@ -997,7 +1028,7 @@ describe("free services and a site without payments", () => {
   test("a Pipeline site gets a lead; the free booking needs the calendar and the owner's note or the ledger", async () => {
     const pipeline = { ...BASE, contact: { ...BASE.contact, destination: "pipeline" as const, pipelineUrl: PIPELINE_URL } };
     const w = worker(pipeline);
-    const body = baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } });
+    const body = baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } });
     assert.equal((await checkout(w, body)).status, 200);
     assert.equal(intakes.length, 1);
     assert.equal(intakes[0]?.["name"], NAME);
@@ -1008,7 +1039,7 @@ describe("free services and a site without payments", () => {
     sheetOk = false;
     resendFails = (key) => key.endsWith("-owner");
     const lost = worker();
-    const result = await checkout(lost, baseBody([local("2026-12-03", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(lost, baseBody([local("2026-12-03", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(result.status, 502);
     assert.deepEqual(result.body, { ok: false, error: "failed" });
     assert.equal(bookingsIn(REAL_CAL).length, 2);
@@ -1222,7 +1253,7 @@ describe("previews and development", () => {
     const w = worker(noTest);
     const shown = await times(w, { service: "consult", party: 1, index: 0, from: "2026-12-01", days: 1, chosen: "" }, previewEnv());
     assert.equal(shown.status, 200);
-    const refused = await w.fetch(checkoutRequest(baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } })), previewEnv());
+    const refused = await w.fetch(checkoutRequest(baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } })), previewEnv());
     assert.equal(refused.status, 502);
     assert.deepEqual(await refused.json(), { ok: false, error: "preview_calendar_missing" });
     assert.equal(calendar.count("insert"), 0);
@@ -1233,7 +1264,7 @@ describe("previews and development", () => {
     const w = worker();
     const dev = env({ SITE_ENV: "development" });
     const request = (body: unknown) => new Request("http://localhost:8787/api/booking/checkout", { method: "POST", headers: { origin: "http://localhost:8787", "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) });
-    const free = await w.fetch(request(baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } })), dev);
+    const free = await w.fetch(request(baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } })), dev);
     const freeBody = (await free.json()) as CheckoutAnswer;
     assert.ok(freeBody.ok && freeBody.kind === "booked" && freeBody.summary.reference === "dev");
     const paid = await w.fetch(request(baseBody([FIRST(), SECOND()])), dev);
@@ -1335,6 +1366,7 @@ describe("a gift card sale is untouched by the booking hook", () => {
       id: "cs_test_other",
       pi: "pi_other",
       idempotencyKey: "other",
+      customerEmail: null,
       unit_amount: 100,
       currency: "usd",
       amount_total: 100,
@@ -1433,7 +1465,7 @@ describe("insert retries and rollback", () => {
   test("a free booking whose first insert landed but answered 503, then 409 on the retry, still succeeds", async () => {
     landedThenDuplicate();
     const w = worker();
-    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.equal(bookingsIn(REAL_CAL).length, 1);
   });
@@ -1455,7 +1487,7 @@ describe("insert retries and rollback", () => {
       return real(calendarId, event);
     };
     const w = worker();
-    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(result.status, 502);
   });
 
@@ -1582,7 +1614,7 @@ describe("the time zone of each session", () => {
 describe("what a visitor types never becomes markup in the calendar", () => {
   test("&, < and > are escaped in every visitor value of a booking's description", async () => {
     const w = worker();
-    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: "Ada <b>&</b>", email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN, occasion: "<script>alert(1)</script> & more" } }));
+    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: "Ada <b>&</b>", email: EMAIL, phone: PHONE, occasion: "<script>alert(1)</script> & more" } }));
     assert.equal(result.status, 200, JSON.stringify(result.body));
     const [event] = bookingsIn(REAL_CAL);
     assert.ok(event);
@@ -1593,7 +1625,7 @@ describe("what a visitor types never becomes markup in the calendar", () => {
 
   test("the same on a paid booking's patch", async () => {
     const w = worker();
-    await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: "Ada <i>", email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN, occasion: "a & b" } }));
+    await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: "Ada <i>", email: EMAIL, phone: PHONE, occasion: "a & b" } }));
     const [session] = sessions;
     assert.ok(session);
     pay(session);
@@ -1655,7 +1687,7 @@ describe("a missing rate limit binding", () => {
 
   test("checkout and release answer 502 in production and in a preview; development carries on; confirm is unchanged", async () => {
     const w = worker();
-    const free = baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } });
+    const free = baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } });
     for (const environment of [noLimit(), noLimit({ SITE_ENV: "preview", STRIPE_SECRET_KEY: TEST_KEY })]) {
       const response = await w.fetch(checkoutRequest(free), environment);
       assert.equal(response.status, 502);
@@ -1730,7 +1762,7 @@ describe("lock use", () => {
         },
       },
     });
-    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } }));
+    const result = await checkout(w, baseBody([local("2026-12-02", "10:00")], { service: "consult", party: 1, answers: { name: NAME, email: EMAIL, phone: PHONE } }));
     assert.equal(result.status, 200);
     assert.ok(logs.some((line) => line.includes("booking_lock_release_failed")));
     await checkout(w, baseBody([FIRST(), SECOND()]));
@@ -1833,7 +1865,7 @@ describe("a service that names its unit (design G17)", () => {
   test("a Pipeline lead says Rings; a service with no unit still says Party", async () => {
     const pipeline = { ...BASE, contact: { ...BASE.contact, destination: "pipeline" as const, pipelineUrl: PIPELINE_URL } };
     const w = worker(pipeline, settings);
-    const body = (service: string, start: number) => baseBody([start], { service, party: 2, answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, design: DESIGN } });
+    const body = (service: string, start: number) => baseBody([start], { service, party: 2, answers: { name: NAME, email: EMAIL, phone: PHONE } });
     assert.equal((await checkout(w, body("free-rings", local("2026-12-02", "10:00")))).status, 200);
     assert.ok(String(intakes[0]?.["message"]).split("\n").includes("Rings: 2"));
     const [free] = bookingsIn(REAL_CAL);

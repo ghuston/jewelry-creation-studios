@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { HlLink } from "@/components/hl/HlLink";
 import { menuLabel } from "@/content/nav";
 import { siteChrome } from "@/content/site-chrome";
+import { CartMenuItem } from "./CartCount";
 import type { MenuItem } from "@/lib/pages";
 
 function isCurrent(pathname: string, href: string) {
@@ -94,6 +95,7 @@ export function SiteMenu({ items }: { items: readonly MenuItem[] }) {
                 </HlLink>
               </li>
             ))}
+            <CartMenuItem onFollow={() => setOpen(false)} />
           </ul>
         </div>
       </nav>

@@ -445,7 +445,7 @@ const baseBody = (starts: number[], overrides: Record<string, unknown> = {}) => 
   service: "grand",
   party: 1,
   starts,
-  answers: { name: NAME, email: EMAIL, phone: PHONE, people: "4", design: "Stackable ring", occasion: NOTE },
+  answers: { name: NAME, email: EMAIL, phone: PHONE, occasion: NOTE },
   returnPath: "/book",
   turnstileToken: "token-abc",
   company_fax: "",

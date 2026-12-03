@@ -9,6 +9,7 @@ import { alertEmail, mismatchEmail, ownerEmail, visitorEmail, waitingEmail } fro
 import { bookingChanges, isMarkedCheck, isOurBooking, liveClaims, loadBusy, payNameOf, writeCalendarId } from "./events.ts";
 import { saveLedger } from "./ledger.ts";
 import { hasTimeLeft, type Claim } from "./lock.ts";
+import { withRingLines } from "./cart-lines.ts";
 import { spendCertificate } from "./certificate.ts";
 import { cardMinor, parseBooking, type Booking } from "./metadata.ts";
 
@@ -147,7 +148,9 @@ export async function holdsStand(deps: BookingDeps, booking: Booking, sessionId:
   return clash === null ? "unknown" : clash ? "no" : "yes";
 }
 
-export async function fulfil(deps: BookingDeps, provider: PaymentProvider, session: PaymentSession, booking: Booking, options: { webhookMissing: boolean }): Promise<FulfilResult> {
+export async function fulfil(deps: BookingDeps, provider: PaymentProvider, session: PaymentSession, judged: Booking, options: { webhookMissing: boolean }): Promise<FulfilResult> {
+  // A cart booking's rings are written with the catalog's names; a catalog that cannot be read leaves the slugs (never a failure).
+  const booking = await withRingLines(deps, judged);
   const payment = session.payment;
   const siteEmail = deps.config.siteEmail;
   if (!payment || !siteEmail || !deps.env.RESEND_API_KEY) {
@@ -201,19 +204,22 @@ export async function fulfil(deps: BookingDeps, provider: PaymentProvider, sessi
       if (await sendEmail(env.RESEND_API_KEY, alertEmail(deps, siteEmail, booking, payment.id, bookedAtIso, why, ledger), idempotency(payment.id, "alert"), "booking_alert")) await mark("hl_alert", "sent");
       else stepFailed = true;
     }
-    if (marks.hl_wait === undefined) {
+    if (marks.hl_wait === undefined && booking.email === "") await mark("hl_wait", "no-email");
+    else if (marks.hl_wait === undefined && booking.email !== "") {
       if (await sendEmail(env.RESEND_API_KEY, waitingEmail(deps, siteEmail, booking), idempotency(payment.id, "wait"), "booking_wait")) await mark("hl_wait", "sent");
       else stepFailed = true;
     }
     // For a clash the alert is the owner's note, so the ordinary one is marked done without being sent.
     if (calendar === "clash" && marks.hl_alert !== undefined && marks.hl_owner === undefined) await mark("hl_owner", "alert");
     if (marksFailed && !stepFailed) log("payment_marks_failed");
-    return { done: calendar === "clash" && !stepFailed, calendar: calendar ?? "waiting", emailed: marks.hl_wait !== undefined };
+    return { done: calendar === "clash" && !stepFailed, calendar: calendar ?? "waiting", emailed: marks.hl_wait === "sent" };
   }
 
   // 4. Booked: the visitor's confirmation with the calendar file.
-  let visitorSent = marks.hl_buyer !== undefined;
-  if (!visitorSent) {
+  // A visitor who gave a phone number only has no email to send; the step is marked done and the owner's note says to call them.
+  if (marks.hl_buyer === undefined && booking.email === "") await mark("hl_buyer", "no-email");
+  let visitorSent = marks.hl_buyer === "sent";
+  if (marks.hl_buyer === undefined && booking.email !== "") {
     if (await sendEmail(env.RESEND_API_KEY, visitorEmail(deps, siteEmail, booking), idempotency(payment.id, "buyer"), "booking_visitor")) {
       visitorSent = true;
       await mark("hl_buyer", "sent");
@@ -222,7 +228,7 @@ export async function fulfil(deps: BookingDeps, provider: PaymentProvider, sessi
 
   // 5. The owner's note, once.
   if (marks.hl_owner === undefined) {
-    const email = ownerEmail(deps, siteEmail, booking, payment.id, bookedAtIso, { visitor: visitorSent ? "sent" : "not-sent", ledger, late: earlierAlert, repairedByThanksPage: options.webhookMissing });
+    const email = ownerEmail(deps, siteEmail, booking, payment.id, bookedAtIso, { visitor: visitorSent ? "sent" : booking.email === "" ? "no-email" : "not-sent", ledger, late: earlierAlert, repairedByThanksPage: options.webhookMissing });
     if (await sendEmail(env.RESEND_API_KEY, email, idempotency(payment.id, "owner"), "booking_owner")) await mark("hl_owner", "sent");
     else stepFailed = true;
   }
@@ -236,15 +242,16 @@ export async function fulfil(deps: BookingDeps, provider: PaymentProvider, sessi
  * confirmation, with keys from the booking reference. True when the owner has it somewhere (the note or the ledger, R13);
  * the visitor's email failing is logged and does not fail the booking.
  */
-export async function finishFree(deps: BookingDeps, siteEmail: string, booking: Booking): Promise<boolean> {
+export async function finishFree(deps: BookingDeps, siteEmail: string, freed: Booking): Promise<boolean> {
+  const booking = await withRingLines(deps, freed);
   const { env } = deps;
   const bookedAtIso = new Date(deps.now()).toISOString();
   const ledger = await saveLedger(deps, booking, booking.reference, bookedAtIso, "Booked");
-  const visitorSent = await sendEmail(env.RESEND_API_KEY, visitorEmail(deps, siteEmail, booking), idempotency(booking.reference, "buyer"), "booking_visitor");
-  if (!visitorSent) log("booking_visitor_email_failed");
+  const visitorSent = booking.email === "" ? false : await sendEmail(env.RESEND_API_KEY, visitorEmail(deps, siteEmail, booking), idempotency(booking.reference, "buyer"), "booking_visitor");
+  if (!visitorSent && booking.email !== "") log("booking_visitor_email_failed");
   const ownerSent = await sendEmail(
     env.RESEND_API_KEY,
-    ownerEmail(deps, siteEmail, booking, booking.reference, bookedAtIso, { visitor: visitorSent ? "sent" : "not-sent", ledger, late: false, repairedByThanksPage: false }),
+    ownerEmail(deps, siteEmail, booking, booking.reference, bookedAtIso, { visitor: visitorSent ? "sent" : booking.email === "" ? "no-email" : "not-sent", ledger, late: false, repairedByThanksPage: false }),
     idempotency(booking.reference, "owner"),
     "booking_owner",
   );

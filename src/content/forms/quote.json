@@ -1,16 +1,17 @@
 {
-  "name": "Quote request",
+  "name": "Question about a design",
   "status": "live",
   "fields": [
     { "id": "name", "type": "short-text", "label": "Your name", "purpose": "name", "max": 100, "required": true, "error": "Please add your name." },
-    { "id": "email", "type": "email", "label": "Email", "required": true, "error": "That email doesn't look quite right." },
+    { "id": "email", "type": "email", "label": "Email", "required": false, "error": "That email doesn't look quite right." },
     { "id": "phone", "type": "phone", "label": "Phone", "required": false },
-    { "id": "message", "type": "long-text", "label": "Anything else we should know?", "max": 2000, "required": false }
+    { "id": "message", "type": "long-text", "label": "Your question", "max": 2000, "required": true, "error": "Please add your question." }
   ],
+  "oneOf": [{ "fields": ["email", "phone"], "error": "Please add an email or a phone number so Christian can reply.", "hint": "Add an email or a phone number so Christian can reply." }],
   "button": "Send my question",
-  "thanks": "Thanks. We have your request and will reply soon.",
+  "thanks": "Thanks. Christian will get back to you soon.",
   "reply": {
-    "subject": "Your Jewelry Creation Studios price",
-    "next": "Ready to make it? Book your workshop at jewelrycreationstudios.com/book. Questions or a custom idea? Reply to this email or call (719) 322-4297."
+    "subject": "Your question to Jewelry Creation Studios",
+    "next": "Questions or a custom idea? Reply to this email or call (719) 322-4297."
   }
 }

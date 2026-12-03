@@ -75,7 +75,15 @@
           },
           {
             "question": "When do I pay?",
-            "answer": "The workshop fee when you book, and materials at the studio."
+            "answer": "The workshop fee when you book. Materials and sales tax are due at least 3 days before your first session."
+          },
+          {
+            "question": "How does paying for a booking work?",
+            "answer": "To book, you pay the workshop fee for each ring. Your materials and sales tax are due at least 3 days before your first session, because that's when Christian orders your metal and stones. You can pay it all now, or he'll email you a PayPal link for the balance. If it isn't paid in time, you keep what you've paid, but your session may need to move to a new date. Christian is happy to work that out with you."
+          },
+          {
+            "question": "What if I need to cancel?",
+            "answer": "[[Refund on cancellation: Christian to confirm]]"
           },
           {
             "question": "How soon can I book?",

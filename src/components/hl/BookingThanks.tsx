@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { CONFIRM_PATH, FREE_SUMMARY_KEY, RESUME_KEY, type BookingSummary, type ConfirmAnswer } from "@/booking/api";
 import { bookingWords } from "@/content/booking";
+import { bookingTerms, refundLine } from "@/content/terms";
+import { Text } from "@/components/ui/Text";
 import { firstReport, type StorageLike } from "@/gift-cards/browser-storage";
 import { RECHECK_AT_SECONDS, searchWithoutSessionId, sessionIdFrom } from "@/gift-cards/confirm";
-import { clearResume, readConfirm, readSummary, recalledBookingSession, rememberBookingSession } from "@/lib/booking-flow";
+import { removeBookedRings } from "@/cart/browser";
+import { clearResume, loadResume, readConfirm, readSummary, recalledBookingSession, rememberBookingSession } from "@/lib/booking-flow";
 import { track } from "@/tracking/track";
 import { Glow } from "./Glow";
 import { HeroContent } from "./PageHero";
@@ -14,12 +17,15 @@ import { TextLink } from "./TextLink";
 type View =
   | { kind: "checking" }
   | { kind: "paid"; answer: Extract<ConfirmAnswer, { status: "paid" }> }
-  | { kind: "free"; summary: BookingSummary | null }
+  | { kind: "free"; summary: BookingSummary | null; emailed: boolean }
   | { kind: "notPaid" }
   | { kind: "lapsed" }
   | { kind: "error" };
 
 const words = bookingWords.thanks;
+
+/** The ring ids of the booking in progress, kept in this tab while the thank-you page waits for the payment to be confirmed. */
+const BOOKED_RINGS_KEY = "hl-booking-rings";
 
 const storage = (kind: "session" | "local"): StorageLike | null => {
   try {
@@ -28,6 +34,26 @@ const storage = (kind: "session" | "local"): StorageLike | null => {
     return null;
   }
 };
+
+function keepBookedRings(ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  try {
+    window.sessionStorage.setItem(BOOKED_RINGS_KEY, JSON.stringify(ids));
+  } catch {
+    // Without it the cart simply keeps its rings.
+  }
+}
+
+function takeBookedRingsOutOfCart(): void {
+  try {
+    const raw = window.sessionStorage.getItem(BOOKED_RINGS_KEY);
+    const ids: unknown = raw === null ? [] : JSON.parse(raw);
+    window.sessionStorage.removeItem(BOOKED_RINGS_KEY);
+    if (Array.isArray(ids)) removeBookedRings(ids.filter((id): id is string => typeof id === "string"));
+  } catch {
+    // The cart keeps its rings.
+  }
+}
 
 /**
  * The booking thank-you page. For a paid booking it asks the Worker what Stripe and the calendar say, never what the address
@@ -48,16 +74,19 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
 
     if (new URLSearchParams(search).get("booked") === "1") {
       let summary: BookingSummary | null = null;
+      let emailed = false;
       try {
         const raw = window.sessionStorage.getItem(FREE_SUMMARY_KEY);
-        summary = raw === null ? null : readSummary(JSON.parse(raw));
+        const kept: unknown = raw === null ? null : JSON.parse(raw);
+        summary = readSummary(kept);
+        emailed = typeof kept === "object" && kept !== null && (kept as { emailed?: unknown }).emailed === true;
       } catch {
         summary = null;
       }
       clearResume(storage("session"), RESUME_KEY);
       queueMicrotask(() => {
         if (stopped) return;
-        setView({ kind: "free", summary });
+        setView({ kind: "free", summary, emailed });
         if (summary !== null && !reported.current) {
           reported.current = true;
           if (firstReport(storage("local"), `booking-${summary.reference}`)) track("lead", { form_id: "booking" });
@@ -72,6 +101,8 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
     let sessionId = sessionIdFrom(search);
     if (sessionId !== null) {
       rememberBookingSession(storage("session"), sessionId);
+      // The rings of this booking are read from the saved choices before they are cleared, to be taken out of the cart once the payment is confirmed.
+      keepBookedRings(loadResume(storage("session"), RESUME_KEY)?.cart?.map((ring) => ring.id) ?? []);
       clearResume(storage("session"), RESUME_KEY);
       const { pathname, search: current, hash } = window.location;
       window.history.replaceState(window.history.state, "", `${pathname}${searchWithoutSessionId(current)}${hash}`);
@@ -95,6 +126,8 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
         if (answer.status === "paid") return { kind: "paid", answer };
         return answer.status === "unpaid" ? { kind: "notPaid" } : answer.status === "lapsed" ? { kind: "lapsed" } : answer.status === "pending" ? { kind: "checking" } : { kind: "error" };
       });
+      // Paid: the rings are booked (or the owner will sort them out), so they leave the cart. Rings added since stay.
+      if (answer?.status === "paid") takeBookedRingsOutOfCart();
       if (answer?.status === "paid" && !reported.current) {
         reported.current = true;
         if (firstReport(storage("local"), answer.transactionId)) track("purchase", { value: answer.value, currency: answer.currency, transaction_id: answer.transactionId });
@@ -124,7 +157,7 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
       const { booked } = view.answer;
       if (booked === "booked") {
         heading = words.booked.heading;
-        lines = [summary.paidText ? words.booked.paid(summary.paidText) : words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), view.answer.emailed ? words.booked.emailed : words.booked.notEmailed];
+        lines = [summary.paidText ? words.booked.paid(summary.paidText) : words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), ...(summary.balanceDueBy ? [words.booked.balanceDueBy(summary.balanceDueBy)] : []), view.answer.emailed ? words.booked.emailed : words.booked.notEmailed];
       } else if (booked === "clash") {
         heading = words.clash.heading;
         lines = [words.clash.body(ownerName ?? words.clash.ownerFallback)];
@@ -141,7 +174,7 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
       } else {
         summary = view.summary;
         heading = words.booked.heading;
-        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), words.booked.emailed];
+        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), ...(summary.balanceDueBy ? [words.booked.balanceDueBy(summary.balanceDueBy)] : []), view.emailed ? words.booked.emailed : words.booked.notEmailed];
       }
       break;
     case "notPaid":
@@ -205,6 +238,23 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
                 ))}
               </ul>
               <p className="mt-3 text-small text-ink-2">{summary.zoneName}</p>
+              {summary.rings ? (
+                <>
+                  <p className="mt-5 font-ui text-item font-bold">{words.summary.rings}</p>
+                  <ul className="mt-2 text-list">
+                    {summary.rings.map((ring, index) => (
+                      <li key={`${index}-${ring}`} className="py-1">
+                        {ring}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 font-ui text-item font-bold">{words.summary.terms}</p>
+                  <p className="mt-2 text-small text-ink-2">{bookingTerms}</p>
+                  <p className="mt-2 text-small text-ink-2">
+                    <Text>{refundLine}</Text>
+                  </p>
+                </>
+              ) : null}
             </div>
           ) : null}
           {back ? <TextLink href={backHref}>{view.kind === "lapsed" ? words.lapsed.back : words.notPaid.back}</TextLink> : null}

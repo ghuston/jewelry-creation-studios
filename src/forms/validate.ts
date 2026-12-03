@@ -20,7 +20,7 @@ import {
 } from "./schema.ts";
 import type { FieldType, FormDefinition, FormFile, FormSettings } from "./schema.ts";
 import { healthTerm, refusedTerm } from "./sensitive.ts";
-import { defaultMax, formFromFile } from "./submission.ts";
+import { defaultMax, defaultRequired, formFromFile } from "./submission.ts";
 
 export type FormContext = { fileExists(href: string): boolean; registryIds?: readonly string[] };
 
@@ -28,7 +28,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const quoted = (names: readonly string[]) => names.map((n) => `"${n}"`).join(", ");
 const article = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 
-const FORM_KEYS = ["name", "status", "fields", "button", "thanks", "download", "reply"];
+const FORM_KEYS = ["name", "status", "fields", "oneOf", "button", "thanks", "download", "reply"];
 const BASE_FIELD_KEYS = ["id", "type", "label", "required", "help", "error"];
 const EXTRA_FIELD_KEYS: Record<FieldType, readonly string[]> = {
   "short-text": ["max", "purpose"],
@@ -115,7 +115,6 @@ function fieldProblems(field: unknown, n: number, file: string, out: string[]): 
   if (field["error"] !== undefined) checkText(field["error"], 1, LIMITS.errorMax, say, '"error"');
   if (field["required"] !== undefined) {
     if (typeof field["required"] !== "boolean") say('"required" must be true or false.');
-    else if (type === "email" && !field["required"]) say('an email field is always required; remove "required" or set it to true.');
   }
 
   if (type === "short-text" || type === "long-text") {
@@ -148,6 +147,41 @@ function fieldProblems(field: unknown, n: number, file: string, out: string[]): 
     if (field["display"] !== undefined && !(DISPLAYS as readonly unknown[]).includes(field["display"])) say(`"display" must be one of: ${DISPLAYS.join(", ")}.`);
   }
   return { type, chars: type === null ? 0 : answerChars(field, type), purpose };
+}
+
+/** The "oneOf" groups: each lists at least 2 existing optional fields, and a field is in one group only. Returns the ids listed. */
+function oneOfProblems(oneOf: unknown, fields: unknown[], file: string, out: string[]): Set<string> {
+  const listed = new Set<string>();
+  if (!Array.isArray(oneOf)) {
+    out.push(`${file}: "oneOf" must be a list of groups, each with "fields" and "error" (and optionally "hint").`);
+    return listed;
+  }
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const field of fields) if (isRecord(field) && typeof field["id"] === "string") byId.set(field["id"], field);
+  oneOf.forEach((group, index) => {
+    const where = `${file}: oneOf group ${index + 1}`;
+    const say = (message: string) => out.push(`${where}: ${message}`);
+    if (!isRecord(group)) return say('must be an object with "fields" and "error".');
+    for (const key of Object.keys(group)) if (key !== "fields" && key !== "error" && key !== "hint") say(`"${key}" is not a oneOf setting. It accepts: fields, error, hint.`);
+    if (group["hint"] !== undefined) checkText(group["hint"], 1, LIMITS.helpMax, say, '"hint"');
+    if (group["error"] === undefined) say('"error" is missing.');
+    else checkText(group["error"], 1, LIMITS.errorMax, say, '"error"');
+    const ids = group["fields"];
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")) return say('"fields" must be a list of field ids.');
+    if (ids.length < 2) say(`"fields" lists ${ids.length} field${ids.length === 1 ? "" : "s"}; a group needs at least 2 fields.`);
+    for (const id of ids as string[]) {
+      const field = byId.get(id);
+      if (field === undefined) say(`there is no field "${id}".`);
+      else {
+        const type = FIELD_TYPES.find((candidate) => candidate === field["type"]);
+        const required = typeof field["required"] === "boolean" ? field["required"] : type === undefined ? true : type === "email" || defaultRequired(type);
+        if (required) say(`"${id}" is required; a group lists optional fields only (set "required" to false).`);
+      }
+      if (listed.has(id)) say(`"${id}" is already in another group.`);
+      listed.add(id);
+    }
+  });
+  return listed;
 }
 
 function downloadProblems(download: unknown, file: string, ctx: FormContext, out: string[]): void {
@@ -235,6 +269,7 @@ export function formProblems(id: string, data: unknown, ctx: FormContext, settin
     if (fields.length < 1) say("it has 0 fields; a form needs at least 1.");
     if (fields.length > settings.maxFields) say(`it has ${fields.length} fields; this site takes at most ${settings.maxFields} per form.`);
     const ids = new Map<string, number>();
+    const emailFields: { n: number; id: string; required: unknown }[] = [];
     const purposes = new Map<string, number>();
     let emails = 0;
     let chars = 0;
@@ -242,7 +277,10 @@ export function formProblems(id: string, data: unknown, ctx: FormContext, settin
       const n = index + 1;
       const info = fieldProblems(field, n, file, out);
       chars += info.chars;
-      if (info.type === "email") emails += 1;
+      if (info.type === "email") {
+        emails += 1;
+        if (isRecord(field)) emailFields.push({ n, id: String(field["id"]), required: field["required"] });
+      }
       if (isRecord(field) && typeof field["id"] === "string") {
         const first = ids.get(field["id"]);
         if (first !== undefined) out.push(`${file}, field ${n} ("${field["id"]}"): the id is already used by field ${first}; every field needs its own id.`);
@@ -254,6 +292,12 @@ export function formProblems(id: string, data: unknown, ctx: FormContext, settin
         else purposes.set(info.purpose, n);
       }
     });
+    const listed = data["oneOf"] === undefined ? new Set<string>() : oneOfProblems(data["oneOf"], fields, file, out);
+    for (const email of emailFields) {
+      if (email.required === false && !listed.has(email.id)) {
+        out.push(`${file}, field ${email.n} ("${email.id}"): an email field is always required, unless a "oneOf" group lists it; remove "required" or set it to true.`);
+      }
+    }
     if (emails === 0) say("it has no email field; a form needs exactly one, so the owner can reply and a file can be sent.");
     if (emails > 1) say(`it has ${emails} email fields; a form takes exactly one.`);
     if (chars > settings.maxAnswerChars) say(`its fields allow ${chars} characters of answers in all; this site takes at most ${settings.maxAnswerChars}. Shorten some limits or remove a field.`);

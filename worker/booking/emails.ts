@@ -7,6 +7,7 @@ import { formatMoney } from "../payments/money.ts";
 import type { PaymentSession } from "../payments/types.ts";
 import type { BookingDeps } from "./deps.ts";
 import { bookingIcs } from "./ics.ts";
+import { cartFigures } from "./cart-lines.ts";
 import { ledgerCells, ledgerRow, type LedgerStatus } from "./ledger.ts";
 import { payWords, type PayWords } from "../../src/payments/words.ts";
 import { cardMinor, laterMinor, type Booking } from "./metadata.ts";
@@ -34,6 +35,7 @@ const pay = (deps: BookingDeps): PayWords => payWords[deps.payments?.provider ??
 
 export function facts(deps: BookingDeps, booking: Booking): Facts {
   const tz = deps.config.timeZone;
+  const figures = cartFigures(booking);
   const many = booking.starts.length > 1;
   return {
     business: deps.config.businessName,
@@ -46,6 +48,7 @@ export function facts(deps: BookingDeps, booking: Booking): Facts {
     paid: cardMinor(booking) > 0 ? formatMoney(cardMinor(booking), booking.currency) : "",
     dueLater: laterMinor(booking) > 0 ? formatMoney(laterMinor(booking), booking.currency) : "",
     item: booking.item?.name ?? null,
+    ...(figures ? { cart: { rings: figures.rings, ringNames: figures.ringNames, materials: figures.materials, fees: figures.fees, tax: figures.tax, total: figures.total, balance: figures.balanceMinor > 0 ? figures.balance : "", dueBy: figures.dueByLong, dueByFull: figures.dueByFull } } : {}),
     ...(booking.gift
       ? {
           certificate: {
@@ -112,7 +115,7 @@ export function ownerEmail(
   booking: Booking,
   reference: string,
   bookedAtIso: string,
-  state: { visitor: "sent" | "not-sent"; ledger: string | undefined; late: boolean; repairedByThanksPage: boolean },
+  state: { visitor: "sent" | "not-sent" | "no-email"; ledger: string | undefined; late: boolean; repairedByThanksPage: boolean },
 ): OutgoingEmail {
   const { subject, text } = bookingEmails.owner({
     ...facts(deps, booking),
@@ -126,7 +129,7 @@ export function ownerEmail(
     repairedByThanksPage: state.repairedByThanksPage,
     mode: deps.mode === "production" ? null : deps.mode,
   }, pay(deps));
-  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email, subject: ownerSubject(deps, subject), text };
+  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email || siteEmail, subject: ownerSubject(deps, subject), text };
 }
 
 export function alertEmail(deps: BookingDeps, siteEmail: string, booking: Booking, reference: string, bookedAtIso: string, why: "clash" | "failed", ledger: string | undefined): OutgoingEmail {
@@ -138,7 +141,7 @@ export function alertEmail(deps: BookingDeps, siteEmail: string, booking: Bookin
     why,
     ledger: ledger === undefined ? [] : ledgerBlock(deps, booking, reference, ledger, bookedAtIso, "Needs attention"),
   }, pay(deps));
-  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email, subject: ownerSubject(deps, subject), text };
+  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email || siteEmail, subject: ownerSubject(deps, subject), text };
 }
 
 /** What was taken, written plainly even when its currency is not one the site supports. */

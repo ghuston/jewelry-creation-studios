@@ -64,6 +64,7 @@ export function QuoteBuilderBlock({
         quote={quote}
         headingLevel="h3"
         namePiece
+        {...(settings.cartMax === undefined ? {} : { cartMax: settings.cartMax })}
       />
       <noscript>
         <div className="rounded-panel bg-white p-6 shadow-card md:p-9">

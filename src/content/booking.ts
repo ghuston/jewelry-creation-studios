@@ -106,6 +106,40 @@ export const bookingWords = {
       unavailable: "I could not check that code just now. Please try again in a minute, or book without it.",
     },
   },
+  /** Booking from the cart (/book): the rings, the people, the sessions the rings need and how much to pay now. */
+  cart: {
+    empty: "Designs come first, because Christian orders your metal and stones ahead of your sessions.",
+    choose: { label: "Choose your designs", href: "/designs" },
+    loading: "Loading your cart.",
+    loadError: "I could not load your cart just now. Please reload the page.",
+    retry: "Try again",
+    ringsHeading: "Your rings",
+    ringSize: (size: string) => `Ring size: ${size}`,
+    stale: "One of the designs in your cart is no longer available, or its choices have changed, so I cannot price it. Nothing was charged.",
+    review: { label: "Review your cart", href: "/cart" },
+    partyLegend: "How many people are coming?",
+    twoSessions: "A ring with stones takes two sessions on different days.",
+    oneSession: "Your rings have no stones, so they take one session.",
+    giftLine: "Have a gift certificate? Enter its code at checkout; its value comes off what you pay now.",
+    paymentLegend: "How much would you like to pay now?",
+    feesOnly: (amount: string) => `Workshop fees only ${amount}`,
+    full: (amount: string) => `Pay in full ${amount}`,
+    another: "Another amount",
+    giftCovers: "Your gift certificate covers what's due now.",
+    amountLabel: "Amount to pay now",
+    amountHint: (min: string, max: string) => `Any amount from ${min} to ${max}.`,
+    balanceDue: (date: string) => `The balance is due by ${date}.`,
+    fullRequired: "Your first session is 3 days away or less, so the full amount is due now.",
+    amountProblems: {
+      blank: "Please enter an amount.",
+      format: "Please enter dollars and cents, like 500 or 500.50.",
+      range: (min: string, max: string) => `Please enter an amount from ${min} to ${max}.`,
+      cardMinimum: (minimum: string) => `A card payment must be at least ${minimum}.`,
+    },
+    amountsChanged: "The amounts changed. Please check what you would like to pay now, then try again.",
+    termsHeading: "Booking terms",
+    payNowGeneric: "Pay now",
+  },
   /** The one button. */
   payButton: (amount: string) => `Pay ${amount} now`,
   confirmButton: "Confirm booking",
@@ -124,6 +158,7 @@ export const bookingWords = {
     verification: "Please complete the check above, then try again.",
     giftChanged: "The balance on that gift certificate changed. Nothing was charged. Please check the amounts, then try again.",
     chooseTimes: "Please choose a time for every session.",
+    cartChanged: "Your cart has changed. Nothing was charged. Please review your cart.",
   },
   /** For a visitor without JavaScript. */
   noScript: {
@@ -147,6 +182,8 @@ export const bookingWords = {
       dueLater: (text: string) => text,
       emailed: "The details and a calendar file are in your inbox.",
       notEmailed: "Please keep this page for your records.",
+      /** A cart booking with a balance: `date` is like "Thursday, December 17, 2026". */
+      balanceDueBy: (date: string) => `Your balance is due by ${date}.`,
       sessionsLegend: "Your times",
     },
     clash: {
@@ -159,8 +196,8 @@ export const bookingWords = {
     /** PayPal sites: the hold ran out before the visitor was back, so the payment was never taken. */
     lapsed: { heading: "That time is no longer held", body: "I could not keep it until your payment finished. Nothing was charged. Please choose a time again.", back: "Choose a time again" },
     error: { heading: "I could not check your booking", body: "If you paid, your payment is safe. Please get in touch and I will confirm it by hand." },
-    freeMissing: { heading: "Thank you", body: "Your booking is confirmed. The details are in your inbox." },
+    freeMissing: { heading: "Thank you", body: "Your booking is confirmed." },
     noScript: { heading: "Thank you", body: "If you booked, the details are in your inbox. If you do not see them soon, please get in touch." },
-    summary: { reference: "Reference", people: "Rings", service: "Service", forItem: "For" },
+    summary: { reference: "Reference", people: "Rings", service: "Service", forItem: "For", rings: "Your rings", terms: "Booking terms" },
   },
 } as const;

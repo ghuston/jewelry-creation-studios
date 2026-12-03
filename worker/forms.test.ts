@@ -58,6 +58,22 @@ const FORMS = [
       download: { href: "/files/buyers-checklist-k3x9q2mz.pdf", title: "The Buyer's Checklist" },
     },
   },
+  {
+    id: "ask-guide",
+    data: {
+      name: "Ask for the guide",
+      status: "live",
+      fields: [
+        { id: "name", type: "short-text", label: "Your name", purpose: "name", required: true },
+        { id: "email", type: "email", label: "Email", required: false },
+        { id: "phone", type: "phone", label: "Phone", required: false },
+      ],
+      oneOf: [{ fields: ["email", "phone"], error: "Please add an email or a phone number." }],
+      button: "Send",
+      thanks: "Thanks.",
+      download: { href: "/files/buyers-checklist-k3x9q2mz.pdf", title: "The Buyer's Checklist" },
+    },
+  },
   { id: "old", data: { name: "Old form", status: "archived", fields: [{ id: "email", type: "email", label: "Email", required: true }], button: "Send", thanks: "Thanks." } },
   { id: "broken", data: { name: "Broken", status: "live", fields: [], button: "Send", thanks: "Thanks." } },
 ];
@@ -403,6 +419,32 @@ describe("the Pipeline app destination", () => {
     assert.equal(called("intake").length, 0);
     const mail = called("notify")[0]?.json as { text: string };
     assert.ok(mail.text.includes("not sent (preview)"));
+  });
+});
+
+describe("a form that takes an email or a phone number", () => {
+  const phoneOnly = { name: NAME, email: "", phone: "+1 (555) 123-4567", turnstileToken: "token-abc" };
+
+  test("a phone-only answer to a download form is saved and notified, and no file email is attempted (not a failure)", async () => {
+    const response = await makeWorker().fetch(post(phoneOnly, { id: "ask-guide" }), env());
+    assert.deepEqual(await bodyOf(response), { ok: true });
+    assert.equal(called("sheets").length + called("webhook").length, 1);
+    assert.equal(called("notify").length, 1);
+    assert.equal(called("download").length, 0);
+  });
+
+  test("with an email as well, the file is sent as usual", async () => {
+    const response = await makeWorker().fetch(post({ ...phoneOnly, email: EMAIL }, { id: "ask-guide" }), env());
+    assert.deepEqual(await bodyOf(response), { ok: true, delivered: true });
+    assert.equal(called("download").length, 1);
+  });
+
+  test("a phone-only lead goes to the Pipeline app without an email, with the phone in the message", async () => {
+    await makeWorker({ destination: "pipeline", pipelineUrl: PIPELINE_URL }).fetch(post(phoneOnly, { id: "ask-guide" }), env());
+    const lead = called("intake")[0]?.json as Record<string, unknown>;
+    assert.equal(lead.name, NAME);
+    assert.ok(!("email" in lead), JSON.stringify(lead));
+    assert.ok(String(lead.message).includes("Phone: +1 (555) 123-4567"), String(lead.message));
   });
 });
 

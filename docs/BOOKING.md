@@ -150,3 +150,47 @@ By default a service counts people. A service can name its own unit in `src/cont
 For example, a service with `"unit": "ring"` shows "2 rings" on the page, in the summary, on Stripe's line, in the emails,
 in the calendar event and in the Sheet cell. Without `unit`, the output is the same as before. The rules are in
 `src/booking/unit.ts`. The chat sets it too (see [EDITING.md](EDITING.md), "Booking").
+
+## 9. Booking from the cart
+
+A site that sells designs as rings can book from the visitor's cart instead of from a service choice. It is on when
+`src/content/booking.json` has a `cart` setting: `"cart": { "withStones": "<service id>", "withoutStones": "<service id>" }`.
+Both ids must name a live service in the same file. Turning `taking` on is refused while `payments` is not set, because the
+cart takes the workshop fees online. The editor shows the change as "Booking from the cart".
+
+- **Rings.** The visitor adds designs on the design pages. The cart lives in the browser (`src/cart/`), is shown on `/cart`
+  and counted in the header. `/book` lists the rings and their totals. The Worker never trusts the browser's figures: it reads
+  `/catalog.json`, recomputes the materials, the workshop fees (one per ring), the sales tax and the total, and answers
+  `changed` (409) if a design or option has gone.
+- **Service.** Derived, not chosen. If any ring has stones the booking uses `cart.withStones` (two sessions), otherwise
+  `cart.withoutStones` (one session). A request for the other service is refused.
+- **Party.** The "How many people are coming?" answer (1 to 6). It is separate from the number of rings.
+- **Pay now.** The visitor picks what the card pays now: the workshop fees only, the full total, or another amount in
+  between. Any gift certificate comes off first. The Worker judges the figure (`judgePayNow`) and refuses one outside the
+  range with `amount_refused` (409, with the range). A card part of 1 to 49 cents is refused: it is 0 or at least the card
+  minimum (50 cents), so the lowest and highest offers are always chargeable.
+- **Balance and due date.** The balance is the total minus what is paid now. It is due at least 3 days before the first
+  session (`balanceDueDate` in `src/cart/payment.ts`). When the first session is 3 days away or less, only the full total
+  is accepted. The owner's email says "Send a PayPal request for $X by <date>"; the visitor's email and the thank-you page
+  state the balance and the date. The site never charges the balance.
+- **Phone-only bookings.** The details form needs an email or a phone number (`oneOf`). With no email, nothing is sent to the
+  visitor: the thank-you page says the booking is confirmed, and the owner's email says to call or text.
+  The group has a `hint` in the form file, shown before the first of the two fields and tied to both by `aria-describedby`.
+- **After a booking.** The booked rings leave the cart (a free booking: before the thank-you page; a paid one: when the thank-you
+  page sees the payment). Rings added since stay. A cart booking counts people ("3 people"), never rings, in every email, the
+  calendar and the Sheet; the rings are listed one by one.
+- **Terms.** `bookingTerms` and `refundLine` in `src/content/terms.ts` show on the design pages, `/cart`, `/book`, the
+  thank-you page and the visitor's email. `refundLine` is a `[[placeholder]]` until Christian confirms it.
+- **Showcase.** `/blocks` shows the cart flow with example rings. `/blocks/booking-services` shows the older service flow.
+  Both are removed from a production build.
+- **The Bookings tab.** Cart bookings write 29 cells (columns A to AC). The first 20 are the headers above; add these nine
+  after "Paid by certificate" in row 1 of both `Bookings` and `Bookings preview`, and redeploy the Apps Script
+  (`MAX_COLUMNS` is 30; with the old value it refuses the row):
+
+  ```
+  Booked (UTC)	Service	Sessions	Party size	Name	Email	Phone	Paid	Due later	Stripe reference	Catalog item	Came from	Campaign	Click ID	First seen (UTC)	Days to note	Status	Notes	Paid by card	Paid by certificate	Rings	Materials	Workshop fees	Sales tax	Total	Paid now	Gift codes used	Balance	Balance due by
+  ```
+
+  Rings is one line per ring ("Halo ring, 14K gold, Lab-grown diamonds, size 7"; "size not given" when blank). Money cells
+  look like Paid ("$2,729.89"). Paid now is the card plus the certificate. Balance is "$0.00" when paid in full. Non-cart
+  rows are unchanged. The visitor's own emails name each ring without its typed size.

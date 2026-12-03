@@ -67,5 +67,5 @@ test("a tab name is quoted in A1 notation, an apostrophe doubled, for the read a
   const read = calls.find((call) => call.method === "GET");
   assert.ok(read?.url.includes("'Owner''s%20gift%20cards'!B%3AB"), read?.url);
   const append = calls.find((call) => call.url.includes(":append"));
-  assert.ok(append?.url.includes("/values/'Owner''s%20gift%20cards'!A%3AT:append"), append?.url);
+  assert.ok(append?.url.includes("/values/'Owner''s%20gift%20cards'!A%3AAD:append"), append?.url);
 });

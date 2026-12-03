@@ -199,7 +199,7 @@ describe("booking rules", () => {
   });
 
   it("limits the answers' text to what fits in the payment's notes", () => {
-    const fields = (bookingForm.fields as Record<string, unknown>[]).map((f) => (f["id"] === "design" ? { ...f, max: 3000 } : f));
+    const fields = (bookingForm.fields as Record<string, unknown>[]).map((f) => (f["id"] === "occasion" ? { ...f, max: 3000 } : f));
     has(run(withPage({ forms: [formFile({ fields })] })), "the booking form takes at most 2000");
   });
 
@@ -207,10 +207,12 @@ describe("booking rules", () => {
     assert.deepEqual(run(site({ forms: [formFile({ status: "archived" })] })), []);
   });
 
-  it("judges the booking settings: taking cannot be on without the calendar, a paid service needs payments", () => {
-    const taking = { ...booking, taking: true };
+  it("judges the booking settings: taking cannot be on without the calendar, a paid service (or the cart) needs payments", () => {
+    const { cart, ...withoutCart } = booking;
+    const taking = { ...withoutCart, taking: true };
     has(run(site({ booking: taking }), false), "Booking cannot be turned on yet");
     assert.deepEqual(run(site({ booking: taking })), []);
+    has(run(site({ booking: { ...taking, cart } })), "Booking from the cart takes the workshop fees online");
     has(run(site({ booking: undefined })), "src/content/booking.json is missing");
     const paid = { ...booking, services: [{ ...booking.services[0], price: { amount: 50, per: "person" }, payment: { kind: "full" } }] };
     has(run(site({ booking: paid })), "payments are not set up");

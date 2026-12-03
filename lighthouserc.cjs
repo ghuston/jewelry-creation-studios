@@ -4,15 +4,15 @@
 // LHCI config files must be CommonJS. Node >= 22.18 loads the TypeScript route list natively; keep src/lib/routes.ts
 // free of imports and TypeScript-only syntax so this keeps working.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { auditRoutes, showcaseRoute } = require("./src/lib/routes.ts");
+const { auditRoutes, noindexAuditRoutes, showcaseRoute } = require("./src/lib/routes.ts");
 
 const origin = "http://localhost:4822";
 
 module.exports = {
   ci: {
     collect: {
-      // The audited pages (the pages, the newest post and blog page 2) plus the block showcase (noindex, so it has its own assertions below). The 404 page returns an error status.
-      url: [...auditRoutes, showcaseRoute].map((route) => origin + route),
+      // The audited pages (the pages, the newest post and blog page 2) plus the block showcase and the cart (both noindex, so they have their own assertions below). The 404 page returns an error status.
+      url: [...auditRoutes, showcaseRoute, ...noindexAuditRoutes].map((route) => origin + route),
       numberOfRuns: 3,
       startServerCommand: "npm run preview",
       // preview.mjs prints "Previewing ./out at ..."; the default pattern ("listen|ready") would never match.
@@ -28,8 +28,8 @@ module.exports = {
       // median of the 3 runs; LHCI's default ("optimistic") would pass if any single run passed.
       assertMatrix: [
         {
-          // Every page except the showcase.
-          matchingUrlPattern: "^(?!.*/blocks$).*$",
+          // Every page except the noindex showcase and cart.
+          matchingUrlPattern: "^(?!.*/(blocks|cart)$).*$",
           assertions: {
             "categories:accessibility": ["error", { minScore: 0.95, aggregationMethod: "median" }],
             "categories:best-practices": ["error", { minScore: 0.9, aggregationMethod: "median" }],
@@ -38,9 +38,9 @@ module.exports = {
           },
         },
         {
-          // The showcase has no SEO assertion: it is noindex by design, so it fails Lighthouse's "is crawlable" audit.
+          // The showcase and the cart have no SEO assertion: they are noindex by design, so it fails Lighthouse's "is crawlable" audit.
           // Its performance, accessibility and best-practices thresholds are the same as every other page.
-          matchingUrlPattern: "/blocks$",
+          matchingUrlPattern: "/(blocks|cart)$",
           assertions: {
             "categories:accessibility": ["error", { minScore: 0.95, aggregationMethod: "median" }],
             "categories:best-practices": ["error", { minScore: 0.9, aggregationMethod: "median" }],

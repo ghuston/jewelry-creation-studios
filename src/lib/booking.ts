@@ -1,6 +1,7 @@
 // The booking a build shows: the settings (live services), the details form, the currency and the ways to reach the owner. Server only.
 import { siteConfig } from "../../site.config.ts";
 import bookingFile from "../content/booking.json";
+import catalogFile from "../content/catalog.json";
 import { bookingForBuild } from "../booking/config.ts";
 import { exampleBooking } from "../booking/example.ts";
 import { BOOKING_BLOCK, BOOKING_FORM_ID } from "../booking/schema.ts";
@@ -51,13 +52,43 @@ export function getBooking(): BookingView | null {
     giftCardLine: giftCards.selling && currency !== null ? line : null,
     giftCodes: redemptionForBuild(siteConfig, process.env),
     contact: contactFor(business),
+    cartMax: catalogFile.cartMax,
   };
 }
 
-/** The example settings the block showcase shows (src/booking/example.ts): booking on, selling the two example services. */
+/**
+ * The settings the block showcase shows, booking always on. A site that books from its cart (`cart` in booking.json) shows its
+ * own services and the real cart flow; otherwise the example settings (src/booking/example.ts): the two example services.
+ */
 export function getShowcaseBooking(): BookingView | null {
   const form = bookingForm();
   if (form === null) return null;
+  const siteSettings = bookingFile as unknown as BookingSettings;
+  if (siteSettings.cart) {
+    const { business } = getSiteContent();
+    return {
+      settings: { ...withLiveServices(siteSettings), taking: true },
+      currency: "usd",
+      payName: payNameForBuild(),
+      timeZone: siteConfig.business.timeZone,
+      form,
+      giftCardLine: null,
+      // The showcase never ships in production, so CI's accessibility check can exercise the certificate step.
+      giftCodes: true,
+      contact: contactFor(business),
+      cartMax: catalogFile.cartMax,
+    };
+  }
+  return servicesShowcase(form);
+}
+
+/** The template's example services (src/booking/example.ts), whatever this site's settings say: the service flow the accessibility checks keep under test on /blocks/booking-services. */
+export function getServicesShowcaseBooking(): BookingView | null {
+  const form = bookingForm();
+  return form === null ? null : servicesShowcase(form);
+}
+
+function servicesShowcase(form: NonNullable<BookingView["form"]>): BookingView {
   return {
     settings: withLiveServices(exampleBooking),
     currency: "usd",

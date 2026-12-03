@@ -35,16 +35,18 @@ const FORMS = [
   {
     id: "quote",
     data: {
-      name: "Quote request",
+      name: "Question about a design",
       status: "live",
       fields: [
         { id: "name", type: "short-text", label: "Your name", purpose: "name", required: true },
-        { id: "email", type: "email", label: "Email", required: true },
-        { id: "message", type: "long-text", label: "Anything else", required: false, max: 2000 },
+        { id: "email", type: "email", label: "Email", required: false },
+        { id: "phone", type: "phone", label: "Phone", required: false },
+        { id: "message", type: "long-text", label: "Your question", required: true, max: 2000 },
       ],
-      button: "Send my quote request",
+      oneOf: [{ fields: ["email", "phone"], error: "Please add an email or a phone number so Christian can reply." }],
+      button: "Send my question",
       thanks: "Thanks.",
-      reply: { subject: "Your price from Example Co", next: "I will reply within two working days with a firm quote." },
+      reply: { subject: "Your question to Example Co", next: "I will reply within two working days." },
     },
   },
 ];
@@ -97,7 +99,7 @@ let calls: Call[] = [];
 let logs: string[] = [];
 let assetRequests: string[] = [];
 let assetResponse: () => Response;
-let estimateStatus = 200;
+let copyStatus = 200;
 let clock = Date.UTC(2026, 10, 20, 12, 0, 0);
 const realFetch = globalThis.fetch;
 const realLog = console.log;
@@ -113,7 +115,7 @@ function kind(url: string, init: RequestInit): string {
   if (url.startsWith(`${PIPELINE_URL}/`)) return "intake";
   if (url === "https://api.resend.com/emails") {
     const key = String((init.headers as Record<string, string>)["idempotency-key"]);
-    return key.endsWith("-notify") ? "notify" : key.endsWith("-estimate") ? "estimate" : "other-email";
+    return key.endsWith("-notify") ? "notify" : key.endsWith("-copy") ? "copy" : "other-email";
   }
   throw new Error(`Unexpected fetch: ${url}`);
 }
@@ -145,7 +147,7 @@ beforeEach(() => {
   calls = [];
   logs = [];
   assetRequests = [];
-  estimateStatus = 200;
+  copyStatus = 200;
   clock = Date.UTC(2026, 10, 20, 12, 0, 0);
   Date.now = () => clock;
   assetResponse = () => jsonResponse(catalog);
@@ -167,8 +169,8 @@ beforeEach(() => {
         return jsonResponse({ ok: true });
       case "intake":
         return jsonResponse({ ok: true }, 201);
-      case "estimate":
-        return jsonResponse({ id: "email-2" }, estimateStatus);
+      case "copy":
+        return jsonResponse({ id: "email-2" }, copyStatus);
       default:
         return jsonResponse({ id: "email-1" });
     }
@@ -219,7 +221,7 @@ function rowOf(): string[] {
 }
 
 const notifyOf = () => called("notify")[0]?.json as { subject: string; text: string; to: string[] };
-const estimateOf = () => called("estimate")[0]?.json as { subject: string; text: string; to: string[]; headers: Record<string, string> };
+const copyOf = () => called("copy")[0]?.json as { subject: string; text: string; to: string[]; headers: Record<string, string> };
 
 function visit(cookie?: string): Request {
   return new Request(`${ORIGIN}/api/visit`, {
@@ -243,28 +245,28 @@ describe("a quote request", () => {
     assert.ok(cell.includes("Your name: Ada Lovelace"));
     assert.equal(called("webhook")[0]?.json?.tab, "Forms");
 
-    assert.equal(notifyOf().subject, `New quote request: Oval ring from ${NAME}`);
+    assert.equal(notifyOf().subject, `Question about Oval ring from ${NAME}`);
     assert.ok(notifyOf().text.includes(lines.join("\n")));
 
-    assert.deepEqual(estimateOf().to, [EMAIL]);
-    assert.equal(estimateOf().subject, "Your price from Example Co");
-    assert.equal(estimateOf().headers["Auto-Submitted"], "auto-replied");
-    assert.ok(estimateOf().text.includes(lines.join("\n")));
-    assert.ok(estimateOf().text.startsWith("Here is the price you asked for."));
-    assert.ok(estimateOf().text.includes(pricing.note));
-    assert.ok(!estimateOf().text.includes("estimate"));
-    assert.ok(estimateOf().text.includes("I will reply within two working days"));
-    assert.ok(estimateOf().text.trimEnd().endsWith("Example Co"));
+    assert.deepEqual(copyOf().to, [EMAIL]);
+    assert.equal(copyOf().subject, "Your question to Example Co");
+    assert.equal(copyOf().headers["Auto-Submitted"], "auto-replied");
+    assert.ok(copyOf().text.includes(lines.join("\n")));
+    assert.ok(copyOf().text.startsWith(catalogWords.email.intro));
+    assert.ok(copyOf().text.includes(pricing.note));
+    assert.ok(!copyOf().text.includes("estimate"));
+    assert.ok(copyOf().text.includes("I will reply within two working days"));
+    assert.ok(copyOf().text.trimEnd().endsWith("Example Co"));
   });
 
   test("a piece with amounts: the four itemized lines are in the row and both emails, and nothing says estimate", async () => {
     const selection = { item: "diamond-ring", options: { karat: "14k-gold", stones: "lab-grown-diamonds" } };
     const response = await sheetWorker.fetch(submit(withSelection(selection)), env());
     assert.equal(response.status, 200);
-    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) {
+    for (const text of [rowOf()[4] ?? "", notifyOf().text, copyOf().text]) {
       assert.ok(text.includes(DIAMOND_LINES.join("\n")), text);
       assert.ok(text.includes("Piece: Diamond ring\nLink: https://example.test/shop/diamond-ring\nGold: 14K gold\nStones: Lab-grown diamonds\nMaterials ("), text);
-      assert.deepEqual(text.split("\n").filter((line) => /estimate|about/i.test(line)), [], text);
+      assert.deepEqual(text.split("\n").filter((line) => /estimate|^about\b|\babout \$/i.test(line)), [], text);
       assert.ok(!text.split("\n").some((line) => line.startsWith("Price:")));
     }
   });
@@ -283,7 +285,7 @@ describe("a quote request", () => {
 
   test("the visitor email holds no visitor input at all", async () => {
     await sheetWorker.fetch(submit(withSelection({ item: "oval-ring" }, { message: "SECRET-NOTE-FROM-VISITOR" })), env());
-    const text = estimateOf().text;
+    const text = copyOf().text;
     for (const input of [NAME, "SECRET-NOTE-FROM-VISITOR", "Ada"]) assert.ok(!text.includes(input), input);
     assert.ok(!text.includes(EMAIL));
   });
@@ -299,24 +301,68 @@ describe("a quote request", () => {
   test("an item whose price is on request reads Price on request everywhere", async () => {
     const response = await sheetWorker.fetch(submit(withSelection({ item: "custom-piece" })), env());
     assert.equal(response.status, 200);
-    for (const text of [rowOf()[4] ?? "", notifyOf().text, estimateOf().text]) assert.ok(text.split("\n").includes("Price on request"), text);
+    for (const text of [rowOf()[4] ?? "", notifyOf().text, copyOf().text]) assert.ok(text.split("\n").includes("Price on request"), text);
   });
 
   test("a preview sends the price email to the site's own address, named in the subject", async () => {
     const response = await sheetWorker.fetch(submit(withSelection({ item: "oval-ring" })), env({ SITE_ENV: "preview" }));
     assert.equal(response.status, 200);
-    assert.deepEqual(estimateOf().to, ["hello@example.test"]);
-    assert.equal(estimateOf().subject, `[Preview → would go to ${EMAIL}] Your price from Example Co`);
-    assert.ok(notifyOf().subject.startsWith("[Preview] New quote request: Oval ring"));
+    assert.deepEqual(copyOf().to, ["hello@example.test"]);
+    assert.equal(copyOf().subject, `[Preview → would go to ${EMAIL}] Your question to Example Co`);
+    assert.ok(notifyOf().subject.startsWith("[Preview] Question about Oval ring"));
     assert.equal(called("webhook")[0]?.json?.tab, "Forms preview");
   });
 
   test("a price email that does not send still answers ok, with delivered false", async () => {
-    estimateStatus = 400;
+    copyStatus = 400;
     const response = await sheetWorker.fetch(submit(withSelection({ item: "oval-ring" })), env());
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { ok: true, delivered: false });
     assert.equal(called("notify").length, 1);
+  });
+});
+
+describe("a question with a phone number and no email", () => {
+  const phoneOnly = { name: NAME, email: "", phone: "+1 (555) 123-4567", message: "Is it hand made?", company_fax: "", turnstileToken: "token-abc" };
+  const diamond = { item: "diamond-ring", options: { karat: "14k-gold", stones: "lab-grown-diamonds" } };
+
+  test("saves the Sheet row and emails Christian, with the design, the options and the lines, and sends no visitor email", async () => {
+    const response = await sheetWorker.fetch(submit({ ...phoneOnly, selection: diamond }), env());
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+    const cell = rowOf()[4] ?? "";
+    assert.ok(cell.includes("Piece: Diamond ring\nLink: https://example.test/shop/diamond-ring\nGold: 14K gold\nStones: Lab-grown diamonds"), cell);
+    assert.ok(cell.includes(DIAMOND_LINES.join("\n")), cell);
+    assert.ok(cell.includes("Phone: +1 (555) 123-4567"), cell);
+    assert.equal(rowOf()[3], "");
+    assert.equal(called("notify").length, 1);
+    assert.equal(notifyOf().subject, `Question about Diamond ring from ${NAME}`);
+    assert.ok(notifyOf().text.includes(DIAMOND_LINES.join("\n")));
+    assert.ok(notifyOf().text.includes("Is it hand made?"));
+    assert.equal(called("copy").length, 0);
+    assert.equal(called("other-email").length, 0);
+  });
+
+  test("Christian's email has no reply-to when there is no email, and the visitor's copy has none of the word estimate", async () => {
+    await sheetWorker.fetch(submit({ ...phoneOnly, selection: diamond }), env());
+    const sent = called("notify")[0]?.json ?? {};
+    assert.ok(!("reply_to" in sent) || sent.reply_to === undefined);
+    await sheetWorker.fetch(submit({ ...phoneOnly, email: EMAIL, selection: diamond }), env());
+    for (const mail of [...called("notify"), ...called("copy")]) assert.ok(!/estimate/i.test(String(mail.json?.text)), String(mail.json?.text));
+  });
+
+  test("with an email as well, the visitor's copy is sent, and Christian can reply to it", async () => {
+    const response = await sheetWorker.fetch(submit({ ...phoneOnly, email: EMAIL, selection: diamond }), env());
+    assert.equal(response.status, 200);
+    assert.deepEqual(copyOf().to, [EMAIL]);
+    assert.equal((called("notify")[0]?.json as { reply_to: string }).reply_to, EMAIL);
+  });
+
+  test("neither an email nor a phone is a 400 naming the first of the group, and nothing is saved or sent", async () => {
+    const response = await sheetWorker.fetch(submit({ ...phoneOnly, phone: "", selection: diamond }), env());
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { ok: false, error: "invalid", fields: ["email"] });
+    assert.equal(called("webhook").length + called("notify").length + called("copy").length, 0);
   });
 });
 
@@ -379,7 +425,7 @@ describe("what the browser may not say", () => {
       const response = await sheetWorker.fetch(submit(withSelection(selection)), env());
       assert.equal(response.status, 409);
       assert.deepEqual(await response.json(), { ok: false, error: "changed" });
-      assert.equal(called("webhook").length + called("notify").length + called("estimate").length + called("intake").length, 0);
+      assert.equal(called("webhook").length + called("notify").length + called("copy").length + called("intake").length, 0);
     });
   }
 
@@ -464,7 +510,7 @@ describe("one price, everywhere, with the lead source", () => {
     const row = rowOf();
     assert.ok((row[4] ?? "").split("\n").includes(expected));
     assert.ok(notifyOf().text.split("\n").includes(expected));
-    assert.ok(estimateOf().text.split("\n").includes(expected));
+    assert.ok(copyOf().text.split("\n").includes(expected));
 
     assert.deepEqual(row.slice(6), ["google / cpc", "spring-sale", "gclid: Abc_123-x", "2026-11-20", "7"]);
     assert.ok(notifyOf().text.split("\n").includes("Came from: google / cpc, campaign spring-sale, first visit 2026-11-20 (7 days before this note)"));
@@ -479,12 +525,12 @@ describe("one price, everywhere, with the lead source", () => {
 
     const expected = priceLineFor("dinner-set", selection);
     const posted = called("intake")[0]?.json as { message: string; source?: string; attribution?: Record<string, unknown> };
-    assert.ok(posted.message.startsWith("Form: Quote request\n\nPiece: Dinner set\nLink: https://example.test/shop/dinner-set\nMetal: Gilded\nGuests: 25\n"), posted.message);
+    assert.ok(posted.message.startsWith("Form: Question about a design\n\nPiece: Dinner set\nLink: https://example.test/shop/dinner-set\nMetal: Gilded\nGuests: 25\n"), posted.message);
     assert.ok(posted.message.split("\n").includes(expected));
     assert.ok(posted.message.indexOf(expected) < posted.message.indexOf("Your name:"));
     assert.equal(posted.source, "google / cpc");
     assert.ok(notifyOf().text.split("\n").includes(expected));
-    assert.ok(estimateOf().text.split("\n").includes(expected));
+    assert.ok(copyOf().text.split("\n").includes(expected));
   });
 
   test("a site with no catalog page leaves the Link line out", async () => {
@@ -509,7 +555,7 @@ describe("drafts on a preview", () => {
     assetResponse = () => jsonResponse(withDraft);
     const response = await sheetWorker.fetch(submit(withSelection({ item: "secret-draft", options: { metal: "gilded" } })), env({ SITE_ENV: "preview" }));
     assert.equal(response.status, 200);
-    assert.deepEqual(estimateOf().to, ["hello@example.test"]);
+    assert.deepEqual(copyOf().to, ["hello@example.test"]);
     assert.ok((rowOf()[4] ?? "").includes("Piece: Secret draft"));
   });
 

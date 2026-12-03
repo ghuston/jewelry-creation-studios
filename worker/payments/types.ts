@@ -5,7 +5,8 @@ export interface CheckoutParams {
   currency: PaymentCurrency;
   amountMinor: number;
   productName: string;
-  customerEmail: string;
+  /** Left out when the visitor gave only a phone number: the payment page then asks for it itself. */
+  customerEmail?: string;
   /** May hold the provider's session placeholder, `{CHECKOUT_SESSION_ID}`. */
   successUrl: string;
   cancelUrl: string;

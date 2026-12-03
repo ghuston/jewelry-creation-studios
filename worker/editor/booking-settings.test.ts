@@ -34,6 +34,12 @@ describe("booking settings in the editor", () => {
     assert.match(out, /Visitors can book on the live site when this is published\./);
   });
 
+  test("turning booking from the cart on or changing its services is listed", () => {
+    const out = documentSections(change({ ...booking, cart: { withStones: "a", withoutStones: "b" } }), makeCtx(), registry).join("\n");
+    assert.match(out, /Booking from the cart: off → with stones "a", without stones "b"/);
+    assert.ok(!documentSections(change({ ...booking }), makeCtx(), registry).join("\n").includes("from the cart"));
+  });
+
   test("prices and deposits use the site's currency symbol, and a dollar sign only without payments", () => {
     const priced = booking.services.map((service) => ({ ...service, price: { amount: 80, per: "person" }, payment: { kind: "deposit", amount: 20 } }));
     const now = { ...booking, services: priced };

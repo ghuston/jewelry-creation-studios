@@ -232,12 +232,27 @@ const fieldsOf = (form: unknown): FormFieldData[] => (isObject(form) && Array.is
 
 function fieldLine(field: FormFieldData, n: number, mark: string): string {
   const type = FIELD_TYPE_NAMES[String(field.type)] ?? String(field.type);
-  // Email is always required and a missing "required" is the type's default, so only an explicit value is shown.
-  const required = field.type === "email" || field.required === true ? "required" : field.required === false ? "optional" : "default for its type";
+  // A missing "required" is the type's default (an email is required unless a group lists it), so only an explicit value is shown.
+  const required = field.required === false ? "optional" : field.type === "email" || field.required === true ? "required" : "default for its type";
   const options = Array.isArray(field.options) ? `, options: ${field.options.map((option) => quote(option)).join(", ")}` : "";
   const size = typeof field.max === "number" ? `, up to ${field.max} characters` : "";
   const help = typeof field.help === "string" ? `, help: ${quote(field.help)}` : "";
   return `    ${n}. ${quote(field.label)}: ${type}, ${required}${options}${size}${help}${mark}`;
+}
+
+/** "none", or each "at least one of these" group the form asks for, with its error and hint. */
+function oneOfText(form: unknown): string {
+  const groups = isObject(form) && Array.isArray(form.oneOf) ? form.oneOf.filter(isObject) : [];
+  if (groups.length === 0) return "none";
+  const fields = fieldsOf(form);
+  const label = (id: unknown): string => quote(fields.find((field) => field.id === id)?.label ?? id);
+  return groups
+    .map((group) => {
+      const ids = Array.isArray(group.fields) ? group.fields : [];
+      const hint = typeof group.hint === "string" ? `, instruction shown before the first: ${quote(group.hint)}` : "";
+      return `at least one of ${ids.map(label).join(" and ")} must be answered (error: ${quote(group.error)}${hint})`;
+    })
+    .join("; ");
 }
 
 /** The full numbered field list, with lines marked [new], [changed] or [moved] against the old form; removed fields come last. */
@@ -282,6 +297,7 @@ function formSection(id: string, old: unknown, now: unknown, ctx: Ctx, removed: 
   if (!isObject(old)) {
     lines.push(`New form ${quote(name)} (${id}).`, `  ${formStatusLine(String(now.status), "", id, [])}`);
     lines.push(`  Button: ${quote(now.button)}`, `  Thank-you: ${quote(now.thanks)}`);
+    if (Array.isArray(now.oneOf) && now.oneOf.length > 0) lines.push(`  Needed: ${oneOfText(now)}`);
     lines.push(`  File to send: ${downloadText(now.download, ctx)}`);
     if (isObject(now.download)) lines.push(GATE_NOTE);
   } else {
@@ -290,6 +306,7 @@ function formSection(id: string, old: unknown, now: unknown, ctx: Ctx, removed: 
     for (const [key, label] of [["name", "Name"], ["button", "Button"], ["thanks", "Thank-you"]] as const) {
       if (old[key] !== now[key]) lines.push(`  ${label}, was: ${quote(old[key])}`, `  ${label}, now: ${quote(now[key])}`);
     }
+    if (!deepEqual(old.oneOf, now.oneOf)) lines.push(`  Needed, was: ${oneOfText(old)}`, `  Needed, now: ${oneOfText(now)}`);
     if (!deepEqual(old.download, now.download)) lines.push(`  File to send, was: ${downloadText(old.download, ctx)}`, `  File to send, now: ${downloadText(now.download, ctx)}`);
     if (isObject(now.download) && !deepEqual(old.download, now.download)) lines.push(GATE_NOTE);
   }
@@ -368,6 +385,7 @@ const CATALOG_FIELDS: Field = {
       },
     },
     budgets: { kind: "list", label: "Budgets", min: 0, max: 6, of: text("Budget limit") },
+    cartMax: text("Cart size limit"),
   },
 };
 

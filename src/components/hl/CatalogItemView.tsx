@@ -1,10 +1,7 @@
-import { bookingWords } from "@/content/booking";
 import { catalogWords } from "@/content/catalog";
-import { siteChrome } from "@/content/site-chrome";
-import { bookingItemHref } from "@/lib/booking";
 import type { CatalogView } from "@/blocks/types";
 import { Text } from "@/components/ui/Text";
-import { Button } from "./Button";
+import { bookingTerms, refundLine } from "@/content/terms";
 import { formatWholeRange, itemizedPrice } from "@/catalog/final-price";
 import { offeredChoices } from "@/catalog/price";
 import { CatalogDraftTag } from "./CatalogCard";
@@ -45,7 +42,6 @@ export function CatalogItemView({
   );
   const final = itemizedPrice(priceItemOf(view), pricing, { options: defaults }, view.slug);
   const itemized = final.ok ? final.result : null;
-  const bookHref = bookingItemHref(view.slug);
   return (
     <article className="hl-item relative overflow-x-clip pb-16 pt-10 md:pb-24 md:pt-14">
       <Glow variant="green" className="hl-glow-hero" />
@@ -115,7 +111,16 @@ export function CatalogItemView({
                 itemWord={settings.itemWord}
                 quote={quote}
                 headingLevel="h2"
+                {...(settings.cartMax === undefined ? {} : { cartMax: settings.cartMax })}
               />
+              <div className="mt-4 max-w-narrow space-y-2 text-small text-ink-2">
+                <p>
+                  <Text>{bookingTerms}</Text>
+                </p>
+                <p>
+                  <Text>{refundLine}</Text>
+                </p>
+              </div>
               <noscript>
                 <div className="rounded-panel bg-white p-6 shadow-card md:p-9">
                   <p className="font-ui text-label font-medium text-ink-2">
@@ -145,12 +150,6 @@ export function CatalogItemView({
                   </div>
                 </div>
               </noscript>
-              <div className="mt-6">
-                {/* With booking on, the address carries the piece; until then the booking page says how to book. */}
-                <Button href={bookHref ?? siteChrome.book.href} fullWidthOnMobile>
-                  {bookingWords.bookATime}
-                </Button>
-              </div>
             </div>
           </div>
         </div>

@@ -70,12 +70,12 @@ features (bookings and gift cards).
 | Click call | A visitor clicks a phone number link | `click_call` | none | `Contact` |
 | Click email | A visitor clicks an email address link | `click_email` | none | `Contact` |
 | View item | A visitor opens one catalog piece's page. Once per view | `view_item` | none | `ViewContent` |
-| Quote start | A visitor presses "Request this quote" in the catalog's quote builder | `quote_start` | none | none |
+| Quote start | A visitor opens "Questions about this design? Ask Christian" in the catalog's quote builder | `quote_start` | none | none |
 | Begin checkout | Reserved: a visitor starts paying | `begin_checkout` | none | `InitiateCheckout` |
 | Purchase | Reserved: a sale is complete | `purchase` | Counts as a conversion (the Purchase label) | `Purchase` |
 
-A catalog piece's page sends "View item" once per view; "Request this quote" in the quote builder sends "Quote start";
-a quote request that reaches the owner sends "Lead" with `form_id` `quote`.
+A catalog piece's page sends "View item" once per view; the "Ask Christian" link in the quote builder sends "Quote start";
+a question that reaches the owner sends "Lead" with `form_id` `quote`.
 
 Notes:
 
@@ -282,4 +282,4 @@ IDs cannot reach the live site. Do not set it in Workers Builds.
 ## Sheet columns and the 20-column limit
 
 The Apps Script writer accepts up to 20 columns, so existing Sheets keep saving. The contact tabs grow from 11 to 16
-columns (A to P). The form tabs grow from 6 to 11 columns (A to K). The service-account writer reads `A:T`.
+columns (A to P). The form tabs grow from 6 to 11 columns (A to K). The service-account writer reads `A:AD` (30 columns, room for a cart booking row of 29).

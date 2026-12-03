@@ -7,6 +7,12 @@ export const showcase = {
   intro: "Each section below shows one block and one of its designed variants with its example content. This page is not in the menu or in search results.",
   blockWord: "Block",
   variantWord: "variant",
+  /** /blocks/booking-services: the booking block as the template ships it, kept under test. */
+  bookingServices: {
+    title: "Booking by service",
+    description: "The booking block with the template's example services (no cart), for the accessibility checks.",
+    heading: "Booking by service",
+  },
 } as const;
 
 const open = { opens: "09:00", closes: "17:00" } as const;

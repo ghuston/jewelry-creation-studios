@@ -11,7 +11,8 @@ export type SummaryData = {
   peopleLabel: string;
   /** Money lines, already written. Null for a service with no price. */
   money: { total: string; /** What a gift certificate takes off, already written with its minus sign; null without one. */ gift: string | null; dueNow: string; dueLater: string | null } | null;
-  policy: string;
+  /** The owner's policy line; null where the terms are shown elsewhere (booking from the cart). */
+  policy: string | null;
   giftCardLine: string | null;
   itemName: string | null;
 };
@@ -70,9 +71,11 @@ export function BookingSummary({ data, headingId }: { data: SummaryData; heading
         ) : null}
       </dl>
       <div className="mt-4 space-y-2 text-small text-ink-2">
-        <p>
-          <Text>{data.policy}</Text>
-        </p>
+        {data.policy ? (
+          <p>
+            <Text>{data.policy}</Text>
+          </p>
+        ) : null}
         {data.giftCardLine ? (
           <p>
             <Text>{data.giftCardLine}</Text>

@@ -376,7 +376,7 @@ const pageGuard = (page: Json): Guard => (tokens, pointer) => checkAllowed(token
 const NULLABLE_SETTINGS = ["logo", "endsOn", "hours", "perPerson"];
 
 /** The parts of a form file a pointer may reach. */
-const FORM_POINTER_PARTS = ["name", "fields", "button", "thanks", "download"];
+const FORM_POINTER_PARTS = ["name", "fields", "oneOf", "button", "thanks", "download"];
 
 function formGuard(pointer: string, tokens: string[]): void {
   if (tokens[0] === "status") refuse("a form's status cannot be set this way; use set_form_status.");

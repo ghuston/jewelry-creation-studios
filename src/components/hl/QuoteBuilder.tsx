@@ -8,6 +8,7 @@ import { catalogWords } from "@/content/catalog";
 import { providers } from "@/content/providers";
 import type { PublicForm } from "@/forms/schema";
 import { track } from "@/tracking/track";
+import { AddToCart } from "./AddToCart";
 import { FormView, type FormSelection } from "./FormView";
 import { ItemizedPrice } from "./ItemizedPrice";
 import { TextLink } from "./TextLink";
@@ -28,6 +29,8 @@ type Props = {
   headingLevel: "h2" | "h3";
   /** True where nothing else on the page names the preselected piece (the quote-builder block; a piece's page has its H1). */
   namePiece?: boolean;
+  /** The most rings the cart holds. */
+  cartMax?: number;
 };
 
 const clamp = (n: number, min: number, max: number): number =>
@@ -36,7 +39,7 @@ const clamp = (n: number, min: number, max: number): number =>
 /**
  * The quote builder (spec R13): one chip per choice of each option group the piece uses, a stepper for the people when the
  * piece takes the per-person fee, and the price in large type, worked out in the browser with the same function the
- * Worker uses. "Request this quote" opens the quote form in place under a summary and moves focus to its heading. What is
+ * Worker uses. The small link "Questions about this design? Ask Christian" opens the question form in place under a summary and moves focus to its heading. What is
  * sent is the selection only; the Worker works out the price again and ignores any figure from the browser.
  */
 export function QuoteBuilder({
@@ -47,6 +50,7 @@ export function QuoteBuilder({
   quote,
   headingLevel,
   namePiece = false,
+  cartMax = 6,
 }: Props) {
   const prefix = useId();
   const [slug, setSlug] = useState<string | null>(initialSlug);
@@ -66,7 +70,7 @@ export function QuoteBuilder({
   const fee = item !== null && item.perPerson ? pricing.perPerson : null;
   const Heading = headingLevel;
 
-  // Opening moves focus to the form's heading; closing with "Change my selection" returns it to the button.
+  // Opening moves focus to the form's heading; closing with "Change my selection" returns it to the link.
   const returnFocus = useRef(false);
   useEffect(() => {
     if (open) headingRef.current?.focus();
@@ -335,24 +339,24 @@ export function QuoteBuilder({
               {pricing.note}
             </p>
 
-            <div className="mt-6">
+            <div className="mt-6 space-y-5">
+              {itemized !== null ? <AddToCart item={item.slug} options={options} max={cartMax} /> : null}
               {quote === null || (priced !== null && !priced.ok) ? (
                 <TextLink href="/contact">
                   {catalogWords.askRoute(itemWord.singular)}
                 </TextLink>
               ) : open || sent ? null : (
-                // Once the form is open the button gives way to it; "Change my selection" brings it back.
+                // Once the form is open the link gives way to it; "Change my selection" brings it back.
                 <button
                   ref={requestRef}
                   type="button"
-                  aria-expanded={open}
                   onClick={() => {
                     if (!open) track("quote_start", { item_id: item.slug });
                     setOpen(true);
                   }}
-                  className="inline-flex min-h-13.5 w-full items-center justify-center rounded-btn bg-ink px-6 font-ui text-btn font-semibold text-silver md:w-auto md:justify-start md:pl-5.5"
+                  className="inline-flex min-h-11 items-center text-left font-ui font-medium text-green underline underline-offset-quarter-em"
                 >
-                  {catalogWords.quote.requestQuote}
+                  {catalogWords.quote.askLink}
                 </button>
               )}
             </div>

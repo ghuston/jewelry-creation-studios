@@ -81,6 +81,9 @@ export const auditRoutes: string[] = [...pageRoutes, ...blog.posts.slice(0, 1), 
 /** The block showcase: every block and variant with its example content. Built, scanned and audited, never indexed. */
 export const showcaseRoute = "/blocks";
 
+/** The booking block with the template's example services (no cart), under /blocks so a production build removes it with the showcase. Scanned, never indexed. */
+export const servicesShowcaseRoute = `${showcaseRoute}/booking-services`;
+
 /** Every example piece of the showcase has a page at /blocks/catalog/<slug> (built outside production, like /blocks). */
 export const showcaseItemRoutes: string[] = exampleCatalog.items.map((item) => `${showcaseRoute}/catalog/${item.slug}`);
 /** The one example item page the accessibility scan covers (the others are the same design with other data). */
@@ -98,5 +101,11 @@ const bookingThanks = ["/booking/thanks"].filter(() => existsSync(join(process.c
  */
 const blogStandIn = pageRoutes.includes("/blog") ? [] : ["/blog"].filter(() => existsSync(join(process.cwd(), "out", "blog.html")));
 
-/** Real pages that stay out of the sitemap (noindex): the thanks page, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
-export const noindexRoutes = ["/contact/thanks", ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];
+/** The cart: a noindex page for the visitor's own saved rings. The accessibility scan covers it, and Lighthouse audits it through `noindexAuditRoutes`. */
+const cartRoute = "/cart";
+
+/** Noindex pages Lighthouse audits beside the showcase (its SEO assertion is left out for them, as for the showcase). Not in `auditRoutes` or the sitemap. */
+export const noindexAuditRoutes: string[] = [cartRoute];
+
+/** Real pages that stay out of the sitemap (noindex): the thanks page, the cart, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
+export const noindexRoutes = ["/contact/thanks", cartRoute, ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, servicesShowcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];

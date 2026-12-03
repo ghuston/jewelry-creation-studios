@@ -703,3 +703,32 @@ merged in PR #7, so nothing changed for them (the brief's key was blank; the mer
 | Commits | 2 |
 | Time in checks | about 4 minutes (`check:fast` 4 times, worker tests 6 times, 1 full check with the build) |
 | Time waiting on CI | 0 (PR not yet open) |
+
+## Last run: Required checks green (2026-12-02)
+
+Fix run, one Opus session. The port run before it is in `docs/history/STATUS-history.md`.
+- `lighthouse` (PR #10): `/` and `/designs/51591` scored 0.89 (bar 0.9) on `main` and every PR. They were already 0.90 and
+  0.91 before the catalog import; `/designs` itself scores 0.99. Every page shipped every block's client code; it now loads
+  with `next/dynamic` only where it shows (`src/components/hl/on-demand.tsx`), and item thumbnails wait for the load
+  event. Local: `/` 0.92 to 0.93, `/designs/51591` 0.93 to 0.94, `/about` 0.95 to 0.97. No threshold or page list changed.
+- `a11y` (PR #8): no violation. Playwright's 5-minute cap ended the run (316 tests need about 5.2 minutes on one worker).
+  The cap is now 10 minutes, inside the job's 15; no test or axe rule changed.
+- `change-report` (not required) times out because of the repo's size: a change outside content files reaches every page,
+  so it shoots all 338 pages, before and after, at two widths (about 1,350 screenshots). Proposal, not done, in
+  `scripts/change-report.mjs` (not the workflow): then shoot the other pages, three designs and any design whose file changed.
+- PROCESS rule 18: a run is finished only when every required GitHub check on its PRs is green.
+- One `check:fast` run on PR #8 failed once, then passed twice; output cut off. Watch `test:worker` for a flake. No new dependencies.
+
+### For the template
+
+- Same rule: a run is finished only when its PRs are green on GitHub (PROCESS rule 18).
+- Same bug: `src/blocks/components.tsx` imports every block, so every page ships every block's client code. Port
+  `on-demand.tsx`, the two `-on` slots and `usePageLoaded` (PR #10). `next/dynamic` in the server-side map does not split.
+- Same limit: the template's a11y suite runs 278 tests in 4.3 minutes against the same 5-minute cap.
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 40 minutes to this commit (12:45 to 13:25), plus PR #8's CI after it |
+| Commits | 4 (PR #10: 1, squashed; PR #8: the a11y cap, the merge of `main`, this STATUS) |
+| Time in checks | about 25 minutes (`check:fast` 5 times, `check` twice, 5 builds, local Lighthouse 4 times) |
+| Time waiting on CI | about 8 minutes on PR #10's `lighthouse` (the docs were written meanwhile); PR #8's run follows this commit |

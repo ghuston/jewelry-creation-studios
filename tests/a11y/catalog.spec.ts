@@ -139,9 +139,39 @@ test.describe("with JavaScript", () => {
       await expect(thumbs.nth(1)).toHaveAttribute("aria-pressed", "true");
       await expect(thumbs.nth(0)).toHaveAttribute("aria-pressed", "false");
     }
-    await page.getByRole("button", { name: "Request this quote" }).click();
+    const ask = page.getByRole("button", { name: catalogWords.quote.askLink });
+    await expect(page.getByRole("button", { name: /Request this quote|Book this design/ })).toHaveCount(0);
+    // The button leaves when the form opens, so it carries no expanded state.
+    await expect(ask).not.toHaveAttribute("aria-expanded", /.*/);
+    await ask.click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
-    await expectClean(page, `${exampleItemRoute} with the quote form open`);
+    await expectClean(page, `${exampleItemRoute} with the question form open`);
+  });
+
+  test("the question form wants an email or a phone number, and says so on the email field", async ({ page }) => {
+    await page.goto(exampleItemRoute, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: catalogWords.quote.askLink }).click();
+    await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
+    await page.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
+    await page.getByLabel("Your question", { exact: true }).fill("Is it hand made?");
+    const email = page.getByLabel("Email", { exact: true });
+    const phone = page.getByLabel("Phone", { exact: true });
+    // Before sending, an instruction says one of the two is needed, and both fields are described by it.
+    const hint = page.getByText("Add an email or a phone number so Christian can reply.", { exact: true });
+    await expect(hint).toBeVisible();
+    const hintId = (await hint.getAttribute("id")) ?? "";
+    for (const field of [email, phone]) expect(((await field.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(hintId);
+    await page.getByRole("button", { name: "Send my question" }).click();
+    const error = page.getByText("Please add an email or a phone number so Christian can reply.", { exact: true });
+    await expect(error).toBeVisible();
+    await expect(email).toBeFocused();
+    // The group failed, so both fields are invalid and both are described by the one error.
+    const errorId = await error.evaluate((el) => el.parentElement?.id ?? "");
+    for (const field of [email, phone]) {
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(((await field.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(errorId);
+    }
+    await expectClean(page, `${exampleItemRoute} with the question form showing its error`);
   });
 
   test("the block showcase has no option filters, because its pieces have no amounts", async ({ page }) => {

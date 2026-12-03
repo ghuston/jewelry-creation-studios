@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import bookingFile from "../content/booking.json" with { type: "json" };
 import { exampleBooking } from "./example.ts";
-import { CALENDAR_OFF_MESSAGE, PAID_NEEDS_PAYMENTS_MESSAGE } from "./schema.ts";
+import { CALENDAR_OFF_MESSAGE, CART_NEEDS_PAYMENTS_MESSAGE, PAID_NEEDS_PAYMENTS_MESSAGE } from "./schema.ts";
 import type { BookingSettings } from "./schema.ts";
 import { findService, liveServices, validateBooking } from "./validate.ts";
 
@@ -226,4 +226,24 @@ test("a service may name what it counts; a bad unit is explained", () => {
   assert.ok(has(problems(edit((d) => (d["services"][1]["unit"] = 5))), '"unit" must be text'));
   assert.ok(has(problems(edit((d) => (d["services"][1]["unitPlural"] = "rings"))), '"unitPlural" needs a "unit"'));
   assert.ok(has(problems(edit((d) => Object.assign(d["services"][1], { unit: "ring", unitPlural: "RINGS" }))), '"unitPlural" must be 2 to 20'));
+});
+
+test("cart: optional; when set, both names are live services, and taking bookings from it needs payments", () => {
+  const cart = { withStones: "workshop", withoutStones: "consultation" };
+  assert.deepEqual(problems(edit((d) => (d["cart"] = cart))), []);
+  assert.ok(bookingFile.cart, "the site books from the cart");
+  assert.ok(has(problems(edit((d) => (d["cart"] = "workshop"))), '"cart" must be {"withStones"'));
+  assert.ok(has(problems(edit((d) => (d["cart"] = { ...cart, extra: "x" }))), '"extra" is not a booking setting here'));
+  assert.ok(has(problems(edit((d) => (d["cart"] = { withStones: "workshop" }))), 'cart: "withoutStones" must be the id of a service'));
+  assert.ok(has(problems(edit((d) => (d["cart"] = { ...cart, withStones: "gone" }))), 'cart: "withStones" is "gone", but no service has that id'));
+  assert.ok(has(problems(edit((d) => {
+    d["cart"] = cart;
+    d["services"][1]["status"] = "archived";
+  })), "which is archived"));
+  const taking = edit((d) => {
+    d["cart"] = cart;
+    d["taking"] = true;
+  });
+  assert.ok(problems(taking, { calendarOn: true, paymentsOn: false }).includes(CART_NEEDS_PAYMENTS_MESSAGE));
+  assert.ok(!problems(taking, ON).includes(CART_NEEDS_PAYMENTS_MESSAGE));
 });

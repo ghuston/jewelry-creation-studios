@@ -8,7 +8,7 @@ import { providers } from "@/content/providers";
 import type { FormField, PublicForm } from "@/forms/schema";
 import { validateSubmission } from "@/forms/submission";
 import { track } from "@/tracking/track";
-import { errorFor, FieldView, Honeypot, labelFor, NoScriptNote, SubmitButton, type FieldIds } from "./form/controls";
+import { errorFor, FieldView, groupFor, Honeypot, labelFor, NoScriptNote, SubmitButton, type FieldIds } from "./form/controls";
 import { turnstileSiteKey, useTurnstile } from "./useTurnstile";
 
 /** A quote request's choices: the piece's slug, a choice per option group, and the number of people when the piece takes them. */
@@ -66,9 +66,12 @@ export function FormView({
 
   const idsFor = (field: FormField): FieldIds => ({ input: `${prefix}-${field.id}`, help: `${prefix}-${field.id}-help`, error: `${prefix}-${field.id}-error` });
 
-  function showFieldErrors(fields: string[]) {
+  // A "oneOf" group's fields are optional one by one, so they carry no "(optional)" mark; the group's error names what is missing.
+  const grouped = new Set((form.oneOf ?? []).flatMap((group) => group.fields));
+
+  function showFieldErrors(fields: string[], messages: Record<string, string> = {}) {
     const next: Errors = {};
-    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = errorFor(field);
+    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = messages[field.id] ?? errorFor(field);
     setErrors(next);
     const first = form.fields.find((field) => next[field.id]);
     if (!first) return;
@@ -109,7 +112,7 @@ export function FormView({
     setSendError(null);
     const result = validateSubmission(form, answers);
     if (!result.ok) {
-      showFieldErrors(result.fields);
+      showFieldErrors(result.fields, result.messages);
       if (result.fields.length === 0) setSendError("notVerified");
       return;
     }
@@ -177,10 +180,11 @@ export function FormView({
                 key={field.id}
                 field={field}
                 ids={idsFor(field)}
-                label={labelFor(field, true)}
+                label={labelFor(field, !grouped.has(field.id))}
                 error={errors[field.id]}
                 rich
                 emptyChoice={formWords.selectEmpty}
+                group={groupFor(form, field, errors, idsFor)}
                 chips={
                   field.display === "buttons"
                     ? {

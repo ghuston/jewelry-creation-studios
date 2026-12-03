@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
-import { CHECKOUT_PATH, FREE_SUMMARY_KEY, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
+import { CHECKOUT_PATH, FREE_SUMMARY_KEY, FREE_THANKS_PATH, GIFT_FIELD, RELEASE_PATH, RESUME_KEY, type CheckoutAnswer, type CheckoutRequest, type ReleaseRequest } from "@/booking/api";
 import { customUnit } from "@/booking/unit";
 import { findService } from "@/booking/validate";
 import { formatLocal } from "@/booking/zone";
@@ -18,10 +18,11 @@ import { track } from "@/tracking/track";
 import { BookingSummary, type SummaryData } from "./booking/BookingSummary";
 import { GiftCodeSlot, giftSplit } from "@/components/hl/booking/gift-code-slot";
 import type { AppliedGift, GiftProblem } from "./booking/gift-code-types";
+import { CartBookingFlow } from "./booking/CartBookingFlow";
 import { PartyStepper } from "./booking/PartyStepper";
 import { ServiceCards } from "./booking/ServiceCards";
 import { SessionPicker } from "./booking/SessionPicker";
-import { errorFor, FieldView, Honeypot, labelFor, SubmitButton, type FieldIds } from "./form/controls";
+import { errorFor, FieldView, groupFor, Honeypot, labelFor, SubmitButton, type FieldIds } from "./form/controls";
 import { TextLink } from "./TextLink";
 import { turnstileSiteKey, useTurnstile } from "./useTurnstile";
 
@@ -55,7 +56,7 @@ async function pieceName(slug: string): Promise<string | null> {
  * saving its choices in sessionStorage; coming back with `?checkout=cancelled` restores them and releases the held times. A free
  * one goes straight to the thank-you page. No `action`, `method="post"`, so without JavaScript nothing is sent.
  */
-export function BookingFlow({ view, service: startService }: BookingFlowProps) {
+function ServiceBookingFlow({ view, service: startService }: BookingFlowProps) {
   const { settings, currency, timeZone, form, giftCardLine, contact, payName } = view;
   const services = settings.services;
   const prefix = useId();
@@ -211,9 +212,9 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
 
   const idsFor = (field: FormField): FieldIds => ({ input: `${prefix}-${field.id}`, help: `${prefix}-${field.id}-help`, error: `${prefix}-${field.id}-error` });
 
-  function showFieldErrors(fields: readonly string[]) {
+  function showFieldErrors(fields: readonly string[], messages: Record<string, string> = {}) {
     const next: Record<string, string> = {};
-    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = errorFor(field);
+    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = messages[field.id] ?? errorFor(field);
     setErrors(next);
     const first = form.fields.find((field) => next[field.id]);
     if (first) document.getElementById(idsFor(first).input)?.focus();
@@ -250,7 +251,7 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
     }
     const result = validateSubmission(form, answers);
     if (!result.ok) {
-      showFieldErrors(result.fields);
+      showFieldErrors(result.fields, result.messages);
       if (result.fields.length === 0) setSendError("verification");
       return;
     }
@@ -285,7 +286,7 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
     if (body.ok && body.kind === "checkout") {
       // Stripe's hosted page is the only place the visitor is sent; anything else in the answer is not trusted.
       if (!body.url.startsWith("https://")) return fail("unavailable");
-      saveResume(browserStorage("session"), RESUME_KEY, { service: service.id, party, starts, answers, sessionId: body.sessionId, releaseToken: body.releaseToken ?? null, item: item?.slug ?? null });
+      saveResume(browserStorage("session"), RESUME_KEY, { service: service.id, party, starts, answers, sessionId: body.sessionId, releaseToken: body.releaseToken ?? null, item: item?.slug ?? null, cart: null, payChoice: null, payNow: null });
       track("begin_checkout", { value: body.dueNow, currency: body.currency.toUpperCase() });
       window.location.assign(body.url);
       return;
@@ -293,11 +294,11 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
     if (body.ok) {
       clearResume(browserStorage("session"), RESUME_KEY);
       try {
-        window.sessionStorage.setItem(FREE_SUMMARY_KEY, JSON.stringify(body.summary));
+        window.sessionStorage.setItem(FREE_SUMMARY_KEY, JSON.stringify({ ...body.summary, emailed: body.emailed }));
       } catch {
         // The thank-you page then says the booking is confirmed without its details.
       }
-      router.push("/booking/thanks?booked=1");
+      router.push(FREE_THANKS_PATH);
       return;
     }
     switch (body.error) {
@@ -412,7 +413,7 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
           <form ref={formRef} method="post" noValidate onSubmit={submit} onFocus={startTurnstile} className="space-y-6 border-t border-hairline pt-8">
             <h3 ref={detailsHeading} tabIndex={-1} className="font-ui text-item font-bold focus:outline-none">{words.detailsHeading}</h3>
             {form.fields.map((field) => (
-              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" />
+              <FieldView key={field.id} field={field} ids={idsFor(field)} label={labelFor(field, false)} error={errors[field.id]} rich={false} emptyChoice="" group={groupFor(form, field, errors, idsFor)} />
             ))}
             <Honeypot id={`${prefix}-fax`} />
             {giftOn ? (
@@ -460,4 +461,13 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * The flow the booking block shows: from the cart when the site's booking settings name its two services (this site), else
+ * the service cards, each with its own price (the template's).
+ */
+export function BookingFlow(props: BookingFlowProps) {
+  const { cart } = props.view.settings;
+  return cart ? <CartBookingFlow {...props} cart={cart} /> : <ServiceBookingFlow {...props} />;
 }

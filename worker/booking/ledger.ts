@@ -2,6 +2,7 @@ import { capitalised, countText } from "../../src/booking/unit.ts";
 import { formatLocalZoned } from "../../src/booking/zone.ts";
 import type { Delivery } from "../forms.ts";
 import { formatMoney } from "../payments/money.ts";
+import { cartFigures } from "./cart-lines.ts";
 import type { BookingDeps } from "./deps.ts";
 import { cardMinor, laterMinor, type Booking } from "./metadata.ts";
 
@@ -36,6 +37,23 @@ export const LEDGER_HEADERS = [
   "Paid by certificate",
 ] as const;
 
+/**
+ * A booking made from the cart adds these nine columns (U to AC) after "Paid by card" and "Paid by certificate", which a cart row
+ * always has. The Bookings tab's header row is this list, in this order; the Apps Script writes whatever it is sent.
+ */
+export const CART_LEDGER_HEADERS = [
+  ...LEDGER_HEADERS,
+  "Rings",
+  "Materials",
+  "Workshop fees",
+  "Sales tax",
+  "Total",
+  "Paid now",
+  "Gift codes used",
+  "Balance",
+  "Balance due by",
+] as const;
+
 const REFERENCE_COLUMN = 9;
 const PIPELINE_MESSAGE_MAX = 5000;
 
@@ -62,17 +80,23 @@ export function ledgerRow(deps: BookingDeps, booking: Booking, reference: string
     status,
     booking.answers.map((answer) => `${answer.label}: ${answer.text}`).join("\n"),
   ];
-  if (!deps.config.giftCardRedemption && !booking.gift) return row;
-  return [...row, formatMoney(cardMinor(booking), booking.currency), booking.gift ? `${formatMoney(booking.gift.appliedMinor, booking.currency)} (${booking.gift.code})` : ""];
+  const figures = cartFigures(booking);
+  if (!figures && !deps.config.giftCardRedemption && !booking.gift) return row;
+  const byCard = formatMoney(cardMinor(booking), booking.currency);
+  // Blank, never "$0.00", when no certificate paid.
+  const byCertificate = booking.gift ? `${formatMoney(booking.gift.appliedMinor, booking.currency)} (${booking.gift.code})` : "";
+  if (!figures) return [...row, byCard, byCertificate];
+  return [...row, byCard, byCertificate, figures.rings.join("\n"), figures.materials, figures.fees, figures.tax, figures.total, figures.paidNow, booking.gift?.code ?? "", figures.balance, figures.dueBySheet];
 }
 
 /** The row cell by cell, for the owner's email when it could not be saved. Empty cells are left out. */
 export function ledgerCells(row: string[], payName = "Stripe"): { label: string; value: string }[] {
-  return row.flatMap((value, index) => (value === "" ? [] : [{ label: (LEDGER_HEADERS[index] ?? `Column ${index + 1}`).replace("Stripe", payName), value }]));
+  return row.flatMap((value, index) => (value === "" ? [] : [{ label: (CART_LEDGER_HEADERS[index] ?? `Column ${index + 1}`).replace("Stripe", payName), value }]));
 }
 
 function delivery(deps: BookingDeps, booking: Booking, reference: string, bookedAtIso: string, status: LedgerStatus): Delivery {
   const tz = deps.config.timeZone;
+  const figures = cartFigures(booking);
   const message = [
     "Booking",
     `Reference: ${booking.reference}`,
@@ -83,6 +107,18 @@ function delivery(deps: BookingDeps, booking: Booking, reference: string, booked
     `Paid: ${formatMoney(paidMinor(booking), booking.currency)}`,
     `Due later: ${formatMoney(laterMinor(booking), booking.currency)}`,
     ...(booking.gift ? [`Paid by gift certificate: ${formatMoney(booking.gift.appliedMinor, booking.currency)} (${booking.gift.code})`, `Paid by card: ${formatMoney(cardMinor(booking), booking.currency)}`] : []),
+    ...(figures
+      ? [
+          "Rings:",
+          ...figures.rings,
+          `Materials: ${figures.materials}`,
+          `Workshop fees: ${figures.fees}`,
+          `Sales tax: ${figures.tax}`,
+          `Total: ${figures.total}`,
+          `Paid now: ${figures.paidNow}`,
+          `Balance: ${figures.balance}${figures.balanceMinor > 0 ? ` due by ${figures.dueByFull}` : ""}`,
+        ]
+      : []),
     ...(booking.item ? [`Catalog item: ${booking.item.name}`] : []),
     ...booking.answers.map((answer) => `${answer.label}: ${answer.text}`),
     `Status: ${status}`,

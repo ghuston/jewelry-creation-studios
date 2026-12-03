@@ -124,8 +124,8 @@ export function quoteLines(data: CatalogData, value: QuoteValue, siteUrl: string
   ];
 }
 
-/** The visitor's price email: fixed words, the owner's reply words and the Worker's own figures. No visitor input. */
-function estimateEmail(config: WorkerConfig, def: FormDefinition, data: CatalogData, value: QuoteValue, mode: Mode, visitor: string) {
+/** The visitor's copy of their question: fixed words, the owner's reply words and the Worker's own figures. No visitor input. */
+function copyEmail(config: WorkerConfig, def: FormDefinition, data: CatalogData, value: QuoteValue, mode: Mode, visitor: string) {
   const text = [
     catalogWords.email.intro,
     quoteLines(data, value, config.editor.siteUrl).join("\n"),
@@ -166,16 +166,18 @@ export function quoteSpec(config: WorkerConfig, def: FormDefinition, data: Catal
       const who = nameOf(def, value.answers) || emailOf(def, value.answers);
       const pieceName = data.items[value.slug]?.name ?? value.slug;
       return {
-        ...formNotificationEmail(config, def, value.answers, mode, receivedAt, status, attribution, { lead: lines(value), subject: `New quote request: ${pieceName} from ${who}` }),
+        ...formNotificationEmail(config, def, value.answers, mode, receivedAt, status, attribution, { lead: lines(value), subject: formWords.questionSubject(pieceName, who) }),
         replyTo: emailOf(def, value.answers),
       };
     },
     async finish({ env, siteEmail }, value, mode, submissionId) {
       const visitor = emailOf(def, value.answers);
-      const email = estimateEmail(config, def, data, value, mode, visitor);
+      // A question left with a phone number only has no one to email; Christian calls instead.
+      if (visitor === "") return { ok: true };
+      const email = copyEmail(config, def, data, value, mode, visitor);
       const to = mode === "production" ? visitor : siteEmail;
-      const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.replyFromName} <${config.fromEmail ?? siteEmail}>`, to, replyTo: siteEmail, headers: REPLY_HEADERS, ...email }, `${submissionId}-estimate`, "estimate");
-      if (!sent) log("estimate_email_failed");
+      const sent = await sendEmail(env.RESEND_API_KEY, { from: `${config.replyFromName} <${config.fromEmail ?? siteEmail}>`, to, replyTo: siteEmail, headers: REPLY_HEADERS, ...email }, `${submissionId}-copy`, "copy");
+      if (!sent) log("copy_email_failed");
       return sent ? { ok: true } : { ok: true, delivered: false };
     },
   };
