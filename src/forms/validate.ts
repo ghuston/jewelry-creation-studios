@@ -153,7 +153,7 @@ function fieldProblems(field: unknown, n: number, file: string, out: string[]): 
 function oneOfProblems(oneOf: unknown, fields: unknown[], file: string, out: string[]): Set<string> {
   const listed = new Set<string>();
   if (!Array.isArray(oneOf)) {
-    out.push(`${file}: "oneOf" must be a list of groups, each with "fields" and "error".`);
+    out.push(`${file}: "oneOf" must be a list of groups, each with "fields" and "error" (and optionally "hint").`);
     return listed;
   }
   const byId = new Map<string, Record<string, unknown>>();
@@ -162,7 +162,8 @@ function oneOfProblems(oneOf: unknown, fields: unknown[], file: string, out: str
     const where = `${file}: oneOf group ${index + 1}`;
     const say = (message: string) => out.push(`${where}: ${message}`);
     if (!isRecord(group)) return say('must be an object with "fields" and "error".');
-    for (const key of Object.keys(group)) if (key !== "fields" && key !== "error") say(`"${key}" is not a oneOf setting. It accepts: fields, error.`);
+    for (const key of Object.keys(group)) if (key !== "fields" && key !== "error" && key !== "hint") say(`"${key}" is not a oneOf setting. It accepts: fields, error, hint.`);
+    if (group["hint"] !== undefined) checkText(group["hint"], 1, LIMITS.helpMax, say, '"hint"');
     if (group["error"] === undefined) say('"error" is missing.');
     else checkText(group["error"], 1, LIMITS.errorMax, say, '"error"');
     const ids = group["fields"];

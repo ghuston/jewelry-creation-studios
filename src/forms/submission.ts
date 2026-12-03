@@ -21,7 +21,8 @@ function oneOfFromFile(raw: unknown): OneOfGroup[] {
   if (!Array.isArray(raw)) return [];
   return raw.map((group) => {
     const record = group as Record<string, unknown>;
-    return { fields: [...(record["fields"] as string[])], error: record["error"] as string };
+    const hint = record["hint"];
+    return { fields: [...(record["fields"] as string[])], error: record["error"] as string, ...(typeof hint === "string" ? { hint } : {}) };
   });
 }
 
@@ -77,7 +78,7 @@ export function publicForm(def: FormDefinition): PublicForm {
     fields: def.fields.map((field) => ({ ...field, ...(field.options !== undefined ? { options: [...field.options] } : {}) })),
     button: def.button,
     thanks: def.thanks,
-    ...(def.oneOf !== undefined ? { oneOf: def.oneOf.map((group) => ({ fields: [...group.fields], error: group.error })) } : {}),
+    ...(def.oneOf !== undefined ? { oneOf: def.oneOf.map((group) => ({ fields: [...group.fields], error: group.error, ...(group.hint !== undefined ? { hint: group.hint } : {}) })) } : {}),
     delivers: def.download !== undefined,
   };
 }

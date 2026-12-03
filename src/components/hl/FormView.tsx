@@ -8,7 +8,7 @@ import { providers } from "@/content/providers";
 import type { FormField, PublicForm } from "@/forms/schema";
 import { validateSubmission } from "@/forms/submission";
 import { track } from "@/tracking/track";
-import { errorFor, FieldView, Honeypot, labelFor, NoScriptNote, SubmitButton, type FieldIds } from "./form/controls";
+import { errorFor, FieldView, groupFor, Honeypot, labelFor, NoScriptNote, SubmitButton, type FieldIds } from "./form/controls";
 import { turnstileSiteKey, useTurnstile } from "./useTurnstile";
 
 /** A quote request's choices: the piece's slug, a choice per option group, and the number of people when the piece takes them. */
@@ -184,6 +184,7 @@ export function FormView({
                 error={errors[field.id]}
                 rich
                 emptyChoice={formWords.selectEmpty}
+                group={groupFor(form, field, errors, idsFor)}
                 chips={
                   field.display === "buttons"
                     ? {

@@ -75,8 +75,8 @@ export type FormDownload = { href: string; title: string };
 /** The owner's words in the visitor's copy email. Only the quote form (id `quote`) may have it. */
 export type FormReply = { subject: string; next: string };
 
-/** At least one of these optional fields must be answered (for example email or phone); `error` is shown on the first of them. */
-export type OneOfGroup = { fields: string[]; error: string };
+/** At least one of these optional fields must be answered (for example email or phone); `error` is shown on the first of them, and `hint` (when set) is a line shown before the first of them. */
+export type OneOfGroup = { fields: string[]; error: string; hint?: string };
 
 export type FormDefinition = {
   name: string;

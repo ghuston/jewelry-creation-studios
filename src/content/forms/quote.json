@@ -7,7 +7,7 @@
     { "id": "phone", "type": "phone", "label": "Phone", "required": false },
     { "id": "message", "type": "long-text", "label": "Your question", "max": 2000, "required": true, "error": "Please add your question." }
   ],
-  "oneOf": [{ "fields": ["email", "phone"], "error": "Please add an email or a phone number so Christian can reply." }],
+  "oneOf": [{ "fields": ["email", "phone"], "error": "Please add an email or a phone number so Christian can reply.", "hint": "Add an email or a phone number so Christian can reply." }],
   "button": "Send my question",
   "thanks": "Thanks. Christian will get back to you soon.",
   "reply": {

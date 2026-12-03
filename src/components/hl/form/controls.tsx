@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Text } from "@/components/ui/Text";
 import { honeypot } from "@/content/contact-fields";
 import { formWords } from "@/content/forms";
-import type { FormField } from "@/forms/schema";
+import type { FormField, OneOfGroup } from "@/forms/schema";
 
 /**
  * The form primitives both the contact form and the `form` block draw from: labels, controls, the error line, the chip
@@ -120,6 +120,33 @@ function ChipRow({
   );
 }
 
+/** What a field of an "email or phone" group needs to know about its group (see `groupFor`). */
+export type FieldGroup = {
+  /** The group's instruction line, which every field of the group is described by. */
+  hintId: string;
+  /** The instruction itself, on the group's first field only (it is shown once, before that field). */
+  hint: string | null;
+  /** The error line on the group's first field, which every field of a failed group is described by. */
+  errorId: string;
+  /** The group failed: none of its fields was answered. */
+  failed: boolean;
+};
+
+/** The group a field belongs to, or undefined. A group has failed when its first field shows the group's own error. */
+export function groupFor(
+  form: { fields: readonly FormField[]; oneOf?: readonly OneOfGroup[] },
+  field: FormField,
+  errors: Record<string, string | undefined>,
+  idsFor: (field: FormField) => FieldIds,
+): FieldGroup | undefined {
+  const group = (form.oneOf ?? []).find((candidate) => candidate.fields.includes(field.id));
+  const firstId = group?.fields[0];
+  const first = form.fields.find((candidate) => candidate.id === firstId);
+  if (!group || !first || group.hint === undefined) return undefined;
+  const firstIds = idsFor(first);
+  return { hintId: `${firstIds.input}-group-hint`, hint: first.id === field.id ? group.hint : null, errorId: firstIds.error, failed: errors[first.id] === group.error };
+}
+
 export type FieldViewProps = {
   field: FormField;
   ids: FieldIds;
@@ -135,12 +162,32 @@ export type FieldViewProps = {
   emptyChoice: string;
   /** Choices and state of a `buttons` dropdown. */
   chips?: { options: readonly Choice[]; selected: string; onSelect: (value: string) => void };
+  /** Set on a field of an "email or phone" group that has an instruction line. */
+  group?: FieldGroup;
 };
 
-/** One field of a form: its label, control, help and error line, from the field's own settings. */
-export function FieldView({ field, ids, label, error, rich, placeholder, oneLine, emptyChoice, chips }: FieldViewProps) {
-  const described = [field.help ? ids.help : undefined, error ? ids.error : undefined].filter(Boolean).join(" ") || undefined;
-  const invalid = error ? ("true" as const) : undefined;
+/** One field of a form: its label, control, help and error line, from the field's own settings. A group's instruction line comes before its first field. */
+export function FieldView(props: FieldViewProps) {
+  const { group } = props;
+  if (!group) return <FieldBody {...props} />;
+  return (
+    <div>
+      {group.hint !== null ? (
+        <p id={group.hintId} className="mb-3 text-small text-ink-2">
+          {group.hint}
+        </p>
+      ) : null}
+      <FieldBody {...props} />
+    </div>
+  );
+}
+
+function FieldBody({ field, ids, label, error, rich, placeholder, oneLine, emptyChoice, chips, group }: FieldViewProps) {
+  // Every field of a group is described by its instruction, and every field of a failed group is invalid and described by the one error.
+  const groupFailed = group?.failed === true && !error;
+  const described =
+    [field.help ? ids.help : undefined, group ? group.hintId : undefined, error ? ids.error : undefined, groupFailed && group ? group.errorId : undefined].filter(Boolean).join(" ") || undefined;
+  const invalid = error || groupFailed ? ("true" as const) : undefined;
   const required = field.required ? ({ required: true, "aria-required": "true" } as const) : {};
   const help = field.help ? <Help id={ids.help} text={field.help} rich={rich} /> : null;
   const line = canFail(field) ? <ErrorLine id={ids.error} message={error} /> : null;

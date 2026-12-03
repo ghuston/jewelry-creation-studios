@@ -430,6 +430,13 @@ describe("oneOf: at least one of several optional fields", () => {
     has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK, extra: 1 }] })), '"extra" is not a oneOf setting');
     has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: "x".repeat(121) }] })), "121 characters");
   });
+  test("a group may carry a hint, which is text and reaches the browser's copy of the form", () => {
+    const hinted = askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK, hint: "Add an email or a phone number." }] });
+    assert.deepEqual(problems(hinted), []);
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK, hint: "" }] })), '"hint" is empty');
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK, hint: 5 }] })), '"hint" must be text');
+    assert.equal(publicForm(parseForm(hinted, settings, "quote") as FormDefinition).oneOf?.[0]?.hint, "Add an email or a phone number.");
+  });
   test("every listed field must exist and be optional, and a field is in one group only", () => {
     has(problems(askForm({ oneOf: [{ fields: ["email", "fax"], error: ASK }] })), 'no field "fax"');
     has(problems(askForm({ oneOf: [{ fields: ["email", "name"], error: ASK }] })), '"name" is required');

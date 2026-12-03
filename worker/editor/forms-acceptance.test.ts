@@ -319,3 +319,16 @@ test("a form with a oneOf group keeps it when another part changes, and a change
   const broken = await refused(ai, [{ op: "remove_item", form: "ask-us", pointer: "/fields", at: 3 }]);
   assert.match(broken, /no field "phone"/);
 });
+
+test("the change list shows an email-or-phone group, its instruction and an email that is optional because of it", async () => {
+  const withGroup = quote({
+    fields: [field("name", "short-text", "Your name", { purpose: "name" }), field("email", "email", "Email", { required: false }), field("phone", "phone", "Phone", { required: false })],
+    oneOf: [{ fields: ["email", "phone"], error: "Please add an email or a phone number." }],
+  });
+  const t = site({ "ask-us": withGroup }, { services: servicesWith("ask-us") });
+  const ai = aiApp(t);
+  const proposed = await propose(ai, "Add an instruction", [setForm("ask-us", "/oneOf", [{ fields: ["email", "phone"], error: "Please add an email or a phone number.", hint: "Add an email or a phone number." }])]);
+  assert.match(proposed.text, /Needed, was: at least one of "Email" and "Phone" must be answered \(error: "Please add an email or a phone number\."\)/);
+  assert.match(proposed.text, /Needed, now: at least one of "Email" and "Phone" must be answered \(error: "Please add an email or a phone number\.", instruction shown before the first: "Add an email or a phone number\."\)/);
+  assert.ok(proposed.text.includes('2. "Email": email, optional'), proposed.text);
+});
