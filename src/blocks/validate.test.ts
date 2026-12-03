@@ -46,6 +46,19 @@ describe("number field", () => {
   });
 });
 
+describe("number field with decimals", () => {
+  const fields: Fields = { carats: { kind: "number", label: "Carats", min: 0, max: 100, decimals: 3, required: false } };
+  it("takes up to the allowed decimals", () => {
+    for (const ok of [0, 1.01, 0.03, 12.345]) assert.deepEqual(run(fields, { carats: ok }), []);
+  });
+  it("refuses more decimals, negatives and values over the maximum", () => {
+    has(run(fields, { carats: 1.0001 }), "at most 3 decimals");
+    has(run(fields, { carats: -1 }), "at least 0");
+    has(run(fields, { carats: 101 }), "at most 100");
+    has(run(fields, { carats: Infinity }), "carats");
+  });
+});
+
 describe("audio field", () => {
   const fields: Fields = { url: { kind: "audio", label: "Episode" } };
   it("takes an allowed episode address", () => {

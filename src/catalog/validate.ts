@@ -10,9 +10,11 @@ import {
   FILTER_LABEL_MAX,
   FILTER_NAME_MAX,
   GROUP_NAME_MAX,
+  BUDGET_MAX,
   ID_RE,
   ITEM_WORD_MAX,
   MAX_CHOICES,
+  MAX_BUDGETS,
   MAX_FILTERS,
   MAX_FILTER_VALUES,
   MAX_GROUPS,
@@ -59,7 +61,7 @@ export function validateCatalogSettings(data: unknown): string[] {
   const where = CATALOG_SETTINGS_PATH;
   if (!isRecord(data)) return [`${where}: the file must be an object with "itemWord" and "filters".`];
   const out: string[] = [];
-  checkKeys(data, ["itemWord", "filters"], "a catalog", where, out);
+  checkKeys(data, ["itemWord", "filters", "budgets"], "a catalog", where, out);
 
   const word = data["itemWord"];
   if (word === undefined) out.push(`${where}: "itemWord" is missing.`);
@@ -96,6 +98,16 @@ export function validateCatalogSettings(data: unknown): string[] {
         checkText(value["label"], 1, FILTER_LABEL_MAX, `${at} "label"`, where, out);
       });
     });
+  }
+
+  const budgets = data["budgets"];
+  if (budgets !== undefined) {
+    if (!Array.isArray(budgets)) out.push(`${where}: "budgets" must be a list of whole amounts.`);
+    else {
+      if (budgets.length < 1 || budgets.length > MAX_BUDGETS) out.push(`${where}: "budgets" has ${budgets.length} amounts; it takes 1 to ${MAX_BUDGETS}.`);
+      if (budgets.some((b) => !isWhole(b, 1, BUDGET_MAX))) out.push(`${where}: every "budgets" amount must be a whole number from 1 to ${BUDGET_MAX}.`);
+      else if (budgets.some((b, i) => i > 0 && (b as number) <= (budgets[i - 1] as number))) out.push(`${where}: "budgets" must go in ascending order, each larger than the one before.`);
+    }
   }
   return out;
 }
@@ -243,6 +255,11 @@ export function validateCatalogLinks(input: { settings: CatalogSettings | null; 
     }
   }
   if (pricing === null) return out;
+  if (settings !== null) {
+    for (const filter of settings.filters) {
+      if (pricing.groups.some((g) => g.id === filter.id)) out.push(`${CATALOG_SETTINGS_PATH}: the filter id "${filter.id}" is also an option group id in ${PRICING_PATH}; a filter and an option group need different ids.`);
+    }
+  }
 
   for (const item of items) {
     if (item.data["perPerson"] === true && pricing.perPerson === null) out.push(`${itemFile(item.slug)}: "perPerson" is true, but ${PRICING_PATH} has no per-person fee.`);

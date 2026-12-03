@@ -33,7 +33,7 @@
     },
     {
       "id": "stones",
-      "name": "Stones",
+      "name": "Stone type",
       "choices": [
         {
           "id": "lab-grown-diamonds",

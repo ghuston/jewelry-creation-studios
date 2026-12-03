@@ -60,6 +60,7 @@ const catalogFields = {
   filters: { kind: "filter-values", label: "Filters", required: false, help: "For each filter, the values that fit this piece. Leave a filter out when it does not apply." },
   price: { kind: "price", label: "Price", help: 'A low and a high in whole currency units, or "ask" to show "Price on request".' },
   options: { kind: "option-groups", label: "Options", required: false, help: `Up to ${MAX_ITEM_OPTIONS} option groups from the pricing table that change this piece's estimate.` },
+  carats: { kind: "number", label: "Total carat weight", min: 0, max: 100, decimals: 3, required: false, help: "The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones." },
   perPerson: { kind: "boolean", label: "Per-person fee", required: false, help: "The pricing table's per-person fee applies to this piece." },
   order: { kind: "number", label: "Order", min: 0, max: 9999, help: "Lower numbers come first." },
 } as const satisfies Fields;

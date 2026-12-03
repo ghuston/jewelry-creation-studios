@@ -3090,6 +3090,15 @@
           "required": false
         },
         {
+          "name": "carats",
+          "kind": "number",
+          "label": "Total carat weight",
+          "help": "The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones.",
+          "required": false,
+          "min": 0,
+          "max": 100
+        },
+        {
           "name": "perPerson",
           "kind": "boolean",
           "label": "Per-person fee",
@@ -3125,7 +3134,7 @@
           "glaze": [
             "ash"
           ],
-          "size": [
+          "piece-size": [
             "small"
           ],
           "finish": [

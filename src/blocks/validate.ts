@@ -261,7 +261,11 @@ function checkField(field: Field, value: unknown, label: string, where: string, 
       return;
     }
     case "number": {
-      if (typeof value !== "number" || !Number.isInteger(value)) return say("must be a whole number.");
+      const places = field.decimals ?? 0;
+      const scale = 10 ** places;
+      if (typeof value !== "number" || !Number.isFinite(value) || Math.round(value * scale) / scale !== value) {
+        return say(places === 0 ? "must be a whole number." : `must be a number with at most ${places} decimals.`);
+      }
       if (value < field.min) say(`is ${value}; it needs to be at least ${field.min}.`);
       else if (value > field.max) say(`is ${value}; it takes at most ${field.max}.`);
       return;

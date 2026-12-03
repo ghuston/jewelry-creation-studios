@@ -27,11 +27,8 @@
     "good-for": [
       "wedding-bands"
     ],
-    "stones": [
+    "stone-count": [
       "a-few-accents"
-    ],
-    "price-range": [
-      "over-2000"
     ]
   },
   "price": {
@@ -42,5 +39,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.13,
   "order": 1690
 }

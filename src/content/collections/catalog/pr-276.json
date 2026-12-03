@@ -31,11 +31,8 @@
     "good-for": [
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "a-few-accents"
-    ],
-    "price-range": [
-      "750-to-1250"
     ]
   },
   "price": {
@@ -46,5 +43,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.15,
   "order": 2030
 }

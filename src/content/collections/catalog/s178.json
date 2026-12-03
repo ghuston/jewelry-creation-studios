@@ -23,11 +23,8 @@
     "good-for": [
       "stacking"
     ],
-    "stones": [
+    "stone-count": [
       "a-few-accents"
-    ],
-    "price-range": [
-      "under-750"
     ]
   },
   "price": {
@@ -38,5 +35,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.04,
   "order": 2860
 }

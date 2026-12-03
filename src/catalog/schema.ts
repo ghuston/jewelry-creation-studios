@@ -21,6 +21,8 @@ export const MAX_FILTER_VALUES = 24;
 export const FILTER_NAME_MAX = 30;
 export const FILTER_LABEL_MAX = 40;
 export const ITEM_WORD_MAX = 24;
+export const MAX_BUDGETS = 6;
+export const BUDGET_MAX = 1_000_000;
 export const ID_MAX = 40;
 
 /** Pricing table (R4). */
@@ -56,7 +58,7 @@ export const CATALOG_BLOCK = "catalog";
 export const CATALOG_FORBIDDEN_PATHS = ["/", "/blog", "/contact"] as const;
 
 export type CatalogFilter = { id: string; name: string; values: { id: string; label: string }[] };
-export type CatalogSettings = { itemWord: { singular: string; plural: string }; filters: CatalogFilter[] };
+export type CatalogSettings = { itemWord: { singular: string; plural: string }; filters: CatalogFilter[]; /** Budget limits for the budget filter, ascending whole currency amounts. */ budgets?: number[] };
 
 export type Choice = { id: string; label: string } & ({ add: number } | { multiply: number });
 export type OptionGroup = { id: string; name: string; choices: Choice[] };
@@ -84,6 +86,8 @@ export type CatalogItem = {
   filters?: Record<string, string[]>;
   price: { low: number; high: number } | "ask";
   options?: string[];
+  /** Total carat weight of the stones (0 for none). */
+  carats?: number;
   perPerson?: boolean;
   order: number;
 };

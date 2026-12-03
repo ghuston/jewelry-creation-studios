@@ -32,11 +32,8 @@
       "wedding-bands",
       "stacking"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "750-to-1250"
     ]
   },
   "price": {
@@ -47,5 +44,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.17,
   "order": 3220
 }

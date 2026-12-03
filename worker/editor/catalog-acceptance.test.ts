@@ -19,7 +19,7 @@ const catalogSettings = {
   itemWord: { singular: "piece", plural: "pieces" },
   filters: [
     { id: "type", name: "Type", values: [{ id: "ring", label: "Ring" }, { id: "band", label: "Band" }, { id: "pendant", label: "Pendant" }] },
-    { id: "metal", name: "Metal", values: [{ id: "gold", label: "Gold" }, { id: "platinum", label: "Platinum" }] },
+    { id: "material", name: "Metal", values: [{ id: "gold", label: "Gold" }, { id: "platinum", label: "Platinum" }] },
   ],
 };
 
@@ -52,7 +52,7 @@ const piece = (name: string, order: number, extra: Record<string, unknown> = {})
   name,
   photos: [photo(name.toLowerCase().replace(/ /g, "-"))],
   description: `A ${name.toLowerCase()}, made to order.`,
-  filters: { type: ["ring"], metal: ["gold"] },
+  filters: { type: ["ring"], material: ["gold"] },
   price: { low: 1200, high: 1800 },
   options: ["metal"],
   order,
@@ -61,7 +61,7 @@ const piece = (name: string, order: number, extra: Record<string, unknown> = {})
 
 const pieces: Record<string, Record<string, unknown>> = {
   "oval-halo-ring": piece("Oval halo ring", 1),
-  "plain-band": piece("Plain band", 2, { price: { low: 400, high: 600 }, filters: { type: ["band"], metal: ["gold"] } }),
+  "plain-band": piece("Plain band", 2, { price: { low: 400, high: 600 }, filters: { type: ["band"], material: ["gold"] } }),
   "stacking-ring": piece("Stacking ring", 3, { price: { low: 1000, high: 1200 } }),
   "pearl-studs": piece("Pearl studs", 4, { price: { low: 250, high: 250 }, options: [], filters: { type: ["pendant"] } }),
 };
@@ -137,7 +137,7 @@ test('"Add this piece with the photo I just uploaded": the photo and its card ar
     name: "Emerald pendant",
     photos: [{ src: `upload:${id}`, alt: "A pendant with a green stone on a velvet tray" }],
     description: "A pendant with an emerald, set in gold.",
-    filters: { type: ["pendant"], metal: ["gold"] },
+    filters: { type: ["pendant"], material: ["gold"] },
     price: { low: 800, high: 1000 },
     options: ["metal"],
     order: 5,
@@ -171,7 +171,7 @@ test("an upload used as a piece's second photo gets its card committed too", asy
       { src: `upload:${second}`, alt: "The same pendant seen from the back" },
     ],
     description: "A pendant with an emerald, set in gold.",
-    filters: { type: ["pendant"], metal: ["gold"] },
+    filters: { type: ["pendant"], material: ["gold"] },
     price: { low: 800, high: 1000 },
     options: ["metal"],
     order: 6,
@@ -288,7 +288,7 @@ test('"Add a filter called Style with Vintage and Modern": ids are made from the
 
   const { files: committed } = await publishAndMerge(t, ai, proposalId(proposed));
   const settings = JSON.parse(committed["src/content/catalog.json"]) as typeof catalogSettings;
-  assert.deepEqual(settings.filters.map((filter) => filter.id), ["type", "metal", "style"]);
+  assert.deepEqual(settings.filters.map((filter) => filter.id), ["type", "material", "style"]);
   assert.deepEqual(settings.filters[2].values.map((value) => value.id), ["vintage", "modern"]);
   assert.deepEqual(settings.filters[0], catalogSettings.filters[0], "the other filters are untouched");
 });

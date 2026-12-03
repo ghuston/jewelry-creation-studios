@@ -44,7 +44,7 @@ const settings: CatalogSettings = {
       ],
     },
     {
-      id: "size",
+      id: "piece-size",
       name: "Size",
       values: [
         { id: "small", label: "Small" },
@@ -152,7 +152,7 @@ function build(): LoadedItem[] {
         filters: {
           type: [kind.filter],
           glaze: [glaze.id],
-          size: [SIZES[(n + k) % SIZES.length]],
+          "piece-size": [SIZES[(n + k) % SIZES.length]],
           finish: [FINISHES[n % FINISHES.length]],
           collection: [COLLECTIONS[(n + v) % COLLECTIONS.length]],
           made: [MADE[(n + k) % MADE.length]],

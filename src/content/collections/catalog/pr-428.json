@@ -32,11 +32,8 @@
       "engagement",
       "everyday"
     ],
-    "stones": [
+    "stone-count": [
       "lots-of-sparkle"
-    ],
-    "price-range": [
-      "over-2000"
     ]
   },
   "price": {
@@ -47,5 +44,6 @@
     "metal",
     "stones"
   ],
+  "carats": 0.38,
   "order": 2090
 }

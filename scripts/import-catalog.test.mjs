@@ -186,6 +186,35 @@ test("--write writes the items, exact prices, added values and photos, and the r
   }
 });
 
+test("a carats column is read as a number, trailing zeros dropped; a bad cell skips the row", async () => {
+  const t = setup(
+    [
+      "Oval ring,,A ring,1,live,1200,1800,,Rings,Ash,metal,2100,ring-1.jpg,A gold ring on a table,,1.010",
+      "Plain band,,A band,2,live,500,600,,Rings,Ash,,,ring-1.jpg,A band on a table,,0.000",
+      "No stones listed,,A ring,3,live,500,600,,Rings,Ash,,,ring-1.jpg,A ring on a table,,",
+      "Bad carats,,A ring,4,live,500,600,,Rings,Ash,,,ring-1.jpg,A ring on a table,,1.0001",
+    ],
+    { header: `${HEADER},Carats`, map: { ...mapping, carats: "Carats" } },
+  );
+  try {
+    const { code, text } = await run(t.argv("--write"));
+    assert.equal(code, 0);
+    assert.match(text, /Written: 3 pieces/);
+    assert.match(text, /line 5: bad-carats: .*carats/i);
+    const read = (slug) => JSON.parse(readFileSync(join(t.root, `src/content/collections/catalog/${slug}.json`), "utf8"));
+    assert.equal(read("oval-ring").carats, 1.01);
+    assert.equal(read("plain-band").carats, 0);
+    assert.equal("carats" in read("no-stones-listed"), false);
+  } finally {
+    rmSync(t.dir, { recursive: true, force: true });
+  }
+});
+
+test("mappingProblems checks the carats column", () => {
+  const headers = HEADER.split(",");
+  assert.match(mappingProblems({ ...mapping, carats: "Carats" }, headers, settings, pricing).join("\n"), /"carats" is the column "Carats"|"carats".*Carats/);
+});
+
 test("--update with blank exact-price cells deletes the old exact prices, and reports leftover photo files without deleting them", async () => {
   const t = setup(['Oval ring,oval-ring,A ring,1,live,1200,1800,,Rings,Ash,metal,2100,ring-1.jpg;ring-2.jpg,A gold ring on a table;A ring from above,']);
   try {
