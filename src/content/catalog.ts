@@ -1,8 +1,8 @@
 /**
- * The catalog's interface words: the estimate wording, the filter bar, the empty state, the quote builder and the lines of
- * the estimate email. Plain defaults in the owner's first-person voice, like src/content/blog.ts. Piece names, prices and
+ * The catalog's interface words: the price wording, the filter bar, the empty state, the quote builder and the lines of
+ * the price email. Plain defaults in the owner's first-person voice, like src/content/blog.ts. Piece names, prices and
  * filter labels live in the content files. A client wanting other wording edits this module. The email lines carry no
- * greeting and no visitor input: the Worker fills in the piece, choices and estimate from its own figures.
+ * greeting and no visitor input: the Worker fills in the piece, choices and price from its own figures.
  */
 export const catalogWords = {
   to: "to",
@@ -17,6 +17,8 @@ export const catalogWords = {
     total: "Total",
   },
   onRequest: "Price on request",
+  /** The line above the grid. `fee` is the one workshop fee every piece shares, already formatted ("$249"). */
+  materialsNote: (fee: string) => `Prices shown are for materials. The workshop fee (${fee} a ring) and sales tax are added at checkout.`,
   filter: "Filter",
   filters: "Filters",
   clearAll: "Clear all",
@@ -71,10 +73,10 @@ export const catalogWords = {
     changeSelection: "Change my selection",
   },
   email: {
-    intro: "Here is the estimate you asked for.",
+    intro: "Here is the price you asked for.",
     piece: "Piece:",
-    estimate: "Estimate:",
+    /** The line for a piece with no materials amounts: its base price, before materials, the workshop fee and tax are itemized. */
+    price: "Price:",
     link: "Link:",
-    disclaimer: "This is an estimate, not a firm price.",
   },
 } as const;

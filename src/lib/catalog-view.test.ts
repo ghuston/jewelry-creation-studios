@@ -3,21 +3,25 @@ import { describe, it } from "node:test";
 import { exampleCatalog } from "../catalog/example.ts";
 import { readFileSync } from "node:fs";
 import type { PricingTable } from "../catalog/schema.ts";
-import { cardPrice, factsOf, itemView, materialsRangeOf, pricingForItems, quietFacts } from "../components/hl/catalog-data.ts";
+import { cardPrice, factsOf, itemView, listPrice, materialsRangeOf, pricingForItems, quietFacts } from "../components/hl/catalog-data.ts";
 
 const { settings, pricing, items } = exampleCatalog;
 const first = items[0]!;
 
 describe("the catalog's card and item lines", () => {
-  it("a card shows the default range with the first choices and says whether it is an estimate", () => {
+  it("the item page shows the default range with the first choices", () => {
     const price = cardPrice(itemView(first), pricing);
-    assert.equal(price.isEstimate, true);
     assert.match(price.text, /^\$[\d,]+ to \$[\d,]+$|^\$[\d,]+$/);
   });
-  it("a piece whose price is left to ask about shows the on-request words and no estimate tag", () => {
+  it("a piece whose price is left to ask about shows the on-request words", () => {
     const ask = items.find((item) => item.data["price"] === "ask");
     assert.ok(ask);
-    assert.deepEqual(cardPrice(itemView(ask), pricing), { text: "Price on request", isEstimate: false });
+    assert.deepEqual(cardPrice(itemView(ask), pricing), { text: "Price on request" });
+    assert.equal(listPrice(itemView(ask), pricing), "Price on request");
+  });
+  it("a card shows the base range when the piece has no amounts", () => {
+    assert.equal(listPrice({ ...itemView(first), price: { low: 189, high: 1766 } }, pricing), "$189 to $1,766");
+    assert.equal(listPrice({ ...itemView(first), price: { low: 249, high: 249 } }, pricing), "$249");
   });
   it("facts follow the site's filter order and use labels, not ids", () => {
     const facts = factsOf(itemView(first), settings);
@@ -43,6 +47,9 @@ describe("the materials range of a piece", () => {
   it("is null for a piece with no amounts, so no $0 is shown", () => {
     assert.equal(materialsRangeOf(itemView(first), pricing), null);
     assert.equal(materialsRangeOf(piece("51591"), pricingForItems(real, [])), null);
+  });
+  it("a card shows the whole-dollar materials range of a piece with amounts", () => {
+    assert.equal(listPrice(piece("51591"), real), "$408 to $4,588");
   });
   it("carries the carats, or null", () => {
     assert.equal(piece("51591").carats, 1.01);

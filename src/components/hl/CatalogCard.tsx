@@ -1,9 +1,10 @@
 import Image from "next/image";
+import { encodeAmounts } from "@/blocks/catalog-browse";
 import { cardPathFor } from "@/catalog/schema";
 import type { CatalogSettings, PricingTable } from "@/catalog/schema";
 import { Text } from "@/components/ui/Text";
 import { catalogWords } from "@/content/catalog";
-import { cardPrice, quietFacts, type ItemView } from "./catalog-data";
+import { listPrice, quietFacts, type ItemView } from "./catalog-data";
 import { HlLink } from "./HlLink";
 
 const SIZES = {
@@ -34,17 +35,18 @@ type CardProps = {
 /**
  * One piece in the gallery. It is a list item the filter island shows and hides by its `data-` values (`data-f-<filter>`
  * holds the value ids, `data-order` its place), so nothing about a card is drawn again in the browser. The name is the
- * link and stretches over the whole card. Only the cover's card file loads (spec R8).
+ * link and stretches over the whole card. `data-amounts` and `data-carats` carry what the island sorts and filters by. Only the cover's card file loads (spec R8).
  */
 export function CatalogCard({ view, href, settings, pricing, variant, index, eager }: CardProps) {
   const cover = view.photos[0];
   const second = cover ? view.photos[1] : undefined;
-  const price = cardPrice(view, pricing);
+  const price = listPrice(view, pricing);
+  const amounts = Object.hasOwn(pricing.amounts ?? {}, view.slug) ? encodeAmounts(pricing.amounts?.[view.slug] ?? {}) : "";
   const filterData = Object.fromEntries(settings.filters.map((filter) => [`data-f-${filter.id}`, (view.filters[filter.id] ?? []).join(" ")]));
   const showcase = variant === "showcase";
   const facts = showcase ? quietFacts(view, settings, 2) : "";
   return (
-    <li data-card="" data-order={index} {...filterData} className="hl-card relative">
+    <li data-card="" data-order={index} data-amounts={amounts} data-carats={view.carats === null ? "" : String(view.carats)} {...filterData} className="hl-card relative">
       <div className={`hl-card-frame rounded-card${second ? " relative" : ""}`}>
         {cover ? (
           <Image
@@ -84,7 +86,7 @@ export function CatalogCard({ view, href, settings, pricing, variant, index, eag
       </h3>
       {facts ? <p className="mt-1 text-list text-ink-2">{facts}</p> : null}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-list text-ink-2">
-        <span>{price.text}</span>
+        <span data-price="">{price}</span>
         {view.draft ? <CatalogDraftTag /> : null}
       </p>
     </li>

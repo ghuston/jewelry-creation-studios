@@ -9,7 +9,7 @@ import type { ContentOf } from "@/blocks/schema";
 import type { quoteBuilderDefinition } from "./definition";
 
 /**
- * A panel to choose a piece, its options and see the estimate, then ask for a quote. A named piece is preselected;
+ * A panel to choose a piece, its options and see the price, then ask for a quote. A named piece is preselected;
  * without one the visitor picks from a list of every visible piece. The renderer leaves the block out while no piece is visible.
  */
 export function QuoteBuilderBlock({

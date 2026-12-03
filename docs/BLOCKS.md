@@ -219,7 +219,7 @@ The people on the team, in the order you choose.
 
 ### Catalog (`catalog`)
 
-The pieces in the catalog, in the order you choose. Each is a page under the catalog page, with a price estimate and a quote request.
+The pieces in the catalog, in the order you choose. Each is a page under the catalog page, with its price and a way to ask about it.
 
 - **File.** `src/content/collections/catalog/<slug>.json`. Lowercase words and digits joined by hyphens, 1 to 60 characters. It is the file name and, for a post, the address (/blog/<slug>).
 - **Status.** Every item has a status: draft (built only outside production), live, or archived (never shown, never deleted).
@@ -232,7 +232,7 @@ The pieces in the catalog, in the order you choose. Each is a page under the cat
 | `description` | Description | yes | up to 600 characters |
 | `filters` | Filters. For each filter, the values that fit this piece. Leave a filter out when it does not apply. | no | filter ids from src/content/catalog.json, each with 1 to 6 of that filter's value ids |
 | `price` | Price. A low and a high in whole currency units, or "ask" to show "Price on request". | yes | a low and a high in whole currency units (0 to 10,000,000, low not above high), or "ask" for price on request |
-| `options` | Options. Up to 4 option groups from the pricing table that change this piece's estimate. | no | up to 4 option group ids from src/content/pricing.json |
+| `options` | Options. Up to 4 option groups from the pricing table that change this piece's price. | no | up to 4 option group ids from src/content/pricing.json |
 | `carats` | Total carat weight. The total carat weight of the stones, up to 3 decimals. 0 for a design with no stones. | no | a number from 0 to 100, with up to 3 decimals |
 | `perPerson` | Per-person fee. The pricing table's per-person fee applies to this piece. | no | yes or no |
 | `order` | Order. Lower numbers come first. | yes | a whole number from 0 to 9999 |
@@ -1100,7 +1100,7 @@ The people from your Team collection, in the order you set there, with a photo, 
 
 ## Catalog (`catalog`)
 
-Every piece in your catalog as a card with its photo, name and price estimate, with filters, a count and a Show more button. A card with two or more photos shows its second photo when a mouse rests on it or the keyboard reaches it; that photo loads only then, and on a touch screen the card stays as it is. Each card opens the piece's own page, where the visitor swipes or steps through the photos, opens them larger, chooses options and asks for a quote. Without JavaScript every piece is listed. It is left out of the page while no piece is visible.
+Every piece in your catalog as a card with its photo, name and price, with filters, a count and a Show more button. A card with two or more photos shows its second photo when a mouse rests on it or the keyboard reaches it; that photo loads only then, and on a touch screen the card stays as it is. Each card opens the piece's own page, where the visitor swipes or steps through the photos, opens them larger, chooses options and asks for a quote. Without JavaScript every piece is listed. It is left out of the page while no piece is visible.
 
 **Where it can go:** anywhere, once.
 
@@ -1108,7 +1108,7 @@ Every piece in your catalog as a card with its photo, name and price estimate, w
 
 **Variants** (set with `variant`; the first is used when it is left out):
 
-- `grid` (default): Four cards across on wide screens and two on phones: a tall photo, the name and a price estimate.
+- `grid` (default): Four cards across on wide screens and two on phones: a tall photo, the name and its price.
 - `showcase`: Three larger cards across on wide screens and one on phones, with the name set larger and a quiet line of facts under it.
 
 **Fields** (inside `content`):
@@ -1131,11 +1131,11 @@ Every piece in your catalog as a card with its photo, name and price estimate, w
 
 ## Quote builder (`quote-builder`)
 
-A panel where the visitor picks a piece, chooses its options, sees the price estimate change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.
+A panel where the visitor picks a piece, chooses its options, sees the price change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.
 
 **Where it can go:** anywhere, once.
 
-**Needs JavaScript:** The options, the changing estimate and the quote form need JavaScript. Without it the panel shows the contact route.
+**Needs JavaScript:** The options, the changing price and the quote form need JavaScript. Without it the panel shows the contact route.
 
 **Variants** (set with `variant`; the first is used when it is left out):
 

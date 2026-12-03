@@ -1611,12 +1611,12 @@
     {
       "type": "catalog",
       "title": "Catalog",
-      "description": "Every piece in your catalog as a card with its photo, name and price estimate, with filters, a count and a Show more button. A card with two or more photos shows its second photo when a mouse rests on it or the keyboard reaches it; that photo loads only then, and on a touch screen the card stays as it is. Each card opens the piece's own page, where the visitor swipes or steps through the photos, opens them larger, chooses options and asks for a quote. Without JavaScript every piece is listed. It is left out of the page while no piece is visible.",
+      "description": "Every piece in your catalog as a card with its photo, name and price, with filters, a count and a Show more button. A card with two or more photos shows its second photo when a mouse rests on it or the keyboard reaches it; that photo loads only then, and on a touch screen the card stays as it is. Each card opens the piece's own page, where the visitor swipes or steps through the photos, opens them larger, chooses options and asks for a quote. Without JavaScript every piece is listed. It is left out of the page while no piece is visible.",
       "source": "library",
       "variants": [
         {
           "name": "grid",
-          "description": "Four cards across on wide screens and two on phones: a tall photo, the name and a price estimate.",
+          "description": "Four cards across on wide screens and two on phones: a tall photo, the name and its price.",
           "default": true
         },
         {
@@ -1662,7 +1662,7 @@
     {
       "type": "quote-builder",
       "title": "Quote builder",
-      "description": "A panel where the visitor picks a piece, chooses its options, sees the price estimate change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.",
+      "description": "A panel where the visitor picks a piece, chooses its options, sees the price change and asks for a quote. Name a piece to preselect it; otherwise the visitor chooses from every visible piece. It is left out of the page while no piece is visible.",
       "source": "library",
       "variants": [
         {
@@ -1688,7 +1688,7 @@
         "signature": null
       },
       "fixedAnchor": null,
-      "interactive": "The options, the changing estimate and the quote form need JavaScript. Without it the panel shows the contact route.",
+      "interactive": "The options, the changing price and the quote form need JavaScript. Without it the panel shows the contact route.",
       "fields": [
         {
           "name": "heading",
@@ -3032,7 +3032,7 @@
       "kind": "catalog",
       "title": "Catalog",
       "singular": "piece",
-      "description": "The pieces in the catalog, in the order you choose. Each is a page under the catalog page, with a price estimate and a quote request.",
+      "description": "The pieces in the catalog, in the order you choose. Each is a page under the catalog page, with its price and a way to ask about it.",
       "file": "src/content/collections/catalog/<slug>.json",
       "slug": "Lowercase words and digits joined by hyphens, 1 to 60 characters. It is the file name and, for a post, the address (/blog/<slug>).",
       "status": "Every item has a status: draft (built only outside production), live, or archived (never shown, never deleted).",
@@ -3086,7 +3086,7 @@
           "name": "options",
           "kind": "option-groups",
           "label": "Options",
-          "help": "Up to 4 option groups from the pricing table that change this piece's estimate.",
+          "help": "Up to 4 option groups from the pricing table that change this piece's price.",
           "required": false
         },
         {

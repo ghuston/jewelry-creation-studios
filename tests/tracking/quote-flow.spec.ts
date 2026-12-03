@@ -1,7 +1,8 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { exampleCatalog } from "../../src/catalog/example";
-import { formatRange, priceRange } from "../../src/catalog/price";
+import { formatWholeRange } from "../../src/catalog/final-price";
+import { priceRange } from "../../src/catalog/price";
 import { catalogWords } from "../../src/content/catalog";
 
 // The brief's acceptance walk (docs/superpowers/specs/2026-11-27-catalog-and-quotes-design.md): a visitor lands from an
@@ -9,7 +10,7 @@ import { catalogWords } from "../../src/content/catalog";
 // /api/forms/quote go to the real Worker code, run by tests/tracking/quote-worker-harness.mjs in its own Node process
 // (Node loads the Worker's TypeScript and JSON natively), with fakes for Turnstile, the Sheet's Apps Script and Resend,
 // and the site's assets serving the showcase's catalog data. The test then checks that the Sheet row, the owner email
-// and the visitor email carry the same Worker-computed estimate and the visit's source. Needs the fixture build
+// and the visitor email carry the same Worker-computed price and the visit's source. Needs the fixture build
 // (`TRACKING_FIXTURE=1 npm run build`), like every spec in this folder.
 
 const HARNESS_PORT = 4824;
@@ -67,7 +68,7 @@ async function viaWorker(route: Route, page: Page) {
   await route.fulfill({ status: answer.status, contentType: "application/json", body: answer.body });
 }
 
-test("filter, open a piece, choose, request: the Sheet, the owner and the visitor get the same Worker estimate and the source", async ({ page, context }) => {
+test("filter, open a piece, choose, request: the Sheet, the owner and the visitor get the same Worker price and the source", async ({ page, context }) => {
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const host = new URL(route.request().url()).host;
     if (host === "challenges.cloudflare.com") return route.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE_STUB });
@@ -100,9 +101,9 @@ test("filter, open a piece, choose, request: the Sheet, the owner and the visito
     "everyday-dinner-set-ash-glaze",
   );
   expect(shared.ok).toBe(true);
-  const estimate = shared.ok ? formatRange(shared.result, exampleCatalog.pricing.currency, catalogWords) : "";
-  // What the page shows is the shared function's figure (the live region reads "Estimate: <range>").
-  await expect(page.getByText(`${catalogWords.email.estimate} ${estimate}`, { exact: true }).first()).toBeVisible();
+  const price = shared.ok && shared.result.kind === "range" ? formatWholeRange(shared.result, exampleCatalog.pricing.currency) : "";
+  // What the page shows is the shared function's figure, in whole dollars (this piece has no materials amounts).
+  await expect(page.getByText(price, { exact: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: catalogWords.quote.requestQuote }).click();
   await page.getByLabel("Your name").fill("Ada Lovelace");
@@ -115,7 +116,7 @@ test("filter, open a piece, choose, request: the Sheet, the owner and the visito
   expect(Object.keys(posted).filter((key) => /price|range|estimate|total/i.test(key))).toEqual([]);
 
   const sent = (await (await fetch(`${HARNESS}/sent`)).json()) as Sent[];
-  const line = `${catalogWords.email.estimate} ${estimate}`;
+  const line = `${catalogWords.email.price} ${price}`;
   const sheet = sent.find((call) => call.url.startsWith("https://script.google.com/"));
   const emails = sent.filter((call) => call.url === "https://api.resend.com/emails").map((call) => call.json);
   const owner = emails.find((email) => [email["to"]].flat().includes("hello@example.test"));

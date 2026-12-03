@@ -1,6 +1,6 @@
 // A catalog item as the pieces of the page read it, and the lines every card and item page shows. Pure (no React), so the
 // server blocks, the client builder and the tests share it. The item was checked at build time (lib/site-content.ts).
-import { materialsRange } from "../../catalog/final-price.ts";
+import { formatWholeRange, materialsRange } from "../../catalog/final-price.ts";
 import { defaultRange, formatRange } from "../../catalog/price.ts";
 import type { CatalogSettings, PriceItem, PricingTable } from "../../catalog/schema.ts";
 import type { LoadedItem } from "../../collections/schema.ts";
@@ -53,9 +53,16 @@ export function materialsRangeOf(view: ItemView, pricing: PricingTable): { low: 
 }
 
 /** The price a card shows: the first choices and the smallest party, as "$2,100", "$1,200 to $1,800" or "Price on request". */
-export function cardPrice(view: ItemView, pricing: PricingTable): { text: string; isEstimate: boolean } {
+export function cardPrice(view: ItemView, pricing: PricingTable): { text: string } {
   const range = defaultRange(priceItemOf(view), pricing, view.slug);
-  return { text: formatRange(range, pricing.currency, rangeWords), isEstimate: range.kind === "range" };
+  return { text: formatRange(range, pricing.currency, rangeWords) };
+}
+
+/** The price on a gallery card: the materials range of a piece with its own amounts, else its base range, else "Price on request". */
+export function listPrice(view: ItemView, pricing: PricingTable): string {
+  const materials = materialsRangeOf(view, pricing);
+  if (materials) return formatWholeRange(materials, pricing.currency);
+  return view.price === "ask" ? catalogWords.onRequest : formatWholeRange(view.price, pricing.currency);
 }
 
 /** An item's filter values as names and labels, in the site's filter order, for the facts on its page. */

@@ -7,10 +7,10 @@
     { "id": "phone", "type": "phone", "label": "Phone", "required": false },
     { "id": "message", "type": "long-text", "label": "Anything else we should know?", "max": 2000, "required": false }
   ],
-  "button": "Send my estimate request",
+  "button": "Send my question",
   "thanks": "Thanks. We have your request and will reply soon.",
   "reply": {
-    "subject": "Your Jewelry Creation Studios estimate",
+    "subject": "Your Jewelry Creation Studios price",
     "next": "Ready to make it? Book your workshop at jewelrycreationstudios.com/book. Questions or a custom idea? Reply to this email or call (719) 322-4297."
   }
 }

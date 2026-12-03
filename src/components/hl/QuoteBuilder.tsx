@@ -35,7 +35,7 @@ const clamp = (n: number, min: number, max: number): number =>
 
 /**
  * The quote builder (spec R13): one chip per choice of each option group the piece uses, a stepper for the people when the
- * piece takes the per-person fee, and the estimate in large type, worked out in the browser with the same function the
+ * piece takes the per-person fee, and the price in large type, worked out in the browser with the same function the
  * Worker uses. "Request this quote" opens the quote form in place under a summary and moves focus to its heading. What is
  * sent is the selection only; the Worker works out the price again and ignores any figure from the browser.
  */
@@ -51,7 +51,7 @@ export function QuoteBuilder({
   const prefix = useId();
   const [slug, setSlug] = useState<string | null>(initialSlug);
   const [chosen, setChosen] = useState<Record<string, string>>({});
-  // The box starts at the smallest party, so the number the estimate uses is always on screen.
+  // The box starts at the smallest party, so the number the price uses is always on screen.
   const [peopleText, setPeopleText] = useState(() => {
     const first = items.find((candidate) => candidate.slug === initialSlug);
     return first !== undefined && first.perPerson && pricing.perPerson !== null

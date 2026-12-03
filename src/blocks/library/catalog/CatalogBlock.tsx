@@ -1,6 +1,7 @@
+import { formatMoney } from "@/catalog/price";
 import { itemPathFor } from "@/catalog/schema";
 import { CatalogCard } from "@/components/hl/CatalogCard";
-import { itemView } from "@/components/hl/catalog-data";
+import { itemView, type ItemView } from "@/components/hl/catalog-data";
 import { Container } from "@/components/hl/Container";
 import { TextLink } from "@/components/hl/TextLink";
 import { Text } from "@/components/ui/Text";
@@ -17,6 +18,13 @@ const COLUMNS = {
 /** How many cards are in the first row at the widest layout: their photos load at once. */
 const FIRST_ROW = { grid: 4, showcase: 3 } as const;
 
+/** The one workshop fee every piece shares (its base price), or null when the pieces differ or one has no price. */
+function sharedFee(prices: ItemView["price"][]): number | null {
+  const first = prices[0];
+  if (first === undefined || first === "ask") return null;
+  return prices.every((price) => price !== "ask" && price.low === first.low && price.high === first.low) ? first.low : null;
+}
+
 /**
  * Every visible piece as a card, drawn by the server in the owner's order, so without JavaScript the whole catalog lists
  * and every card links to its page. The filter island shows and hides these cards by their `data-` values; with JavaScript
@@ -29,6 +37,7 @@ export function CatalogBlock({ content, variant, anchor, headingId, catalog }: B
   const { settings, pricing, pagePath } = catalog;
   const gridId = `${headingId}-grid`;
   const moreId = `${headingId}-more`;
+  const fee = sharedFee(catalog.items.map((item) => itemView(item).price));
   return (
     <section id={anchor} aria-labelledby={headingId} className="scroll-mt-24">
       <Container>
@@ -40,6 +49,7 @@ export function CatalogBlock({ content, variant, anchor, headingId, catalog }: B
             <Text>{content.intro}</Text>
           </p>
         ) : null}
+        {fee !== null ? <p className="mt-4 max-w-intro text-small text-ink-2">{catalogWords.materialsNote(formatMoney(fee, pricing.currency))}</p> : null}
         <div className="mt-10">
           <CatalogFilters
             filters={settings.filters.map((filter) => ({ id: filter.id, name: filter.name, values: filter.values.map((value) => ({ id: value.id, label: value.label })) }))}
