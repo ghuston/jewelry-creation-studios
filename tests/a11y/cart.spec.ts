@@ -140,3 +140,19 @@ test("with rings in the cart, the header shows the cart link from 768px up and t
     }
   }
 });
+
+test("if the prices cannot be loaded the rings can still be removed, and Try again loads them", async ({ page }) => {
+  await seed(page, [GOLD, SILVER]);
+  let fail = true;
+  await page.route("**/catalog.json", (route) => (fail ? route.fulfill({ status: 500, body: "no" }) : route.continue()));
+  await page.goto("/cart", { waitUntil: "networkidle" });
+  await expect(page.getByText(cartWords.loadError)).toBeVisible();
+  await expect(ringHeadings(page)).toHaveCount(2);
+  await expectClean(page, "/cart (prices failed)");
+  await page.getByRole("button", { name: cartWords.removeName("d-32") }).click();
+  await expect(ringHeadings(page)).toHaveCount(1);
+  fail = false;
+  await page.getByRole("button", { name: cartWords.retry }).click();
+  await expect(page.locator("#cart-totals + dl")).toBeVisible();
+  await expect(page.getByText(cartWords.loadError)).toHaveCount(0);
+});

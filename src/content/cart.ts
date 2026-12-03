@@ -19,6 +19,7 @@ export const cartWords = {
   choose: { label: "Choose a design", href: "/designs" },
   loading: "Loading your cart.",
   loadError: "We could not load your cart. Please reload the page.",
+  retry: "Try again",
   ringSize: "Ring size",
   remove: "Remove",
   removeName: (name: string) => `Remove ${name}`,

@@ -61,6 +61,7 @@ export function CartView({ max }: { max: number }) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const fetching = useRef(false);
   const focusTarget = useRef<string | null | undefined>(undefined);
+  const [attempt, setAttempt] = useState(0);
   const needData = text !== undefined && rings.length > 0;
 
   useEffect(() => {
@@ -70,10 +71,14 @@ export function CartView({ max }: { max: number }) {
       .then((response) => (response.ok ? response.json() : null))
       .then((json: unknown) => {
         const data = parseCatalogData(json);
+        if (data === null) fetching.current = false;
         setLoaded(data === null ? { state: "failed" } : { state: "ready", data });
       })
-      .catch(() => setLoaded({ state: "failed" }));
-  }, [needData]);
+      .catch(() => {
+        fetching.current = false;
+        setLoaded({ state: "failed" });
+      });
+  }, [needData, attempt]);
 
   // After a removal the removed ring's button is gone, so focus goes to a ring's name or the page's heading.
   useEffect(() => {
@@ -86,6 +91,21 @@ export function CartView({ max }: { max: number }) {
       element.focus();
     }
   }, [rings]);
+
+  function remove(id: string) {
+    const storage = browserStorage();
+    const current = readCart(storage, max);
+    focusTarget.current = focusAfterRemoval(
+      current.map((ring) => ring.id),
+      id,
+    );
+    if (!writeCart(storage, removeRing(current, id))) focusTarget.current = undefined;
+  }
+
+  function retry() {
+    setLoaded({ state: "loading" });
+    setAttempt((n) => n + 1);
+  }
 
   if (text === undefined) return <CartFrame>{null}</CartFrame>;
   if (rings.length === 0) {
@@ -113,6 +133,26 @@ export function CartView({ max }: { max: number }) {
         <p role="alert" className="text-body">
           {cartWords.loadError}
         </p>
+        <button type="button" onClick={retry} className="mt-3 inline-flex min-h-11 items-center font-ui font-medium text-green underline underline-offset-quarter-em">
+          {cartWords.retry}
+        </button>
+        <ul className="mt-8 space-y-4">
+          {rings.map((ring) => (
+            <li key={ring.id} className="flex flex-wrap items-center justify-between gap-x-6 border-t border-hairline pt-4">
+              <h2 id={`cart-ring-${ring.id}`} tabIndex={-1} className="font-ui text-item font-semibold">
+                {ring.item}
+              </h2>
+              <button
+                type="button"
+                aria-label={cartWords.removeName(ring.item)}
+                onClick={() => remove(ring.id)}
+                className="inline-flex min-h-11 items-center font-ui font-medium text-green underline underline-offset-quarter-em"
+              >
+                {cartWords.remove}
+              </button>
+            </li>
+          ))}
+        </ul>
       </CartFrame>
     );
   }
@@ -121,16 +161,6 @@ export function CartView({ max }: { max: number }) {
   const totals = cartTotals(rings, data);
   const results = new Map(totals.lines.map((line) => [line.ring.id, line.result]));
   const currency = data.pricing.currency;
-
-  function remove(id: string) {
-    const storage = browserStorage();
-    const current = readCart(storage, max);
-    focusTarget.current = focusAfterRemoval(
-      current.map((ring) => ring.id),
-      id,
-    );
-    if (!writeCart(storage, removeRing(current, id))) focusTarget.current = undefined;
-  }
 
   function saveSize(id: string, value: string) {
     setDrafts((previous) => ({ ...previous, [id]: value }));

@@ -3,11 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { browserStorage } from "@/cart/browser";
 import { CART_EVENT, CART_KEY, readCart } from "@/cart/cart";
+import catalogSettings from "@/content/catalog.json";
 import { cartWords } from "@/content/cart";
 import { HlLink } from "@/components/hl/HlLink";
 
-// Only the length is read, so any count up to the most a cart can ever hold is fine here; the price code stays out of the header.
-const READ_MAX = 20;
+// The header counts what the cart page shows: the cap is the catalog's own (a tiny file; the price code stays out of the header).
+const READ_MAX = catalogSettings.cartMax;
 
 function subscribe(notify: () => void) {
   const onStorage = (event: StorageEvent) => {
