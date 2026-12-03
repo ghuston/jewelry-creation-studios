@@ -47,7 +47,6 @@ export const catalogWords = {
   askRoute: (singular: string) => `Ask about a custom ${singular}`,
   askRouteBody: "Don't see what you have in mind? Tell us about it and we'll reply with what's possible and what it would cost.",
   contactRoute: "Contact us",
-  quoteRoute: "Request a quote",
   backToCatalog: (plural: string) => `All ${plural}`,
   backToFiltered: "Back to your filtered view",
   draftTag: "Draft: not on your live site",
@@ -68,7 +67,7 @@ export const catalogWords = {
   /** Said after a filter value's number: "12 (12 pieces)". */
   facetCount: (n: number, singular: string, plural: string) => ` (${n} ${n === 1 ? singular : plural})`,
   quote: {
-    requestQuote: "Request this quote",
+    askLink: "Questions about this design? Ask Christian",
     yourSelection: "Your selection",
     choosePiece: (singular: string) => `${singular.charAt(0).toUpperCase()}${singular.slice(1)}`,
     /** The select's first option, the prompt. */
@@ -80,11 +79,11 @@ export const catalogWords = {
     increase: (label: string) => `More ${label}`,
     noScript: "To ask about a design, write to us from the contact page.",
     summaryPiece: "Piece",
-    formHeading: "Your details",
+    formHeading: "Ask Christian about this design",
     changeSelection: "Change my selection",
   },
   email: {
-    intro: "Here is the price you asked for.",
+    intro: "Thanks for your question. Christian will reply soon. Here is the design you asked about.",
     piece: "Piece:",
     /** The line for a piece with no materials amounts: its base price, before materials, the workshop fee and tax are itemized. */
     price: "Price:",

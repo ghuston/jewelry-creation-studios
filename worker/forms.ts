@@ -63,7 +63,7 @@ export interface SubmissionSpec<T> {
   /** Development mode only: logs and answers without saving or sending. */
   dryRun(value: T): SubmissionOk;
   delivery(value: T, mode: Mode, receivedAt: string, attribution: Attribution | null): Delivery;
-  notification(value: T, mode: Mode, receivedAt: string, status: SaveStatus, attribution: Attribution | null): { subject: string; text: string; replyTo: string };
+  notification(value: T, mode: Mode, receivedAt: string, status: SaveStatus, attribution: Attribution | null): { subject: string; text: string; replyTo?: string };
   /** After the owner has the answers: the visitor email, if the form sends one. */
   finish(ctx: FinishContext, value: T, mode: Mode, id: string): Promise<SubmissionOk>;
 }

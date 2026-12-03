@@ -32,7 +32,7 @@ const target = {
   page: { type: "string", description: 'A page path such as "/hours".' },
   item: { ...itemKey, description: 'An item as "<collection>/<slug>", such as "posts/new-inspection-service". Pointers may not reach /status (use set_item_status).' },
   settings: { ...settingsName, description: 'A settings file. In "brand" only /logo may be set this way (colors and fonts have their own operations).' },
-  form: { ...formId, description: 'A form by id. Pointers may reach /name, /fields, /button, /thanks and /download, never /status (use set_form_status).' },
+  form: { ...formId, description: 'A form by id. Pointers may reach /name, /fields, /oneOf, /button, /thanks and /download, never /status (use set_form_status).' },
 };
 const targeted = (properties: Record<string, unknown>) => ({
   type: "object",

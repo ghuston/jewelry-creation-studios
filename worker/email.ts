@@ -5,7 +5,8 @@ const RESEND = "https://api.resend.com/emails";
 export type OutgoingEmail = {
   from: string;
   to: string;
-  replyTo: string;
+  /** Left out when empty: a question sent with a phone number and no email has no one to reply to by email. */
+  replyTo?: string;
   subject: string;
   text: string;
   /** Only the automatic reply sends HTML: a fixed template where the one visitor value (first name) is escaped. */
@@ -24,7 +25,7 @@ export async function sendEmail(apiKey: string | undefined, email: OutgoingEmail
     log("email_config_missing", { kind });
     return false;
   }
-  const body = JSON.stringify({ from: email.from, to: [email.to], reply_to: email.replyTo, subject: email.subject, text: email.text, ...(email.html ? { html: email.html } : {}), ...(email.headers ? { headers: email.headers } : {}), ...(email.attachments ? { attachments: email.attachments } : {}) });
+  const body = JSON.stringify({ from: email.from, to: [email.to], ...(email.replyTo ? { reply_to: email.replyTo } : {}), subject: email.subject, text: email.text, ...(email.html ? { html: email.html } : {}), ...(email.headers ? { headers: email.headers } : {}), ...(email.attachments ? { attachments: email.attachments } : {}) });
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const response = await fetch(RESEND, {

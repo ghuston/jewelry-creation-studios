@@ -301,3 +301,21 @@ test("a restored form comes back without its sections, and undoing an add archiv
   assert.match(undo.text, /Form "Quote request" \(quote-request\):/);
   assert.match(undo.text, /Status: archive\./);
 });
+
+test("a form with a oneOf group keeps it when another part changes, and a change that breaks it is refused", async () => {
+  const withGroup = quote({
+    fields: [field("name", "short-text", "Your name", { purpose: "name" }), field("email", "email", "Email", { required: false }), field("phone", "phone", "Phone", { required: false })],
+    oneOf: [{ fields: ["email", "phone"], error: "Please add an email or a phone number." }],
+  });
+  const t = site({ "ask-us": withGroup }, { services: servicesWith("ask-us") });
+  const ai = aiApp(t);
+
+  const proposed = await propose(ai, "Change the button", [setForm("ask-us", "/button", "Send my question")]);
+  const files = await publishAndMerge(t, ai, proposalId(proposed));
+  const committed = JSON.parse(files["src/content/forms/ask-us.json"]) as { button: string; oneOf: unknown };
+  assert.equal(committed.button, "Send my question");
+  assert.deepEqual(committed.oneOf, [{ fields: ["email", "phone"], error: "Please add an email or a phone number." }]);
+
+  const broken = await refused(ai, [{ op: "remove_item", form: "ask-us", pointer: "/fields", at: 3 }]);
+  assert.match(broken, /no field "phone"/);
+});

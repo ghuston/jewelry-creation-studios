@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext, type Page, type Route } from "@playw
 import { exampleCatalog } from "../../src/catalog/example";
 
 // The catalog's three events with the fixture IDs (docs/TRACKING.md): view_item on a piece's page, quote_start on
-// "Request this quote", and lead (form_id quote) after the Worker confirms the quote form. Needs a build made with
+// the question link, and lead (form_id quote) after the Worker confirms the quote form. Needs a build made with
 // TRACKING_FIXTURE=1. The quote post is answered here, and every outside request is answered with an empty body, so
 // nothing leaves the machine. The page is the showcase's first example piece (/blocks exists outside production builds).
 
@@ -42,7 +42,7 @@ async function settle(page: Page) {
 const piece = exampleCatalog.items[0]!;
 const pieceName = piece.data["name"] as string;
 
-test("a piece's page fires view_item, Request this quote fires quote_start, and a confirmed quote fires lead with form_id quote", async ({ page, context }) => {
+test("a piece's page fires view_item, the question link fires quote_start, and a confirmed quote fires lead with form_id quote", async ({ page, context }) => {
   await stubOutside(context);
   const posted: Record<string, unknown>[] = [];
   await page.route("**/api/forms/quote", async (route) => {
@@ -54,13 +54,13 @@ test("a piece's page fires view_item, Request this quote fires quote_start, and 
   await expect.poll(async () => events(await calls(page))).toEqual(["page_view", "view_item"]);
   expect((await calls(page)).gtag).toContainEqual(["event", "view_item", { item_id: piece.slug, item_name: pieceName, page_location: expect.any(String), send_to: "G-TEST000000" }]);
 
-  await page.getByRole("button", { name: "Request this quote" }).click();
+  await page.getByRole("button", { name: "Questions about this design? Ask Christian" }).click();
   await expect.poll(async () => events(await calls(page))).toContain("quote_start");
   expect((await calls(page)).gtag).toContainEqual(["event", "quote_start", { item_id: piece.slug, page_location: expect.any(String), send_to: "G-TEST000000" }]);
 
   await page.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
   await page.getByLabel("Email", { exact: true }).fill("ada@example.org");
-  await page.getByRole("button", { name: "Send my quote request" }).click();
+  await page.getByRole("button", { name: "Send my question" }).click();
   await expect.poll(async () => events(await calls(page))).toContain("generate_lead");
   const c = await calls(page);
   expect(c.gtag).toContainEqual(["event", "generate_lead", { form_id: "quote", page_location: expect.any(String), send_to: "G-TEST000000" }]);

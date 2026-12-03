@@ -400,3 +400,73 @@ describe("the quote form's reply", () => {
     assert.equal("reply" in publicForm(def), false);
   });
 });
+
+describe("oneOf: at least one of several optional fields", () => {
+  const ASK = "Please add an email or a phone number so Christian can reply.";
+  const askForm = (over: Record<string, unknown> = {}) => ({
+    name: "Question about a design",
+    status: "live",
+    fields: [
+      { id: "name", type: "short-text", label: "Your name", purpose: "name", required: true },
+      { id: "email", type: "email", label: "Email", required: false },
+      { id: "phone", type: "phone", label: "Phone", required: false },
+      { id: "message", type: "long-text", label: "Your question", required: true },
+    ],
+    oneOf: [{ fields: ["email", "phone"], error: ASK }],
+    button: "Send my question",
+    thanks: "Thanks. Christian will get back to you soon.",
+    ...over,
+  });
+
+  test("a form with a oneOf group of optional email and phone passes the file check", () => assert.deepEqual(problems(askForm()), []));
+  test("an email field may be optional only when a oneOf group lists it", () => {
+    has(problems(askForm({ oneOf: undefined })), "always required");
+    assert.deepEqual(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK }] })), []);
+  });
+  test("the group's shape is checked", () => {
+    has(problems(askForm({ oneOf: "x" })), '"oneOf" must be a list');
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"] }] })), '"error" is missing');
+    has(problems(askForm({ oneOf: [{ fields: ["email"], error: ASK }] })), "at least 2 fields");
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK, extra: 1 }] })), '"extra" is not a oneOf setting');
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: "x".repeat(121) }] })), "121 characters");
+  });
+  test("every listed field must exist and be optional, and a field is in one group only", () => {
+    has(problems(askForm({ oneOf: [{ fields: ["email", "fax"], error: ASK }] })), 'no field "fax"');
+    has(problems(askForm({ oneOf: [{ fields: ["email", "name"], error: ASK }] })), '"name" is required');
+    has(problems(askForm({ oneOf: [{ fields: ["email", "phone"], error: ASK }, { fields: ["phone", "message"], error: ASK }] })), "already in another group");
+  });
+
+  const def = parseForm(askForm(), settings, "quote") as FormDefinition;
+  const base = { name: "Ada", email: "", phone: "", message: "Is it hand made?" };
+  test("parseForm keeps the group and makes the optional email optional; publicForm keeps it", () => {
+    assert.deepEqual(def.oneOf, [{ fields: ["email", "phone"], error: ASK }]);
+    assert.equal(def.fields[1]?.required, false);
+    assert.deepEqual(publicForm(def).oneOf, def.oneOf);
+  });
+  test("neither an email nor a phone is refused, with the group's error on the first field", () => {
+    const result = validateSubmission(def, base);
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.deepEqual(result.fields, ["email"]);
+      assert.equal(result.malformed, false);
+      assert.deepEqual(result.messages, { email: ASK });
+    }
+  });
+  test("an email alone, or a phone alone, is accepted", () => {
+    assert.ok(validateSubmission(def, { ...base, email: "ada@example.org" }).ok);
+    assert.ok(validateSubmission(def, { ...base, phone: "+1 (555) 123-4567" }).ok);
+  });
+  test("a bad email or phone is still refused with its own message, not the group's", () => {
+    const result = validateSubmission(def, { ...base, email: "nope", phone: "+1 (555) 123-4567" });
+    assert.equal(result.ok, false);
+    if (!result.ok) {
+      assert.deepEqual(result.fields, ["email"]);
+      assert.equal(result.messages, undefined);
+    }
+  });
+  test("other required fields are reported in form order beside the group", () => {
+    const result = validateSubmission(def, { ...base, name: "", message: "" });
+    assert.equal(result.ok, false);
+    if (!result.ok) assert.deepEqual(result.fields, ["name", "email", "message"]);
+  });
+});

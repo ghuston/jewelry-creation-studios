@@ -139,9 +139,27 @@ test.describe("with JavaScript", () => {
       await expect(thumbs.nth(1)).toHaveAttribute("aria-pressed", "true");
       await expect(thumbs.nth(0)).toHaveAttribute("aria-pressed", "false");
     }
-    await page.getByRole("button", { name: "Request this quote" }).click();
+    const ask = page.getByRole("button", { name: catalogWords.quote.askLink });
+    await expect(page.getByRole("button", { name: /Request this quote|Book this design/ })).toHaveCount(0);
+    await expect(ask).toHaveAttribute("aria-expanded", "false");
+    await ask.click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
-    await expectClean(page, `${exampleItemRoute} with the quote form open`);
+    await expectClean(page, `${exampleItemRoute} with the question form open`);
+  });
+
+  test("the question form wants an email or a phone number, and says so on the email field", async ({ page }) => {
+    await page.goto(exampleItemRoute, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: catalogWords.quote.askLink }).click();
+    await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
+    await page.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
+    await page.getByLabel("Your question", { exact: true }).fill("Is it hand made?");
+    await page.getByRole("button", { name: "Send my question" }).click();
+    const email = page.getByLabel("Email", { exact: true });
+    await expect(page.getByText("Please add an email or a phone number so Christian can reply.")).toBeVisible();
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel("Phone", { exact: true })).not.toHaveAttribute("aria-invalid", "true");
+    await expectClean(page, `${exampleItemRoute} with the question form showing its error`);
   });
 
   test("the block showcase has no option filters, because its pieces have no amounts", async ({ page }) => {

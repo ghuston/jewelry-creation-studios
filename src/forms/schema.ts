@@ -72,13 +72,17 @@ export type FormField = {
 
 export type FormDownload = { href: string; title: string };
 
-/** The owner's words in the visitor's estimate email. Only the quote form (id `quote`) may have it. */
+/** The owner's words in the visitor's copy email. Only the quote form (id `quote`) may have it. */
 export type FormReply = { subject: string; next: string };
+
+/** At least one of these optional fields must be answered (for example email or phone); `error` is shown on the first of them. */
+export type OneOfGroup = { fields: string[]; error: string };
 
 export type FormDefinition = {
   name: string;
   status: FormStatus;
   fields: FormField[];
+  oneOf?: OneOfGroup[];
   button: string;
   thanks: string;
   download?: FormDownload;

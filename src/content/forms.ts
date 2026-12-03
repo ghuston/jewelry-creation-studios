@@ -29,6 +29,8 @@ export const formWords = {
     subject: "Your copy of {title}",
     lines: ["Here is {title}, as you asked.", "Download it here:"],
   },
-  /** The quote form's price email subject when the form file has no `reply`. */
-  quoteSubject: "Your price",
+  /** The quote form's copy email subject when the form file has no `reply`. */
+  quoteSubject: "Your question",
+  /** The subject of Christian's email for a question about a design. */
+  questionSubject: (piece: string, who: string) => `Question about ${piece} from ${who}`,
 };
