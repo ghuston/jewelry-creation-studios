@@ -64,7 +64,7 @@ test.describe("with JavaScript", () => {
     const block = await open(page);
     await block.getByRole("button", { name: /^Type/ }).click();
     await block.getByRole("checkbox", { name: /^Jugs/ }).check();
-    await block.getByRole("button", { name: /^Glaze/ }).click();
+    await block.getByRole("button", { name: /^Glaze(?: \d+)?$/ }).click();
     await block.getByRole("checkbox", { name: /^Ash/ }).check();
     const expected = countFor({ type: ["jug"], glaze: ["ash"] });
     await expect(block.getByText(catalogWords.count(expected, total, expected === 1 ? "piece" : "pieces"), { exact: true })).toBeVisible();
@@ -118,8 +118,8 @@ test.describe("with JavaScript", () => {
     const filter = block.getByRole("button", { name: /^Filter/ });
     await filter.click();
     await expect(filter).toHaveAttribute("aria-expanded", "true");
-    await expect(block.getByRole("group", { name: "Type" })).toBeVisible();
-    await expect(block.getByRole("group", { name: "Glaze" })).toBeVisible();
+    await expect(block.getByRole("group", { name: "Type", exact: true })).toBeVisible();
+    await expect(block.getByRole("group", { name: "Glaze", exact: true })).toBeVisible();
     await block.getByRole("checkbox", { name: /^Jugs/ }).check();
     await expectClean(page, "/blocks with the phone filter panel open", BLOCK);
     await block.getByRole("button", { name: new RegExp(`^Show ${countFor({ type: ["jug"] })} pieces`) }).click();
@@ -140,6 +140,39 @@ test.describe("with JavaScript", () => {
     await page.getByRole("button", { name: "Request this quote" }).click();
     await expect(page.getByRole("heading", { name: catalogWords.quote.formHeading })).toBeFocused();
     await expectClean(page, `${exampleItemRoute} with the quote form open`);
+  });
+
+  test("the designs page sorts by price and keeps the order and the address in step", async ({ page }) => {
+    await page.goto("/designs", { waitUntil: "networkidle" });
+    const grid = page.locator("[data-catalog-grid]");
+    const sort = page.getByRole("combobox", { name: catalogWords.sort.label });
+    await expect(sort).toBeVisible();
+    await sort.selectOption({ label: catalogWords.sort["price-low"] });
+    await expect(page).toHaveURL(/[?&]sort=price-low/);
+    // The cheapest materials first: the lowest of each group, summed, never goes down along the page.
+    const lows = await grid.locator("[data-card]:not([hidden])").evaluateAll((cards) =>
+      cards.map((card) => {
+        const text = card.getAttribute("data-amounts") ?? "";
+        if (text === "") return null;
+        return text.split(";").reduce((sum, group) => sum + Math.min(...(group.split("=")[1] ?? "").split(",").map((entry) => Number(entry.split(":")[1]))), 0);
+      }),
+    );
+    const known = lows.filter((value): value is number => value !== null);
+    expect(known.length).toBeGreaterThan(1);
+    expect(known).toEqual([...known].sort((a, b) => a - b));
+    await sort.selectOption({ label: catalogWords.sort.featured });
+    await expect(page).not.toHaveURL(/sort=/);
+    await expectClean(page, "/designs sorted", "[data-catalog-grid], .hl-catalog-bar");
+  });
+
+  test("a Stone type choice hides designs without stones and changes the prices shown", async ({ page }) => {
+    await page.goto("/designs?stones=natural-diamonds", { waitUntil: "networkidle" });
+    const grid = page.locator("[data-catalog-grid]");
+    const visible = await grid.locator("[data-card]:not([hidden])").evaluateAll((cards) => cards.map((card) => card.getAttribute("data-amounts") ?? ""));
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.every((text) => text.includes("stones="))).toBe(true);
+    expect(await grid.locator("[data-card]").count()).toBeGreaterThan(visible.length);
+    await expect(grid.locator("[data-card]:not([hidden]) [data-price]").first()).toHaveText(/^\$[\d,]+( to \$[\d,]+)?$/);
   });
 
   test("a priced piece shows the itemized price in dollars and cents, and changing the metal changes the Total", async ({ page }) => {

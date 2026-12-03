@@ -19,6 +19,17 @@ export const catalogWords = {
   onRequest: "Price on request",
   /** The line above the grid. `fee` is the one workshop fee every piece shares, already formatted ("$249"). */
   materialsNote: (fee: string) => `Prices shown are for materials. The workshop fee (${fee} a ring) and sales tax are added at checkout.`,
+  /** The budget filter's name and its values ("Materials under $500"; the figure is formatted in the site's currency). */
+  budget: { name: "Budget", under: (amount: string) => `Materials under ${amount}` },
+  sort: {
+    label: "Sort by",
+    featured: "Featured",
+    "price-low": "Price: low to high",
+    "price-high": "Price: high to low",
+    carats: "Carat weight: most first",
+  },
+  /** A card's price when none of its metals or stones is among the visitor's choices. */
+  notOffered: "Not in your choices",
   filter: "Filter",
   filters: "Filters",
   clearAll: "Clear all",

@@ -53,6 +53,9 @@ export function CatalogBlock({ content, variant, anchor, headingId, catalog }: B
         <div className="mt-10">
           <CatalogFilters
             filters={settings.filters.map((filter) => ({ id: filter.id, name: filter.name, values: filter.values.map((value) => ({ id: value.id, label: value.label })) }))}
+            groups={pricing.groups.map((group) => ({ id: group.id, name: group.name, choices: group.choices.map((choice) => ({ id: choice.id, label: choice.label })) }))}
+            budgets={settings.budgets ?? []}
+            currency={pricing.currency}
             itemWord={settings.itemWord}
             total={catalog.items.length}
             gridId={gridId}
