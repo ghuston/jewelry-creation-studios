@@ -8,6 +8,7 @@ import { catalogWords } from "@/content/catalog";
 import { providers } from "@/content/providers";
 import type { PublicForm } from "@/forms/schema";
 import { track } from "@/tracking/track";
+import { AddToCart } from "./AddToCart";
 import { FormView, type FormSelection } from "./FormView";
 import { ItemizedPrice } from "./ItemizedPrice";
 import { TextLink } from "./TextLink";
@@ -28,6 +29,8 @@ type Props = {
   headingLevel: "h2" | "h3";
   /** True where nothing else on the page names the preselected piece (the quote-builder block; a piece's page has its H1). */
   namePiece?: boolean;
+  /** The most rings the cart holds. */
+  cartMax?: number;
 };
 
 const clamp = (n: number, min: number, max: number): number =>
@@ -47,6 +50,7 @@ export function QuoteBuilder({
   quote,
   headingLevel,
   namePiece = false,
+  cartMax = 6,
 }: Props) {
   const prefix = useId();
   const [slug, setSlug] = useState<string | null>(initialSlug);
@@ -335,7 +339,8 @@ export function QuoteBuilder({
               {pricing.note}
             </p>
 
-            <div className="mt-6">
+            <div className="mt-6 space-y-5">
+              {itemized !== null ? <AddToCart item={item.slug} options={options} max={cartMax} /> : null}
               {quote === null || (priced !== null && !priced.ok) ? (
                 <TextLink href="/contact">
                   {catalogWords.askRoute(itemWord.singular)}

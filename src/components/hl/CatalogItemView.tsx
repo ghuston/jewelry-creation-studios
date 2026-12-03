@@ -1,6 +1,7 @@
 import { catalogWords } from "@/content/catalog";
 import type { CatalogView } from "@/blocks/types";
 import { Text } from "@/components/ui/Text";
+import { bookingTerms, refundLine } from "@/content/terms";
 import { formatWholeRange, itemizedPrice } from "@/catalog/final-price";
 import { offeredChoices } from "@/catalog/price";
 import { CatalogDraftTag } from "./CatalogCard";
@@ -110,7 +111,16 @@ export function CatalogItemView({
                 itemWord={settings.itemWord}
                 quote={quote}
                 headingLevel="h2"
+                {...(settings.cartMax === undefined ? {} : { cartMax: settings.cartMax })}
               />
+              <div className="mt-4 max-w-narrow space-y-2 text-small text-ink-2">
+                <p>
+                  <Text>{bookingTerms}</Text>
+                </p>
+                <p>
+                  <Text>{refundLine}</Text>
+                </p>
+              </div>
               <noscript>
                 <div className="rounded-panel bg-white p-6 shadow-card md:p-9">
                   <p className="font-ui text-label font-medium text-ink-2">

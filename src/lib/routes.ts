@@ -98,5 +98,8 @@ const bookingThanks = ["/booking/thanks"].filter(() => existsSync(join(process.c
  */
 const blogStandIn = pageRoutes.includes("/blog") ? [] : ["/blog"].filter(() => existsSync(join(process.cwd(), "out", "blog.html")));
 
-/** Real pages that stay out of the sitemap (noindex): the thanks page, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
-export const noindexRoutes = ["/contact/thanks", ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];
+/** The cart: a noindex page for the visitor's own saved rings. The accessibility scan covers it; Lighthouse does not (it asserts SEO, which a noindex page fails). */
+const cartRoute = "/cart";
+
+/** Real pages that stay out of the sitemap (noindex): the thanks page, the cart, the showcase, one example item page, draft posts and draft catalog items. The other example item pages are `showcaseItemRoutes`. */
+export const noindexRoutes = ["/contact/thanks", cartRoute, ...giftCardThanks, ...bookingThanks, ...blogStandIn, showcaseRoute, exampleItemRoute, ...blog.draftPosts, ...catalogItemRoutes.drafts];

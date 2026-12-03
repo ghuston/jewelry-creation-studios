@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 export const ContactForm = dynamic(() => import("./ContactForm").then((m) => m.ContactForm));
 export const FormView = dynamic(() => import("./FormView").then((m) => m.FormView));
 export const QuoteBuilder = dynamic(() => import("./QuoteBuilder").then((m) => m.QuoteBuilder));
+export const CartView = dynamic(() => import("./CartView").then((m) => m.CartView));
 export const CatalogFilters = dynamic(() => import("@/blocks/library/catalog/CatalogFilters").then((m) => m.CatalogFilters));
 export const VideoFacade = dynamic(() => import("@/blocks/library/video/VideoFacade").then((m) => m.VideoFacade));
 export const AudioFacade = dynamic(() => import("@/blocks/library/episode-list/AudioFacade").then((m) => m.AudioFacade));

@@ -2,6 +2,7 @@ import { Container } from "@/components/hl/Container";
 import { HlLink } from "@/components/hl/HlLink";
 import { siteChrome } from "@/content/site-chrome";
 import { getMenu } from "@/lib/pages";
+import { CartCount } from "./CartCount";
 import { SiteMenu } from "./SiteMenu";
 import { Wordmark } from "./Wordmark";
 
@@ -15,10 +16,11 @@ export function SiteHeader() {
         <div className="justify-self-center">
           <Wordmark place="header" />
         </div>
-        <div className="flex items-center gap-6.5 justify-self-end">
+        <div className="flex items-center gap-3.5 justify-self-end md:gap-6.5">
           <HlLink href={siteChrome.prices.href} className="hidden min-h-11 items-center font-ui text-nav font-medium text-ink lg:inline-flex">
             <span className="hl-u">{siteChrome.prices.label}</span>
           </HlLink>
+          <CartCount />
           <HlLink
             href={siteChrome.book.href}
             className="inline-flex min-h-11 items-center bg-ink px-3 font-ui text-bar-small font-medium text-silver [--hl-u-color:var(--hl-silver)] md:px-5.5 md:text-bar"
