@@ -58,7 +58,7 @@ export const CATALOG_BLOCK = "catalog";
 export const CATALOG_FORBIDDEN_PATHS = ["/", "/blog", "/contact"] as const;
 
 export type CatalogFilter = { id: string; name: string; values: { id: string; label: string }[] };
-export type CatalogSettings = { itemWord: { singular: string; plural: string }; filters: CatalogFilter[]; /** Budget limits for the budget filter, ascending whole currency amounts. */ budgets?: number[] };
+export type CatalogSettings = { itemWord: { singular: string; plural: string }; filters: CatalogFilter[]; /** Budget limits for the budget filter, ascending whole currency amounts. */ budgets?: number[]; /** The most rings a cart holds (1 to 20). */ cartMax?: number };
 
 export type Choice = { id: string; label: string } & ({ add: number } | { multiply: number });
 export type OptionGroup = { id: string; name: string; choices: Choice[] };
@@ -106,7 +106,7 @@ export type CatalogData = {
   itemWord: { singular: string; plural: string };
   pricing: PricingTable;
   /** Visible items only (live, and drafts outside production). */
-  items: Record<string, { name: string; price: { low: number; high: number } | "ask"; options: string[]; perPerson: boolean; status: "live" | "draft" }>;
+  items: Record<string, { name: string; price: { low: number; high: number } | "ask"; options: string[]; perPerson: boolean; status: "live" | "draft"; /** The cover photo's card file, or null. */ photo: string | null }>;
 };
 
 /** The card file beside a photo: `/images/a/b.jpg` has `/images/a/b-card.webp`. */

@@ -70,3 +70,22 @@ describe("buildCatalogData", () => {
     assert.equal(Object.keys(pricing.amounts ?? {}).length, 3);
   });
 });
+
+describe("item photo", () => {
+  test("the cover's card path, or null without photos", () => {
+    const withPhoto: LoadedItem = { ...piece("live-ring", "live"), data: { ...piece("live-ring", "live").data, photos: [{ src: "/images/a/b.jpg", alt: "x" }] } };
+    const data = buildCatalogData({ items: [withPhoto, piece("draft-ring", "draft")], settings, pricing, pagePath: null });
+    assert.equal(data.items["live-ring"]?.photo, "/images/a/b-card.webp");
+    assert.equal(data.items["draft-ring"]?.photo, null);
+    assert.ok(parseCatalogData(JSON.parse(JSON.stringify(data))));
+  });
+
+  test("the strict reader refuses a missing or non-string photo", () => {
+    const data = buildCatalogData({ items: [piece("live-ring", "live")], settings, pricing, pagePath: null });
+    const bad = JSON.parse(JSON.stringify(data)) as { items: Record<string, Record<string, unknown>> };
+    bad.items["live-ring"]!["photo"] = 5;
+    assert.equal(parseCatalogData(bad), null);
+    delete bad.items["live-ring"]!["photo"];
+    assert.equal(parseCatalogData(bad), null);
+  });
+});

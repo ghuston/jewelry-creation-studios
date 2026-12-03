@@ -368,6 +368,7 @@ const CATALOG_FIELDS: Field = {
       },
     },
     budgets: { kind: "list", label: "Budgets", min: 0, max: 6, of: text("Budget limit") },
+    cartMax: text("Cart size limit"),
   },
 };
 

@@ -202,3 +202,9 @@ describe("validateCatalogLinks", () => {
   });
   test("a null settings or pricing skips what it would judge", () => assert.deepEqual(links({ settings: null, pricing: null }), []));
 });
+
+test("cartMax must be a whole number from 1 to 20", () => {
+  const base = { itemWord: { singular: "a", plural: "b" }, filters: [] };
+  assert.deepEqual(validateCatalogSettings({ ...base, cartMax: 6 }), []);
+  for (const bad of [0, 21, 1.5, "6"]) assert.equal(validateCatalogSettings({ ...base, cartMax: bad }).length, 1, String(bad));
+});

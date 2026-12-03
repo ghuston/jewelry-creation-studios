@@ -3,20 +3,22 @@
 // Import-free apart from siblings.
 import type { LoadedItem } from "../collections/schema.ts";
 import { validatePricing } from "./validate.ts";
-import type { CatalogData, CatalogSettings, PricingTable } from "./schema.ts";
+import { cardPathFor, type CatalogData, type CatalogSettings, type PricingTable } from "./schema.ts";
 
 /** The data file for these visible catalog items. Pass only items the build shows (live, and drafts outside production). */
 export function buildCatalogData(input: { items: readonly LoadedItem[]; settings: CatalogSettings; pricing: PricingTable; pagePath: string | null }): CatalogData {
   const items: CatalogData["items"] = {};
   for (const item of input.items) {
     if (item.kind !== "catalog" || (item.status !== "live" && item.status !== "draft")) continue;
-    const { name, price, options, perPerson } = item.data;
+    const { name, price, options, perPerson, photos } = item.data;
+    const cover = Array.isArray(photos) ? (photos[0] as { src?: unknown } | undefined)?.src : undefined;
     items[item.slug] = {
       name: name as string,
       price: price as CatalogData["items"][string]["price"],
       options: Array.isArray(options) ? [...(options as string[])] : [],
       perPerson: perPerson === true,
       status: item.status,
+      photo: typeof cover === "string" ? cardPathFor(cover) : null,
     };
   }
   // Exact prices and amounts (and their slugs) of a draft or archived piece stay out of the public file: only visible pieces keep theirs.
@@ -30,7 +32,7 @@ export function buildCatalogData(input: { items: readonly LoadedItem[]; settings
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isWhole = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
 const KEYS = ["version", "pagePath", "itemWord", "pricing", "items"];
-const ITEM_KEYS = ["name", "price", "options", "perPerson", "status"];
+const ITEM_KEYS = ["name", "price", "options", "perPerson", "status", "photo"];
 
 /** The data file as typed data, or null when anything is off (unknown key, wrong type, a pricing table that fails its own check). */
 export function parseCatalogData(data: unknown): CatalogData | null {
@@ -53,6 +55,7 @@ export function parseCatalogData(data: unknown): CatalogData | null {
     }
     if (!Array.isArray(item["options"]) || item["options"].some((option) => typeof option !== "string")) return null;
     if (typeof item["perPerson"] !== "boolean") return null;
+    if (item["photo"] !== null && typeof item["photo"] !== "string") return null;
     if (item["status"] !== "live" && item["status"] !== "draft") return null;
   }
   return data as unknown as CatalogData;

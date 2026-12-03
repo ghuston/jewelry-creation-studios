@@ -64,7 +64,7 @@ export function validateCatalogSettings(data: unknown): string[] {
   const where = CATALOG_SETTINGS_PATH;
   if (!isRecord(data)) return [`${where}: the file must be an object with "itemWord" and "filters".`];
   const out: string[] = [];
-  checkKeys(data, ["itemWord", "filters", "budgets"], "a catalog", where, out);
+  checkKeys(data, ["itemWord", "filters", "budgets", "cartMax"], "a catalog", where, out);
 
   const word = data["itemWord"];
   if (word === undefined) out.push(`${where}: "itemWord" is missing.`);
@@ -112,6 +112,8 @@ export function validateCatalogSettings(data: unknown): string[] {
       else if (budgets.some((b, i) => i > 0 && (b as number) <= (budgets[i - 1] as number))) out.push(`${where}: "budgets" must go in ascending order, each larger than the one before.`);
     }
   }
+  const cartMax = data["cartMax"];
+  if (cartMax !== undefined && !isWhole(cartMax, 1, 20)) out.push(`${where}: "cartMax" must be a whole number from 1 to 20.`);
   return out;
 }
 
