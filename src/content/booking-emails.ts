@@ -97,20 +97,24 @@ export const bookingEmails = {
   },
 
   /** The note to the owner for every booking. `ledger` is one block of lines from `ledgerLines`. */
-  owner(v: Facts & Person & { notes: string[]; cameFrom: string; payment: string; visitorState: "sent" | "not-sent"; ledger: string[]; late: boolean; repairedByThanksPage: boolean; mode: string | null }, pay: PayWords = payWords.stripe): { subject: string; text: string } {
+  owner(v: Facts & Person & { notes: string[]; cameFrom: string; payment: string; visitorState: "sent" | "not-sent" | "no-email"; ledger: string[]; late: boolean; repairedByThanksPage: boolean; mode: string | null }, pay: PayWords = payWords.stripe): { subject: string; text: string } {
     const lines = [
       `New booking: ${v.service} for ${v.name || v.email}`,
       "",
       detailsBlock(v, "owner"),
       "",
       `Name: ${v.name}`,
-      `Email: ${v.email}`,
+      ...(v.email ? [`Email: ${v.email}`] : []),
       ...(v.phone ? [`Phone: ${v.phone}`] : []),
       ...(v.notes.length > 0 ? ["", ...v.notes] : []),
       "",
       v.cameFrom,
       `Payment: ${v.payment}`,
-      v.visitorState === "sent" ? "Confirmation to the visitor: sent, with a calendar file" : "Confirmation to the visitor: NOT sent yet. The site will try again by itself; if it has not arrived, write to them.",
+      v.visitorState === "sent"
+        ? "Confirmation to the visitor: sent, with a calendar file"
+        : v.visitorState === "no-email"
+          ? "Confirmation to the visitor: NOT sent. They gave a phone number and no email, so please call or text them with their times."
+          : "Confirmation to the visitor: NOT sent yet. The site will try again by itself; if it has not arrived, write to them.",
       ...v.ledger,
       ...(v.late ? ["", "This booking was written to the calendar late, after a first attempt failed. Check that the time is right."] : []),
       ...(v.repairedByThanksPage ? ["", "The payment service's notice never arrived, so the visitor's thank-you page finished this booking."] : []),
@@ -135,12 +139,12 @@ export const bookingEmails = {
       detailsBlock(v, "owner"),
       "",
       `Name: ${v.name}`,
-      `Email: ${v.email}`,
+      ...(v.email ? [`Email: ${v.email}`] : []),
       ...(v.phone ? [`Phone: ${v.phone}`] : []),
       ...(v.notes.length > 0 ? ["", ...v.notes] : []),
       "",
       `Payment: ${v.payment}`,
-      "They have been told you will contact them about their time.",
+      v.email ? "They have been told you will contact them about their time." : "They gave a phone number and no email, so they have not been told. Please call or text them.",
       ...v.ledger,
       "",
       v.why === "clash" ? `What to do: write to them to agree a new time, then put it in your calendar. If it cannot work, refund the payment in ${pay.name}.` : "What to do: if this note is the last you hear of it, add the booking to your calendar yourself and write to them.",

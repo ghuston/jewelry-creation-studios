@@ -60,9 +60,15 @@ test("anything malformed is not a booking", () => {
     { ...good, due_minor: "1" },
     { ...good, party: "0" },
     { ...good, currency: "xyz" },
-    { ...good, email: "" },
   ];
   for (const metadata of broken) assert.equal(parseBooking(metadata), null, JSON.stringify(metadata).slice(0, 80));
+});
+
+test("a booking with no email (a phone number only) is read back, with no email key written", () => {
+  const input = { ...INPUT, email: "", phone: "555 0100" };
+  const metadata = bookingMetadata(input, null, "2026-11-27T12:00:00.000Z");
+  assert.equal(Object.hasOwn(metadata, "email"), false);
+  assert.equal(parseBooking(metadata)?.email, "");
 });
 
 test("a reference is BK- and eight characters that cannot be confused aloud", () => {

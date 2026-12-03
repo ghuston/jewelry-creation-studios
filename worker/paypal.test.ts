@@ -495,7 +495,7 @@ const at = (day: number, hour = "09:00"): number => zonedToUtc(`2026-12-${String
 async function book(w: W, start: number, gift?: { code: string; applied: number }): Promise<{ status: number; body: CheckoutAnswer }> {
   turnstileAction = "booking";
   const response = await w.fetch(
-    post("/api/booking/checkout", { service: "grand", party: 1, starts: [start], answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100", people: "4", design: "Stackable ring" }, returnPath: "/book", turnstileToken: "t", company_fax: "", ...(gift ? { giftCode: gift.code, giftApplied: gift.applied } : {}) }),
+    post("/api/booking/checkout", { service: "grand", party: 1, starts: [start], answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100" }, returnPath: "/book", turnstileToken: "t", company_fax: "", ...(gift ? { giftCode: gift.code, giftApplied: gift.applied } : {}) }),
     env(),
   );
   return { status: response.status, body: (await response.json()) as CheckoutAnswer };

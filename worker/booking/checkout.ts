@@ -173,7 +173,7 @@ async function createPage(ctx: Context, provider: PaymentProvider, currency: Pay
       currency,
       amountMinor: cardMinor(booking),
       productName: lineName(booking),
-      customerEmail: booking.email,
+      ...(booking.email ? { customerEmail: booking.email } : {}),
       successUrl: `${deps.url.origin}/booking/thanks?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: ctx.cancelUrl,
       metadata: ctx.metadata,

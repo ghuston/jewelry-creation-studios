@@ -219,7 +219,7 @@ const cartBody = (overrides: Body = {}): Body => ({
   service: WITH.id,
   party: 2,
   starts: TWO_DAYS,
-  answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100", people: "2", design: "From the cart" },
+  answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100" },
   returnPath: "/book",
   turnstileToken: "t",
   company_fax: "",

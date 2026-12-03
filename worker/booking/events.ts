@@ -213,7 +213,7 @@ export function bookingDescription(booking: Booking, index: number, timeZone: st
     `Session ${index + 1} of ${booking.starts.length}: ${formatLocalZoned(booking.starts[index] as number, timeZone)}`,
     booking.unit ? `${capitalised(booking.unit.many)}: ${booking.party}` : `Party: ${booking.party}`,
     `Name: ${escapeHtml(booking.name)}`,
-    `Email: ${escapeHtml(booking.email)}`,
+    ...(booking.email ? [`Email: ${escapeHtml(booking.email)}`] : []),
     ...(booking.phone ? [`Phone: ${escapeHtml(booking.phone)}`] : []),
     `Paid online: ${moneyOrNone(booking, cardMinor(booking))}`,
     `Due later: ${moneyOrNone(booking, laterMinor(booking))}`,

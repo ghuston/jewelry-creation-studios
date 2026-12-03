@@ -24,3 +24,6 @@ export type GiftCodeProps = {
 };
 
 export type GiftPrice = { totalMinor: number; dueNowMinor: number; dueLaterMinor: number };
+
+/** What a cart costs, as far as a certificate's share is worked out: the workshop fees (due first) and the whole total. */
+export type CartPrice = { feesCents: number; totalCents: number };

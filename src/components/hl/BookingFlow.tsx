@@ -18,6 +18,7 @@ import { track } from "@/tracking/track";
 import { BookingSummary, type SummaryData } from "./booking/BookingSummary";
 import { GiftCodeSlot, giftSplit } from "@/components/hl/booking/gift-code-slot";
 import type { AppliedGift, GiftProblem } from "./booking/gift-code-types";
+import { CartBookingFlow } from "./booking/CartBookingFlow";
 import { PartyStepper } from "./booking/PartyStepper";
 import { ServiceCards } from "./booking/ServiceCards";
 import { SessionPicker } from "./booking/SessionPicker";
@@ -55,7 +56,7 @@ async function pieceName(slug: string): Promise<string | null> {
  * saving its choices in sessionStorage; coming back with `?checkout=cancelled` restores them and releases the held times. A free
  * one goes straight to the thank-you page. No `action`, `method="post"`, so without JavaScript nothing is sent.
  */
-export function BookingFlow({ view, service: startService }: BookingFlowProps) {
+function ServiceBookingFlow({ view, service: startService }: BookingFlowProps) {
   const { settings, currency, timeZone, form, giftCardLine, contact, payName } = view;
   const services = settings.services;
   const prefix = useId();
@@ -211,9 +212,9 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
 
   const idsFor = (field: FormField): FieldIds => ({ input: `${prefix}-${field.id}`, help: `${prefix}-${field.id}-help`, error: `${prefix}-${field.id}-error` });
 
-  function showFieldErrors(fields: readonly string[]) {
+  function showFieldErrors(fields: readonly string[], messages: Record<string, string> = {}) {
     const next: Record<string, string> = {};
-    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = errorFor(field);
+    for (const field of form.fields) if (fields.includes(field.id)) next[field.id] = messages[field.id] ?? errorFor(field);
     setErrors(next);
     const first = form.fields.find((field) => next[field.id]);
     if (first) document.getElementById(idsFor(first).input)?.focus();
@@ -250,7 +251,7 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
     }
     const result = validateSubmission(form, answers);
     if (!result.ok) {
-      showFieldErrors(result.fields);
+      showFieldErrors(result.fields, result.messages);
       if (result.fields.length === 0) setSendError("verification");
       return;
     }
@@ -285,7 +286,7 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
     if (body.ok && body.kind === "checkout") {
       // Stripe's hosted page is the only place the visitor is sent; anything else in the answer is not trusted.
       if (!body.url.startsWith("https://")) return fail("unavailable");
-      saveResume(browserStorage("session"), RESUME_KEY, { service: service.id, party, starts, answers, sessionId: body.sessionId, releaseToken: body.releaseToken ?? null, item: item?.slug ?? null });
+      saveResume(browserStorage("session"), RESUME_KEY, { service: service.id, party, starts, answers, sessionId: body.sessionId, releaseToken: body.releaseToken ?? null, item: item?.slug ?? null, cart: null, payChoice: null, payNow: null });
       track("begin_checkout", { value: body.dueNow, currency: body.currency.toUpperCase() });
       window.location.assign(body.url);
       return;
@@ -460,4 +461,13 @@ export function BookingFlow({ view, service: startService }: BookingFlowProps) {
       </div>
     </div>
   );
+}
+
+/**
+ * The flow the booking block shows: from the cart when the site's booking settings name its two services (this site), else
+ * the service cards, each with its own price (the template's).
+ */
+export function BookingFlow(props: BookingFlowProps) {
+  const { cart } = props.view.settings;
+  return cart ? <CartBookingFlow {...props} cart={cart} /> : <ServiceBookingFlow {...props} />;
 }

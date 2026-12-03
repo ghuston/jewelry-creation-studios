@@ -110,8 +110,10 @@ export async function handleConfirm(request: Request, deps: BookingDeps): Promis
   if (!payment) return reply({ status: "error" }, 409);
   const marks = readMarks(session);
   let calendar: "booked" | "clash" | "waiting" = marks.hl_calendar === "booked" ? "booked" : marks.hl_calendar === "clash" ? "clash" : "waiting";
-  let emailed = calendar === "booked" ? marks.hl_buyer !== undefined : marks.hl_wait !== undefined;
-  const complete = calendar !== "waiting" && emailed;
+  // A step marked "no-email" is finished (the visitor gave a phone number only) but nothing was sent.
+  const emailMark = calendar === "booked" ? marks.hl_buyer : marks.hl_wait;
+  let emailed = emailMark === "sent";
+  const complete = calendar !== "waiting" && emailMark !== undefined;
   const takenAt = payment.paidAt ?? session.created;
   if (!complete && (justTaken || deps.now() / 1000 - takenAt > REPAIR_AFTER_SECONDS)) {
     if (!justTaken) log("webhook_repair");

@@ -112,7 +112,7 @@ export function ownerEmail(
   booking: Booking,
   reference: string,
   bookedAtIso: string,
-  state: { visitor: "sent" | "not-sent"; ledger: string | undefined; late: boolean; repairedByThanksPage: boolean },
+  state: { visitor: "sent" | "not-sent" | "no-email"; ledger: string | undefined; late: boolean; repairedByThanksPage: boolean },
 ): OutgoingEmail {
   const { subject, text } = bookingEmails.owner({
     ...facts(deps, booking),
@@ -126,7 +126,7 @@ export function ownerEmail(
     repairedByThanksPage: state.repairedByThanksPage,
     mode: deps.mode === "production" ? null : deps.mode,
   }, pay(deps));
-  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email, subject: ownerSubject(deps, subject), text };
+  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email || siteEmail, subject: ownerSubject(deps, subject), text };
 }
 
 export function alertEmail(deps: BookingDeps, siteEmail: string, booking: Booking, reference: string, bookedAtIso: string, why: "clash" | "failed", ledger: string | undefined): OutgoingEmail {
@@ -138,7 +138,7 @@ export function alertEmail(deps: BookingDeps, siteEmail: string, booking: Bookin
     why,
     ledger: ledger === undefined ? [] : ledgerBlock(deps, booking, reference, ledger, bookedAtIso, "Needs attention"),
   }, pay(deps));
-  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email, subject: ownerSubject(deps, subject), text };
+  return { from: fromSite(deps, siteEmail), to: siteEmail, replyTo: booking.email || siteEmail, subject: ownerSubject(deps, subject), text };
 }
 
 /** What was taken, written plainly even when its currency is not one the site supports. */

@@ -173,7 +173,7 @@ export function bookingMetadata(input: BookingInput, attribution: Attribution | 
     later_minor: String(input.dueLaterMinor),
     currency: input.currency,
     name: cap(input.name),
-    email: cap(input.email),
+    ...(input.email ? { email: cap(input.email) } : {}),
     site_mode: input.siteMode,
     site: input.site,
     rt: input.releaseToken,
@@ -290,12 +290,13 @@ export function parseBooking(metadata: Record<string, string>): Booking | null {
   const later = minor(metadata["later_minor"]);
   const party = Number(metadata["party"]);
   const currency = metadata["currency"];
-  const email = metadata["email"];
+  // A visitor may give a phone number only, so a booking can have no email.
+  const email = metadata["email"] ?? "";
   const serviceId = metadata["service"];
   if (!reference || !REFERENCE.test(reference) || !starts || !ends || starts.length !== ends.length || starts.length !== eventIds.length) return null;
   if (!eventIds.every((id) => EVENT_ID.test(id)) || new Set(eventIds).size !== eventIds.length) return null;
   if (total === null || due === null || later === null || total !== due + later) return null;
-  if (!Number.isInteger(party) || party < 1 || !serviceId || !email) return null;
+  if (!Number.isInteger(party) || party < 1 || !serviceId) return null;
   if (!currency || !(PAYMENT_CURRENCIES as readonly string[]).includes(currency)) return null;
   // A certificate that cannot be read is not "no certificate": the booking is refused as malformed, so money is never mis-stated.
   const giftText = metadata["gift"];

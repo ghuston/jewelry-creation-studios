@@ -3,51 +3,18 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { browserStorage, focusAfterRemoval } from "@/cart/browser";
-import { CART_EVENT, CART_KEY, parseCart, readCart, removeRing, setRingSize, writeCart, type CartRing } from "@/cart/cart";
+import { readCart, removeRing, setRingSize, writeCart } from "@/cart/cart";
 import { cartTotals } from "@/cart/totals";
-import { parseCatalogData } from "@/catalog/data";
-import { formatCents } from "@/catalog/final-price";
-import { itemPathFor, type CatalogData } from "@/catalog/schema";
-import { Text } from "@/components/ui/Text";
+import { itemPathFor } from "@/catalog/schema";
 import { cartWords } from "@/content/cart";
-import { bookingTerms, refundLine, ringSizeHint } from "@/content/terms";
+import { ringSizeHint } from "@/content/terms";
 import { Button } from "./Button";
+import { BookingTerms, CartTotalsList } from "./CartParts";
+import { ringsOf, savedCartText, subscribeToCart, useCartCatalog } from "./cart-store";
 import { Container } from "./Container";
 import { HlLink } from "./HlLink";
 import { ItemizedPrice } from "./ItemizedPrice";
 import { TextLink } from "./TextLink";
-
-function subscribe(notify: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === null || event.key === CART_KEY) notify();
-  };
-  window.addEventListener(CART_EVENT, notify);
-  window.addEventListener("storage", onStorage);
-  return () => {
-    window.removeEventListener(CART_EVENT, notify);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-/** The saved text of the cart: a string, or null when there is none. `undefined` (the server's answer) means the browser's storage has not been read yet. */
-function savedText(): string | null {
-  try {
-    return browserStorage()?.getItem(CART_KEY) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function ringsOf(text: string | null | undefined, max: number): CartRing[] {
-  if (!text) return [];
-  try {
-    return parseCart(JSON.parse(text), max);
-  } catch {
-    return [];
-  }
-}
-
-type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; data: CatalogData };
 
 /**
  * The cart page (spec: cart, booking and payment): the rings saved in this browser, each with its photo, choices, ring size
@@ -55,30 +22,12 @@ type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; dat
  * fetched once and only when the cart holds a ring, and are worked out with the same function the design's page uses.
  */
 export function CartView({ max }: { max: number }) {
-  const text = useSyncExternalStore(subscribe, savedText, () => undefined);
+  const text = useSyncExternalStore(subscribeToCart, savedCartText, () => undefined);
   const rings = useMemo(() => ringsOf(text, max), [text, max]);
-  const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const fetching = useRef(false);
   const focusTarget = useRef<string | null | undefined>(undefined);
-  const [attempt, setAttempt] = useState(0);
   const needData = text !== undefined && rings.length > 0;
-
-  useEffect(() => {
-    if (!needData || fetching.current) return;
-    fetching.current = true;
-    fetch("/catalog.json", { credentials: "same-origin", headers: { accept: "application/json" } })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((json: unknown) => {
-        const data = parseCatalogData(json);
-        if (data === null) fetching.current = false;
-        setLoaded(data === null ? { state: "failed" } : { state: "ready", data });
-      })
-      .catch(() => {
-        fetching.current = false;
-        setLoaded({ state: "failed" });
-      });
-  }, [needData, attempt]);
+  const { loaded, retry } = useCartCatalog(needData);
 
   // After a removal the removed ring's button is gone, so focus goes to a ring's name or the page's heading.
   useEffect(() => {
@@ -100,11 +49,6 @@ export function CartView({ max }: { max: number }) {
       id,
     );
     if (!writeCart(storage, removeRing(current, id))) focusTarget.current = undefined;
-  }
-
-  function retry() {
-    setLoaded({ state: "loading" });
-    setAttempt((n) => n + 1);
   }
 
   if (text === undefined) return <CartFrame>{null}</CartFrame>;
@@ -167,13 +111,6 @@ export function CartView({ max }: { max: number }) {
     const storage = browserStorage();
     writeCart(storage, setRingSize(readCart(storage, max), id, value));
   }
-
-  const row = "flex items-baseline justify-between gap-x-4 border-b border-hairline py-2.5 text-list";
-  const totalRows = [
-    { key: "materials", label: cartWords.totals.materials, cents: totals.materialsCents },
-    { key: "fees", label: cartWords.totals.fees, cents: totals.feesCents },
-    { key: "tax", label: cartWords.totals.tax, cents: totals.taxCents },
-  ];
 
   return (
     <CartFrame>
@@ -245,18 +182,7 @@ export function CartView({ max }: { max: number }) {
           <h2 id="cart-totals" className="font-ui text-card-title font-bold">
             {cartWords.totalsHeading}
           </h2>
-          <dl className="mt-4 border-t border-hairline">
-            {totalRows.map((entry) => (
-              <div key={entry.key} className={row}>
-                <dt className="text-ink-2">{entry.label}</dt>
-                <dd className="font-ui tabular-nums">{formatCents(entry.cents, currency)}</dd>
-              </div>
-            ))}
-            <div className={`${row} font-bold`}>
-              <dt>{cartWords.totals.total}</dt>
-              <dd className="font-ui text-h3 tabular-nums">{formatCents(totals.totalCents, currency)}</dd>
-            </div>
-          </dl>
+          <CartTotalsList totals={totals} currency={currency} className="mt-4" />
         </section>
       ) : null}
 
@@ -264,14 +190,7 @@ export function CartView({ max }: { max: number }) {
         <h2 id="cart-terms" className="font-ui text-card-title font-bold">
           {cartWords.termsHeading}
         </h2>
-        <div className="mt-3 space-y-2 text-small text-ink-2">
-          <p>
-            <Text>{bookingTerms}</Text>
-          </p>
-          <p>
-            <Text>{refundLine}</Text>
-          </p>
-        </div>
+        <BookingTerms />
       </section>
 
       {totals.lines.length > 0 ? (

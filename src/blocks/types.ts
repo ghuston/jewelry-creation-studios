@@ -40,6 +40,8 @@ export type BookingView = {
   /** Whether the booking step takes a gift certificate code (design G1): the setting is on and the build has payments and booking. */
   giftCodes: boolean;
   contact: { href: string; email: string | null; phone: string | null };
+  /** Booking from the cart: the most rings a cart holds (the catalog's `cartMax`). Read only while `settings.cart` is set. */
+  cartMax?: number;
 };
 
 /** What the renderer hands every block component. `content` is already checked against the block's fields. */

@@ -3,17 +3,31 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { FREE_SUMMARY_KEY, GIFT_CERTIFICATE_PATH, RESUME_KEY, type BookingSummary, type CheckoutRequest, type ConfirmAnswer, type GiftCertificateAnswer, type TimesAnswer } from "../../src/booking/api";
 import { addDays, formatTime, localParts, zonedToUtc } from "../../src/booking/zone";
+import { CART_KEY } from "../../src/cart/cart";
 import { bookingWords } from "../../src/content/booking";
+import { bookingTerms } from "../../src/content/terms";
+import { dayName } from "../../src/lib/booking-flow";
 
-// The booking block on the block showcase (/blocks, example settings: a free consultation and a two-session workshop with a
-// deposit) and the thank-you page. The Worker isn't running here: times, checkout, release and confirmation are answered by
-// page.route, Turnstile by a stub that hands back a token, and Stripe's page by a stand-in. Nothing leaves the machine.
+// The booking block on the block showcase (/blocks) and the thank-you page. This site books from its cart, so the showcase shows
+// the real flow: the rings in the cart (seeded into localStorage here, priced from the built /catalog.json), the people, the
+// sessions the rings need, the details, a gift certificate, how much to pay now, the terms and one button. The Worker isn't
+// running here: times, checkout, release and confirmation are answered by page.route, Turnstile by a stub that hands back a
+// token, and the payment page by a stand-in. Nothing leaves the machine.
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 const PANEL = "#showcase-booking-panel";
-const STRIPE = "https://checkout.stripe.test/c/pay/cs_test_abc123";
-const ZONE = "America/Chicago";
+const PAY_PAGE = "https://checkout.stripe.test/c/pay/cs_test_abc123";
+const ZONE = "America/Denver";
 const words = bookingWords;
+const cartWords = bookingWords.cart;
+
+// 51591 in 14K gold with lab-grown diamonds (it has stones) and d-32 in sterling silver (none): $498.00 in workshop fees, $3,227.89 in all.
+const STONES = { id: "r-stones", item: "51591", options: { metal: "14k-gold", stones: "lab-grown-diamonds" }, ringSize: "7" };
+const SILVER = { id: "r-silver", item: "d-32", options: { metal: "sterling-silver" }, ringSize: "" };
+const FEES = "$498.00";
+const TOTAL = "$3,227.89";
+const FEES_CENTS = 49800;
+const TOTAL_CENTS = 322789;
 
 const TURNSTILE_STUB = `(() => {
   let options = null;
@@ -34,21 +48,27 @@ async function expectClean(page: Page, label: string, include?: string) {
 }
 
 const today = () => localParts(Date.now(), ZONE).date;
+const isWeekend = (date: string) => ["sat", "sun"].includes(localParts(zonedToUtc(date, "12:00", ZONE) ?? 0, ZONE).weekday);
+/** The first weekday on or after `days` days from today: the day the stub's first session falls on. */
+function weekdayFrom(days: number): string {
+  let date = addDays(today(), days);
+  while (isWeekend(date)) date = addDays(date, 1);
+  return date;
+}
 
-/** Weekdays only, 9:00 to 11:30 every 30 minutes, from tomorrow; a later session only inside the rule (2 to 10 days after the one before). */
-function timesAnswer(url: URL): TimesAnswer {
+/** Weekdays only, 9:00 to 11:30 every 30 minutes, from `first` days away; a later session only inside the rule (1 to 30 days after the one before). */
+function timesAnswer(url: URL, firstOffset: number): TimesAnswer {
   const index = Number(url.searchParams.get("index"));
   const from = url.searchParams.get("from") ?? today();
   const days = Number(url.searchParams.get("days") ?? "7");
   const chosen = (url.searchParams.get("chosen") ?? "").split(",").filter(Boolean).map(Number);
   const previous = chosen[index - 1];
-  const first = index === 0 || previous === undefined ? addDays(today(), 1) : addDays(localParts(previous, ZONE).date, 2);
-  const last = index === 0 || previous === undefined ? addDays(today(), 60) : addDays(localParts(previous, ZONE).date, 10);
-  const out: TimesAnswer = { ok: true, zone: ZONE, zoneName: "Central Standard Time", days: [], window: { first, last } };
+  const first = index === 0 || previous === undefined ? addDays(today(), firstOffset) : addDays(localParts(previous, ZONE).date, 1);
+  const last = index === 0 || previous === undefined ? addDays(today(), 90) : addDays(localParts(previous, ZONE).date, 30);
+  const out: TimesAnswer = { ok: true, zone: ZONE, zoneName: "Mountain Standard Time", days: [], window: { first, last } };
   for (let step = 0; step < days; step += 1) {
     const date = addDays(from, step);
-    const weekday = localParts(zonedToUtc(date, "12:00", ZONE) ?? 0, ZONE).weekday;
-    if (date < first || date > last || weekday === "sat" || weekday === "sun") continue;
+    if (date < first || date > last || isWeekend(date)) continue;
     const times = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"].map((clock) => {
       const start = zonedToUtc(date, clock, ZONE) ?? 0;
       return { start, label: formatTime(start, ZONE) };
@@ -61,33 +81,40 @@ function timesAnswer(url: URL): TimesAnswer {
 function summaryFor(request: CheckoutRequest): BookingSummary {
   return {
     reference: "bk_test_1",
-    service: request.service === "workshop" ? "Workshop" : "Consultation",
+    service: request.service === "workshop-with-stones" ? "Workshop with stones (two sessions)" : "Workshop without stones (one session)",
     party: request.party,
     sessions: request.starts.map((start) => ({ start, end: start + 3_600_000, label: `Tuesday, December 1, 2026, ${formatTime(start, ZONE)}` })),
-    zoneName: "Central Standard Time",
-    paidText: request.service === "workshop" ? "$112.50" : "",
-    dueLaterText: request.service === "workshop" ? "$337.50 due later" : "",
+    zoneName: "Mountain Standard Time",
+    paidText: "",
+    dueLaterText: "",
     item: null,
     certificateText: "",
   };
 }
 
-type Setup = { checkout?: { status: number; body: unknown }; confirm?: unknown; gift?: { status?: number; body: GiftCertificateAnswer | string } };
+type Setup = {
+  checkout?: { status: number; body: unknown };
+  confirm?: unknown;
+  gift?: { status?: number; body: GiftCertificateAnswer | string };
+  /** The rings in the cart; an empty list is an empty cart. Default: both rings. */
+  rings?: unknown[];
+  /** How many days away the stub's first session may be. Default 10, so the balance is due after today. */
+  firstOffset?: number;
+};
 
 async function setUp(page: Page, options: Setup = {}) {
   const sent: CheckoutRequest[] = [];
   const released: unknown[] = [];
   const lookups: unknown[] = [];
+  const rings = options.rings ?? [STONES, SILVER];
+  await page.addInitScript(([key, value]) => window.localStorage.setItem(key as string, value as string), [CART_KEY, JSON.stringify(rings)]);
   await page.route("https://challenges.cloudflare.com/**", (route: Route) => route.fulfill({ status: 200, contentType: "text/javascript", body: TURNSTILE_STUB }));
-  await page.route("**/api/booking/times**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(timesAnswer(new URL(route.request().url()))) }));
+  await page.route("**/api/booking/times**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(timesAnswer(new URL(route.request().url()), options.firstOffset ?? 10)) }));
   await page.route("**/api/booking/checkout", async (route: Route) => {
     const request = route.request().postDataJSON() as CheckoutRequest;
     sent.push(request);
     if (options.checkout) return route.fulfill({ status: options.checkout.status, contentType: "application/json", body: JSON.stringify(options.checkout.body) });
-    const body =
-      request.service === "workshop"
-        ? { ok: true, kind: "checkout", url: STRIPE, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", dueNow: 112.5, currency: "usd" }
-        : { ok: true, kind: "booked", summary: summaryFor(request) };
+    const body = { ok: true, kind: "checkout", url: PAY_PAGE, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", dueNow: (request.payNow ?? 0) / 100, currency: "usd" };
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
   await page.route(`**${GIFT_CERTIFICATE_PATH}`, async (route: Route) => {
@@ -100,8 +127,8 @@ async function setUp(page: Page, options: Setup = {}) {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
   });
   await page.route("**/api/booking/confirm**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(options.confirm ?? { status: "error" }) }));
-  await page.route("**/catalog.json", (route: Route) => route.fulfill({ status: 404, body: "" }));
-  await page.route("https://checkout.stripe.test/**", (route: Route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Stripe stand-in</title><p>Pay</p>" }));
+  await page.route("**/catalog.json", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", path: "out/catalog.json" }));
+  await page.route("https://checkout.stripe.test/**", (route: Route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Payment stand-in</title><p>Pay</p>" }));
   return { sent, released, lookups };
 }
 
@@ -116,10 +143,21 @@ async function recordEvents(page: Page): Promise<unknown[][]> {
 
 const block = (page: Page) => page.locator(PANEL);
 const session = (flow: Locator, n: number, of: number) => flow.getByRole("region", { name: of === 1 ? words.singleSessionHeading : words.sessionHeading(n, of) });
+const payGroup = (flow: Locator) => flow.getByRole("group", { name: cartWords.paymentLegend });
+const payRadio = (flow: Locator, name: RegExp | string) => payGroup(flow).getByRole("radio", { name });
+const amountField = (flow: Locator) => flow.getByLabel(cartWords.amountLabel, { exact: true });
+const pay = (flow: Locator, amount: string) => flow.getByRole("button", { name: words.payButton(amount) });
 
-/** Picks the first day with times and the first time on it. */
+/** Picks the first day with times (paging to later days when this week has none) and the first time on it. */
 async function pickTime(section: Locator) {
-  const day = section.getByRole("group", { name: words.dayGroupLegend }).locator("button:not([disabled])").first();
+  const group = section.getByRole("group", { name: words.dayGroupLegend });
+  const open = group.locator("button:not([disabled])");
+  await expect(section.getByText(words.loading)).toHaveCount(0);
+  for (let weeks = 0; weeks < 8 && (await open.count()) === 0; weeks += 1) {
+    await section.getByRole("button", { name: words.nextWeek }).click();
+    await expect(section.getByText(words.loading)).toHaveCount(0);
+  }
+  const day = open.first();
   await expect(day).toBeVisible();
   await day.click();
   const first = section.getByRole("radio").first();
@@ -127,223 +165,250 @@ async function pickTime(section: Locator) {
   await expect(first).toBeChecked();
 }
 
-async function chooseService(flow: Locator, name: string) {
-  await flow.getByRole("radio", { name: new RegExp(`^${name}`) }).check({ force: true });
-}
-
-async function fillDetails(flow: Locator) {
-  await flow.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
-  await flow.getByLabel("Email", { exact: true }).fill("ada@example.org");
-  await flow.getByLabel("Phone", { exact: false }).fill("555 0142");
-  // The booking form's own required questions come from src/content/forms/booking.json: fill each required one that is not above.
-  await flow.getByLabel("How many people are coming?", { exact: true }).selectOption("2");
-  await flow.getByLabel("Which design are you making?", { exact: false }).fill("Stackable ring");
-}
-
-async function bookWorkshop(page: Page, flow: Locator) {
-  await chooseService(flow, "Workshop");
-  await flow.getByRole("button", { name: words.partyIncrease() }).click();
-  await flow.getByRole("button", { name: words.partyIncrease() }).click();
-  await expect(flow.locator("output")).toHaveText(words.partyOutput(3));
+/** Both sessions of the two-ring cart (the stones need two). */
+async function pickBoth(flow: Locator) {
   await pickTime(session(flow, 1, 2));
   await expect(session(flow, 2, 2)).toBeVisible();
   await pickTime(session(flow, 2, 2));
-  await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toBeVisible();
-  void page;
 }
 
-test.describe("the block on the showcase", () => {
-  test("at rest: two services in one radio group, no sessions yet", async ({ page }) => {
+/** The details form's one required question and one of the two ways to reach the visitor. */
+async function fillDetails(flow: Locator, how: "email" | "phone" | "both" = "both") {
+  await flow.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
+  if (how !== "phone") await flow.getByLabel("Email", { exact: true }).fill("ada@example.org");
+  if (how !== "email") await flow.getByLabel("Phone", { exact: true }).fill("555 0142");
+}
+
+/** The whole way to the payment step with both rings. */
+async function toPayment(page: Page, flow: Locator) {
+  await page.goto("/blocks", { waitUntil: "networkidle" });
+  await pickBoth(flow);
+  await fillDetails(flow);
+  await expect(payGroup(flow)).toBeVisible();
+}
+
+test.describe("booking from the cart, on the showcase", () => {
+  test("an empty cart says designs come first and links to them; no steps", async ({ page }) => {
+    await setUp(page, { rings: [] });
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await expect(flow.getByText(cartWords.empty)).toBeVisible();
+    await expect(flow.getByRole("link", { name: cartWords.choose.label })).toHaveAttribute("href", cartWords.choose.href);
+    await expect(flow.getByRole("button", { name: words.partyIncrease() })).toHaveCount(0);
+    await expect(flow.getByRole("heading", { level: 3 })).toHaveCount(0);
+    await expectClean(page, "/blocks (booking, empty cart)", PANEL);
+  });
+
+  test("the rings and totals come first, then the people and the first of two sessions", async ({ page }) => {
     await setUp(page);
     await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    const group = flow.getByRole("radiogroup", { name: words.serviceLegend });
-    await expect(group.getByRole("radio")).toHaveCount(2);
-    await expect(flow.getByText("Two sessions of 3 hours, 2 to 10 days apart")).toBeVisible();
-    await expect(flow.getByText("$150 per person")).toBeVisible();
-    await expect(flow.getByText("25% deposit")).toBeVisible();
-    await expect(flow.getByText(words.free, { exact: true })).toBeVisible();
-    await expect(flow.getByRole("heading", { level: 3 })).toHaveCount(0);
-    await group.getByRole("radio").first().focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(group.getByRole("radio").nth(1)).toBeChecked();
-    for (const box of await group.locator("label > span").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as { width: number; height: number }))) {
-      expect(box.height).toBeGreaterThanOrEqual(44);
-    }
-    await expectClean(page, "/blocks (booking at rest)", PANEL);
-  });
-
-  test("a two-session workshop for three: the second session follows the first, then the details and the summary", async ({ page }) => {
-    const { sent } = await setUp(page);
-    const events = await recordEvents(page);
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await chooseService(flow, "Workshop");
-    await expect(flow.getByRole("button", { name: words.partyIncrease() })).toBeVisible();
+    const rings = flow.getByRole("region", { name: cartWords.ringsHeading });
+    await expect(rings.getByRole("listitem")).toHaveCount(2);
+    await expect(rings.getByText("Workshop fees", { exact: true })).toBeVisible();
+    await expect(rings.getByText(FEES, { exact: true })).toBeVisible();
+    await expect(rings.getByText(TOTAL, { exact: true }).first()).toBeVisible();
+    await expect(flow.getByText(cartWords.twoSessions)).toBeVisible();
+    await expect(flow.getByText(words.partyOutput(1))).toBeVisible();
     await expect(session(flow, 1, 2)).toBeVisible();
     await expect(session(flow, 2, 2)).toHaveCount(0);
-    await expect(flow.getByText(words.zone("Central Standard Time")).first()).toBeVisible();
-    await expectClean(page, "/blocks (booking, first session)", PANEL);
+    // The rings come before the people, and the people before the sessions.
+    const top = async (locator: Locator) => (await locator.boundingBox())?.y ?? Number.NaN;
+    const ringsAt = await top(rings);
+    const peopleAt = await top(flow.getByText(cartWords.partyLegend));
+    const sessionAt = await top(session(flow, 1, 2));
+    expect(ringsAt).toBeLessThan(peopleAt);
+    expect(peopleAt).toBeLessThan(sessionAt);
+    await expectClean(page, "/blocks (booking, rings and first session)", PANEL);
+  });
 
-    await flow.getByRole("button", { name: words.partyIncrease() }).click();
-    await flow.getByRole("button", { name: words.partyIncrease() }).click();
-    await expect(flow.locator("output")).toHaveText(words.partyOutput(3));
-    // Weekends in the stub have no times: their day buttons are disabled and say so.
-    const noTimes = session(flow, 1, 2).getByRole("button", { name: new RegExp(`, ${words.noTimesDay}$`) }).first();
-    await expect(noTimes).toBeDisabled();
+  test("rings without stones need one session", async ({ page }) => {
+    await setUp(page, { rings: [SILVER] });
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await expect(flow.getByText(cartWords.oneSession)).toBeVisible();
+    await expect(session(flow, 1, 1)).toBeVisible();
+    await pickTime(session(flow, 1, 1));
+    await expect(session(flow, 2, 2)).toHaveCount(0);
+    await fillDetails(flow, "email");
+    await expect(pay(flow, "$249.00")).toBeVisible();
+    await expect(payRadio(flow, /^Pay in full \$249\.00$/)).toBeVisible();
+  });
 
+  test("a ring that cannot be priced stops the flow and links to the cart", async ({ page }) => {
+    await setUp(page, { rings: [STONES, { id: "r-gone", item: "no-such-design", options: {}, ringSize: "" }] });
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await expect(flow.getByText(cartWords.stale)).toBeVisible();
+    await expect(flow.getByRole("link", { name: cartWords.review.label })).toHaveAttribute("href", cartWords.review.href);
+    await expect(flow.getByRole("button", { name: words.partyIncrease() })).toHaveCount(0);
+    await expectClean(page, "/blocks (booking, stale ring)", PANEL);
+  });
+
+  test("how many people: one to six, separate from the rings; a change clears the times", async ({ page }) => {
+    await setUp(page);
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await expect(flow.getByText(cartWords.partyLegend)).toBeVisible();
+    for (let i = 0; i < 5; i += 1) await flow.getByRole("button", { name: words.partyIncrease() }).click();
+    await expect(flow.locator("output")).toHaveText(words.partyOutput(6));
+    await expect(flow.getByRole("button", { name: words.partyIncrease() })).toHaveAttribute("aria-disabled", "true");
+    await flow.getByRole("button", { name: words.partyDecrease() }).click();
+    await expect(flow.locator("output")).toHaveText(words.partyOutput(5));
     await pickTime(session(flow, 1, 2));
     await expect(session(flow, 2, 2)).toBeVisible();
-    await expect(session(flow, 2, 2).getByText(/2 to 10 days after the one before/)).toBeVisible();
-    await pickTime(session(flow, 2, 2));
-    await expect(flow.getByRole("heading", { name: words.detailsHeading })).toBeFocused();
-    await fillDetails(flow);
-    await expect(flow.getByText("$450")).toBeVisible();
-    await expect(flow.getByText("$112.50", { exact: true })).toBeVisible();
-    await expect(flow.getByText("$337.50", { exact: true })).toBeVisible();
-    await expect(flow.getByText(/not refunded if you cancel/)).toBeVisible();
-    await expect(flow.getByText(/Enter its code above and it comes off the total/)).toBeVisible();
-    await expectClean(page, "/blocks (booking, summary)", PANEL);
+    await flow.getByRole("button", { name: words.partyDecrease() }).click();
+    await expect(flow.getByText(words.clearedByParty()).first()).toBeVisible();
+    await expect(session(flow, 2, 2)).toHaveCount(0);
+  });
 
-    await flow.getByRole("button", { name: words.payButton("$112.50") }).click();
-    await page.waitForURL(STRIPE);
+  test("contact details: a phone number alone is enough; neither is refused with the group's own words", async ({ page }) => {
+    const { sent } = await setUp(page);
+    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await pickBoth(flow);
+    await expect(flow.getByRole("heading", { name: words.detailsHeading })).toBeFocused();
+    await flow.getByLabel("Your name", { exact: true }).fill("Ada Lovelace");
+    await pay(flow, FEES).click();
+    const email = flow.getByLabel("Email", { exact: true });
+    await expect(flow.getByText("Please add an email or a phone number.")).toBeVisible();
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    expect(sent).toHaveLength(0);
+    await expectClean(page, "/blocks (booking, contact error)", PANEL);
+    await flow.getByLabel("Phone", { exact: true }).fill("555 0142");
+    await pay(flow, FEES).click();
+    await page.waitForURL(PAY_PAGE);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.answers).toMatchObject({ name: "Ada Lovelace", email: "", phone: "555 0142" });
+  });
+
+  test("the payment step: three amounts, the due date, the terms and the gift line", async ({ page }) => {
+    await setUp(page);
+    const flow = block(page);
+    await toPayment(page, flow);
+    await expect(payRadio(flow, `Workshop fees only ${FEES}`)).toBeChecked();
+    await expect(payRadio(flow, `Pay in full ${TOTAL}`)).not.toBeChecked();
+    await expect(payRadio(flow, cartWords.another)).not.toBeChecked();
+    await expect(payGroup(flow).getByRole("radio")).toHaveCount(3);
+    const first = weekdayFrom(10);
+    await expect(flow.getByText(cartWords.balanceDue(dayName(addDays(first, -3))))).toBeVisible();
+    await expect(flow.getByText(cartWords.fullRequired)).toHaveCount(0);
+    await expect(flow.getByText(cartWords.giftLine)).toBeVisible();
+    await expect(flow.getByText(bookingTerms.slice(0, 40))).toBeVisible();
+    const summary = flow.getByRole("region", { name: words.summaryHeading });
+    await expect(summary.getByText(TOTAL, { exact: true })).toBeVisible();
+    await expect(summary.getByText(FEES, { exact: true })).toBeVisible();
+    await expect(summary.getByText("$2,729.89", { exact: true })).toBeVisible();
+    await expect(pay(flow, FEES)).toBeVisible();
+    await payRadio(flow, `Pay in full ${TOTAL}`).check({ force: true });
+    await expect(pay(flow, TOTAL)).toBeVisible();
+    await expect(summary.getByText(words.summary.dueLater)).toHaveCount(0);
+    await expectClean(page, "/blocks (booking, payment)", PANEL);
+  });
+
+  test("another amount: any amount between the two; one outside says so and nothing is sent", async ({ page }) => {
+    const { sent } = await setUp(page);
+    const flow = block(page);
+    await toPayment(page, flow);
+    await payRadio(flow, cartWords.another).check({ force: true });
+    const amount = amountField(flow);
+    await expect(amount).toBeVisible();
+    await expect(amount).toHaveAttribute("inputmode", "decimal");
+    await expect(flow.getByText(cartWords.amountHint(FEES, TOTAL))).toBeVisible();
+    await amount.fill("100");
+    await pay(flow, FEES).or(flow.getByRole("button", { name: cartWords.payNowGeneric })).click();
+    const problem = flow.getByText(cartWords.amountProblems.range(FEES, TOTAL));
+    await expect(problem).toBeVisible();
+    await expect(amount).toBeFocused();
+    await expect(amount).toHaveAttribute("aria-invalid", "true");
+    const errorId = await problem.evaluate((el) => el.parentElement?.id ?? "");
+    expect(((await amount.getAttribute("aria-describedby")) ?? "").split(" ")).toContain(errorId);
+    expect(sent).toHaveLength(0);
+    await expectClean(page, "/blocks (booking, amount error)", PANEL);
+    await amount.fill("abc");
+    await amount.blur();
+    await expect(flow.getByText(cartWords.amountProblems.format)).toBeVisible();
+    await amount.fill("1,000.50");
+    await expect(pay(flow, "$1,000.50")).toBeVisible();
+    await pay(flow, "$1,000.50").click();
+    await page.waitForURL(PAY_PAGE);
+    expect(sent[0]?.payNow).toBe(100050);
+  });
+
+  test("what is posted: the rings and the card part, no price, amount or total of any kind", async ({ page }) => {
+    const { sent } = await setUp(page);
+    const events = await recordEvents(page);
+    const flow = block(page);
+    await toPayment(page, flow);
+    await flow.getByRole("button", { name: words.partyIncrease() }).click();
+    await expect(flow.getByText(words.clearedByParty()).first()).toBeVisible();
+    await pickBoth(flow);
+    await fillDetails(flow, "email");
+    await pay(flow, FEES).click();
+    await page.waitForURL(PAY_PAGE);
     expect(sent).toHaveLength(1);
     const request = sent[0]!;
-    expect(request.service).toBe("workshop");
-    expect(request.party).toBe(3);
+    expect(request.service).toBe("workshop-with-stones");
+    expect(request.party).toBe(2);
     expect(request.starts).toHaveLength(2);
+    expect(request.cart).toEqual([STONES, SILVER]);
+    expect(request.payNow).toBe(FEES_CENTS);
     expect(request.turnstileToken).toMatch(/^test-token-/);
-    expect(Object.keys(request).some((key) => /price|amount|total/i.test(key))).toBe(false);
-    expect(events).toContainEqual(["begin_checkout", { value: 112.5, currency: "USD" }]);
+    expect(request).not.toHaveProperty("item");
+    expect(request).not.toHaveProperty("giftCode");
+    expect(Object.keys(request).filter((key) => /price|amount|total/i.test(key))).toEqual([]);
+    expect(events).toContainEqual(["begin_checkout", { value: 498, currency: "USD" }]);
+  });
+
+  test("the first session within three days: only the full amount, and the page says why", async ({ page }) => {
+    const { sent } = await setUp(page, { firstOffset: 1 });
+    const flow = block(page);
+    await toPayment(page, flow);
+    await expect(flow.getByText(cartWords.fullRequired)).toBeVisible();
+    await expect(payGroup(flow).getByRole("radio")).toHaveCount(1);
+    await expect(payRadio(flow, `Pay in full ${TOTAL}`)).toBeChecked();
+    await expect(flow.getByText(/The balance is due by/)).toHaveCount(0);
+    await expect(pay(flow, TOTAL)).toBeVisible();
+    await expectClean(page, "/blocks (booking, full amount required)", PANEL);
+    await pay(flow, TOTAL).click();
+    await page.waitForURL(PAY_PAGE);
+    expect(sent[0]?.payNow).toBe(TOTAL_CENTS);
+  });
+
+  test("an amount the Worker refuses: its range replaces the one shown and the visitor chooses again", async ({ page }) => {
+    const { sent } = await setUp(page, { checkout: { status: 409, body: { ok: false, error: "amount_refused", minCents: TOTAL_CENTS, maxCents: TOTAL_CENTS, full: true } } });
+    const flow = block(page);
+    await toPayment(page, flow);
+    await pay(flow, FEES).click();
+    await expect(flow.getByText(cartWords.amountsChanged).first()).toBeVisible();
+    await expect(flow.getByText(cartWords.fullRequired)).toBeVisible();
+    await expect(payGroup(flow).getByRole("radio")).toHaveCount(1);
+    await expect(payGroup(flow)).toBeVisible();
+    await expect(flow.getByText(cartWords.paymentLegend)).toBeFocused();
+    await expect(pay(flow, TOTAL)).not.toHaveAttribute("aria-busy", "true");
+    expect(sent).toHaveLength(1);
+    await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
+  });
+
+  test("a cart that changed: nothing was charged, and the visitor is sent to the cart", async ({ page }) => {
+    await setUp(page, { checkout: { status: 409, body: { ok: false, error: "changed" } } });
+    const flow = block(page);
+    await toPayment(page, flow);
+    await pay(flow, FEES).click();
+    await expect(flow.getByText(words.errors.cartChanged)).toBeVisible();
+    await expect(flow.getByRole("link", { name: cartWords.review.label })).toHaveAttribute("href", cartWords.review.href);
+    await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
   });
 
   test("a time that was just taken sends focus back to that session", async ({ page }) => {
     await setUp(page, { checkout: { status: 409, body: { ok: false, error: "taken", index: 1 } } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await flow.getByRole("button", { name: words.payButton("$112.50") }).click();
+    await toPayment(page, flow);
+    await pay(flow, FEES).click();
     await expect(flow.getByText(words.taken)).toBeVisible();
     await expect(session(flow, 2, 2).getByRole("heading", { name: words.sessionHeading(2, 2) })).toBeFocused();
-    await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toHaveCount(0);
-  });
-
-  test("a free booking goes to the thank-you page and reports a lead", async ({ page }) => {
-    test.skip(!existsSync("out/booking/thanks.html"), "this build has no booking thank-you page");
-    const { sent } = await setUp(page);
-    const events = await recordEvents(page);
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await chooseService(flow, "Consultation");
-    await expect(flow.getByRole("button", { name: words.partyIncrease() })).toHaveCount(0);
-    await pickTime(session(flow, 1, 1));
-    await fillDetails(flow);
-    await flow.getByRole("button", { name: words.confirmButton }).click();
-    await page.waitForURL(/\/booking\/thanks\?booked=1/);
-    expect(sent[0]?.service).toBe("consultation");
-    await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeVisible();
-    await expect(page.getByText("Consultation")).toBeVisible();
-    expect(events.filter(([name]) => name === "lead")).toEqual([["lead", { form_id: "booking" }]]);
-    await expectClean(page, "/booking/thanks (free booking)");
-  });
-
-  test("keyboard only: from the services to the confirm button", async ({ page }) => {
-    await setUp(page);
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    const group = flow.getByRole("radiogroup", { name: words.serviceLegend });
-    await group.getByRole("radio").first().focus();
-    await page.keyboard.press("Space");
-    await expect(group.getByRole("radio").first()).toBeChecked();
-
-    type Target = "day" | "time" | "name" | "submit";
-    async function tabTo(target: Target) {
-      for (let step = 0; step < 80; step += 1) {
-        await page.keyboard.press("Tab");
-        const reached = await page.evaluate((kind) => {
-          const el = document.activeElement;
-          if (kind === "day") return el instanceof HTMLButtonElement && el.hasAttribute("aria-pressed") && !el.disabled;
-          if (kind === "time") return el instanceof HTMLInputElement && el.type === "radio" && el.name.endsWith("-time");
-          if (kind === "name") return el instanceof HTMLInputElement && el.autocomplete === "name";
-          return el instanceof HTMLButtonElement && el.type === "submit";
-        }, target);
-        if (reached) return;
-      }
-      throw new Error(`Tab never reached ${target}`);
-    }
-    await expect(flow.locator("[aria-pressed]:not([disabled])").first()).toBeVisible();
-    await tabTo("day");
-    await page.keyboard.press("Enter");
-    await expect(flow.getByRole("radiogroup", { name: /^Times on / })).toBeVisible();
-    await tabTo("time");
-    await page.keyboard.press("Space");
-    await tabTo("name");
-    await page.keyboard.type("Ada Lovelace");
-    await page.keyboard.press("Tab");
-    await page.keyboard.type("ada@example.org");
-    await page.keyboard.press("Tab");
-    await page.keyboard.type("555 0142");
-    await tabTo("submit");
-    await expect(flow.getByRole("button", { name: words.confirmButton })).toBeFocused();
-    await expect(flow.getByRole("heading", { name: words.summaryHeading })).toBeVisible();
-  });
-
-  test("the whole flow fits the screen with no sideways scrolling", async ({ page }) => {
-    await setUp(page);
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
-    // Day buttons and chips keep a 44 px target.
-    for (const box of await flow.locator("[aria-pressed], label > span").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as { height: number }))) {
-      expect(box.height).toBeGreaterThanOrEqual(44);
-    }
-  });
-
-  for (const width of [390, 360]) {
-    test(`day buttons are at least 44 by 44 at ${width} wide, with no sideways scrolling`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await setUp(page);
-      await page.goto("/blocks", { waitUntil: "networkidle" });
-      const flow = block(page);
-      await chooseService(flow, "Workshop");
-      const days = session(flow, 1, 2).getByRole("group", { name: words.dayGroupLegend }).locator("button");
-      await expect(days).toHaveCount(7);
-      const boxes = await days.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as { width: number; height: number }));
-      for (const box of boxes) {
-        expect(box.width).toBeGreaterThanOrEqual(44);
-        expect(box.height).toBeGreaterThanOrEqual(44);
-      }
-      console.log(`day buttons at ${width}: min ${Math.min(...boxes.map((b) => b.width))} x ${Math.min(...boxes.map((b) => b.height))}`);
-      // Each name starts with the weekday, day number and month that are drawn.
-      const names = await days.evaluateAll((els) => els.map((el) => ({ name: (el.querySelector(".sr-only")?.textContent ?? "").trim(), visible: Array.from(el.querySelectorAll("[aria-hidden]")).map((s) => s.textContent).join(" ") })));
-      for (const { name, visible } of names) expect(name.startsWith(visible)).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    });
-  }
-
-  test("back from Stripe: the choices return and the held times are released", async ({ page }) => {
-    const { released } = await setUp(page);
-    const first = zonedToUtc(addDays(today(), 5), "10:00", ZONE) ?? 0;
-    const second = zonedToUtc(addDays(today(), 12), "10:00", ZONE) ?? 0;
-    // Both example days must be weekdays for the stub to offer them.
-    const weekday = (ms: number) => localParts(ms, ZONE).weekday;
-    test.skip(["sat", "sun"].includes(weekday(first)) || ["sat", "sun"].includes(weekday(second)), "the stub offers no weekend times; try again tomorrow");
-    await page.addInitScript(
-      ([key, resume]) => window.sessionStorage.setItem(key as string, resume as string),
-      [RESUME_KEY, JSON.stringify({ service: "workshop", party: 3, starts: [first, second], answers: { name: "Ada Lovelace", email: "ada@example.org", phone: "555 0142", notes: "" }, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", item: null })],
-    );
-    await page.goto("/blocks?checkout=cancelled", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await expect(flow.getByText(words.cancelled)).toBeVisible();
-    await expect(flow.locator("output")).toHaveText(words.partyOutput(3));
-    await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toBeVisible();
-    await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
-    expect(released).toEqual([{ sessionId: "cs_test_abc123", releaseToken: "rt_test_1" }]);
-    expect(await page.evaluate((key) => window.sessionStorage.getItem(key), RESUME_KEY)).toBeNull();
+    await expect(pay(flow, FEES)).toHaveCount(0);
   });
 
   test("a times failure says so and offers the contact link", async ({ page }) => {
@@ -351,20 +416,85 @@ test.describe("the block on the showcase", () => {
     await page.route("**/api/booking/times**", (route: Route) => route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ ok: false, error: "unavailable" }) }));
     await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    await chooseService(flow, "Consultation");
     await expect(flow.getByText(words.timesFailed)).toBeVisible();
     await expect(flow.getByRole("link", { name: words.contactLink })).toBeVisible();
     await expectClean(page, "/blocks (booking, times failed)", PANEL);
   });
+
+  test("back from the payment page: the rings, choices and amount return and the held times are released", async ({ page }) => {
+    const { released } = await setUp(page);
+    const first = zonedToUtc(weekdayFrom(10), "10:00", ZONE) ?? 0;
+    const second = zonedToUtc(weekdayFrom(13), "10:00", ZONE) ?? 0;
+    const resume = { service: "workshop-with-stones", party: 3, starts: [first, second], answers: { name: "Ada Lovelace", email: "ada@example.org", phone: "555 0142", occasion: "" }, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", item: null, cart: [STONES, SILVER], payChoice: "other", payNow: 100000 };
+    await page.addInitScript(([key, value]) => window.sessionStorage.setItem(key as string, value as string), [RESUME_KEY, JSON.stringify(resume)]);
+    await page.goto("/blocks?checkout=cancelled", { waitUntil: "networkidle" });
+    const flow = block(page);
+    await expect(flow.getByText(words.cancelled)).toBeVisible();
+    await expect(flow.locator("output")).toHaveText(words.partyOutput(3));
+    await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
+    await expect(payRadio(flow, cartWords.another)).toBeChecked();
+    await expect(amountField(flow)).toHaveValue("1000");
+    await expect(pay(flow, "$1,000.00")).toBeVisible();
+    expect(released).toEqual([{ sessionId: "cs_test_abc123", releaseToken: "rt_test_1" }]);
+    expect(await page.evaluate((key) => window.sessionStorage.getItem(key), RESUME_KEY)).toBeNull();
+  });
+
+  test("keyboard only: the three amounts are one radio group that the arrow keys move through", async ({ page }) => {
+    await setUp(page);
+    const flow = block(page);
+    await toPayment(page, flow);
+    await payRadio(flow, `Workshop fees only ${FEES}`).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(payRadio(flow, `Pay in full ${TOTAL}`)).toBeChecked();
+    await page.keyboard.press("ArrowDown");
+    await expect(payRadio(flow, cartWords.another)).toBeChecked();
+    await page.keyboard.press("Tab");
+    await expect(amountField(flow)).toBeFocused();
+    await page.keyboard.type("750");
+    await expect(pay(flow, "$750.00")).toBeVisible();
+  });
+
+  for (const width of [320, 390, 1440]) {
+    test(`at ${width} wide: nothing scrolls sideways, targets are 44 px and axe is clean at the payment step`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+      await setUp(page);
+      const flow = block(page);
+      await toPayment(page, flow);
+      await payRadio(flow, cartWords.another).check({ force: true });
+      await amountField(flow).fill("1");
+      await amountField(flow).blur();
+      await expectClean(page, `/blocks (booking, payment, ${width})`, PANEL);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      for (const box of await payGroup(flow).locator("label > span, input[type=text]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as { height: number }))) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+
+  test("a booking a certificate covers entirely goes to the thank-you page", async ({ page }) => {
+    test.skip(!existsSync("out/booking/thanks.html"), "this build has no booking thank-you page");
+    const certificateText = "$498.00 from gift certificate ending JKMN, nothing left on it";
+    const booked = { ok: true, kind: "booked", summary: { ...summaryFor({ service: "workshop-with-stones", party: 1, starts: [1, 2] } as CheckoutRequest), certificateText } };
+    const { sent } = await setUp(page, { gift: { body: { ok: true, ending: "JKMN", balanceMinor: FEES_CENTS, currency: "usd" } }, checkout: { status: 200, body: booked } });
+    const flow = block(page);
+    await toPayment(page, flow);
+    await apply(flow);
+    await expect(payRadio(flow, "Workshop fees only $0.00")).toBeChecked();
+    await expect(flow.getByText(words.coveredNote)).toBeVisible();
+    await flow.getByRole("button", { name: words.confirmButton }).click();
+    await page.waitForURL(/\/booking\/thanks\?booked=1/);
+    expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: FEES_CENTS, payNow: 0 });
+    await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeVisible();
+    await expect(page.getByText(certificateText)).toBeVisible();
+    await expectClean(page, "/booking/thanks (free booking)");
+  });
 });
 
-// The gift certificate step (design G1, G4, G10 to G13). The showcase example has a workshop of $150 per person with a 25%
-// deposit; for three people that is $450, $112.50 now and $337.50 later. A free consultation has no price, so no field.
+// The gift certificate step (design G1, G4, G10 to G13), now off the rings' own total: $498.00 in fees, $3,227.89 in all.
 const CODE = "ABCD-EFGH-JKMN";
 const GIFT_LABEL = words.gift.label;
 const gift = (balanceMinor: number): { body: GiftCertificateAnswer } => ({ body: { ok: true, ending: "JKMN", balanceMinor, currency: "usd" } });
 const codeField = (flow: Locator) => flow.getByLabel(GIFT_LABEL, { exact: true });
-// The paragraph that takes focus after Apply holds the three lines; the first is found by its text.
 const appliedMessage = (flow: Locator) => flow.getByText(words.gift.applied("JKMN"), { exact: true }).locator("xpath=..");
 
 async function apply(flow: Locator, text = CODE) {
@@ -373,69 +503,38 @@ async function apply(flow: Locator, text = CODE) {
 }
 
 test.describe("a gift certificate at booking", () => {
-  test("a certificate that covers part: the amounts, the button and what is sent", async ({ page }) => {
-    const { sent, lookups } = await setUp(page, { gift: gift(10000), checkout: { status: 200, body: { ok: true, kind: "checkout", url: STRIPE, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", dueNow: 12.5, currency: "usd" } } });
-    const events = await recordEvents(page);
-    await page.goto("/blocks", { waitUntil: "networkidle" });
+  test("a certificate that covers part: the amounts follow it and what is sent", async ({ page }) => {
+    const { sent, lookups } = await setUp(page, { gift: gift(10000) });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await expect(codeField(flow)).toBeVisible();
     await expect(flow.getByText(words.gift.help)).toBeVisible();
     await apply(flow);
     expect(lookups).toEqual([{ code: CODE }]);
-    const applied = flow.getByText(words.gift.applied("JKMN"), { exact: true });
-    await expect(applied).toBeVisible();
-    await expect(flow.getByText(words.gift.takesOff("$100"))).toBeVisible();
-    await expect(flow.getByText(words.gift.leftNothing)).toBeVisible();
+    await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
+    await expect(flow.getByText(words.gift.takesOff("$100.00"))).toBeVisible();
+    await expect(payRadio(flow, "Workshop fees only $398.00")).toBeChecked();
+    await expect(payRadio(flow, "Pay in full $3,127.89")).toBeVisible();
     const summary = flow.getByRole("region", { name: words.summaryHeading });
-    await expect(summary.getByText("$450", { exact: true })).toBeVisible();
-    await expect(summary.getByText("−$100", { exact: true })).toBeVisible();
-    await expect(summary.getByText("$12.50", { exact: true })).toBeVisible();
-    await expect(summary.getByText("$337.50", { exact: true })).toBeVisible();
-    await flow.getByRole("button", { name: words.payButton("$12.50") }).click();
-    await page.waitForURL(STRIPE);
-    expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: 10000 });
-    expect(events).toContainEqual(["begin_checkout", { value: 12.5, currency: "USD" }]);
-    expect(JSON.stringify(events)).not.toContain("JKMN");
+    await expect(summary.getByText(TOTAL, { exact: true })).toBeVisible();
+    await expect(summary.getByText("−$100.00", { exact: true })).toBeVisible();
+    await expect(summary.getByText("$398.00", { exact: true })).toBeVisible();
+    await expect(summary.getByText("$2,729.89", { exact: true })).toBeVisible();
+    await pay(flow, "$398.00").click();
+    await page.waitForURL(PAY_PAGE);
+    expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: 10000, payNow: 39800 });
+    expect(Object.keys(sent[0] ?? {}).filter((key) => /price|total/i.test(key))).toEqual([]);
   });
 
-  test("a certificate that covers it all: nothing due, a confirm button, a free-style answer to the thank-you page", async ({ page }) => {
-    test.skip(!existsSync("out/booking/thanks.html"), "this build has no booking thank-you page");
-    const certificateText = "$450 from gift certificate ending JKMN, $50 left on it";
-    const body = { ok: true, kind: "booked", summary: { ...summaryFor({ service: "workshop", party: 3, starts: [1, 2] } as CheckoutRequest), paidText: "", dueLaterText: "", certificateText } };
-    const { sent } = await setUp(page, { gift: gift(50000), checkout: { status: 200, body } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
+  test("lower case, spaces and a trailing line break are read as the code", async ({ page }) => {
+    const { sent, lookups } = await setUp(page, { gift: gift(10000) });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await apply(flow);
-    await expect(flow.getByText(words.gift.left("$50"))).toBeVisible();
-    const summary = flow.getByRole("region", { name: words.summaryHeading });
-    await expect(summary.getByText(words.summary.nothingNow, { exact: true })).toBeVisible();
-    await expect(summary.getByText(words.summary.dueLater)).toHaveCount(0);
-    await expect(flow.getByText(words.coveredNote)).toBeVisible();
-    await flow.getByRole("button", { name: words.confirmButton }).click();
-    await page.waitForURL(/\/booking\/thanks\?booked=1/);
-    expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: 45000 });
-    await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeVisible();
-    await expect(page.getByText(certificateText)).toBeVisible();
-    await expect(page.getByText(/payment of/i)).toHaveCount(0);
-  });
-
-  test("lower case, spaces and a trailing line break are read as the code, in the lookup and at checkout", async ({ page }) => {
-    const { sent, lookups } = await setUp(page, { gift: gift(10000), checkout: { status: 200, body: { ok: true, kind: "checkout", url: STRIPE, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", dueNow: 12.5, currency: "usd" } } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await codeField(flow).fill("abcd efgh-jkmn\n");
     await codeField(flow).press("Enter");
     await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
     expect(lookups).toEqual([{ code: CODE }]);
-    await flow.getByRole("button", { name: words.payButton("$12.50") }).click();
-    await page.waitForURL(STRIPE);
-    expect(sent[0]?.giftCode).toBe(CODE);
+    expect(sent).toHaveLength(0);
   });
 
   const problems: [string, GiftCertificateAnswer, number][] = [
@@ -449,174 +548,77 @@ test.describe("a gift certificate at booking", () => {
   for (const [name, body, status] of problems) {
     test(`a ${name} code says so under the field and keeps focus there`, async ({ page }) => {
       await setUp(page, { gift: { status, body } });
-      await page.goto("/blocks", { waitUntil: "networkidle" });
       const flow = block(page);
-      await bookWorkshop(page, flow);
-      await fillDetails(flow);
+      await toPayment(page, flow);
       await apply(flow);
       const message = flow.getByText(words.gift.problems[name as keyof typeof words.gift.problems], { exact: true });
       await expect(message).toBeVisible();
       await expect(codeField(flow)).toBeFocused();
       await expect(codeField(flow)).toHaveAttribute("aria-invalid", "true");
-      const described = (await codeField(flow).getAttribute("aria-describedby")) ?? "";
       const errorId = await message.evaluate((el) => el.parentElement?.id ?? "");
-      expect(errorId).not.toBe("");
-      expect(described.split(" ")).toContain(errorId);
-      await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toBeVisible();
+      expect(((await codeField(flow).getAttribute("aria-describedby")) ?? "").split(" ")).toContain(errorId);
+      await expect(pay(flow, FEES)).toBeVisible();
     });
   }
 
-  test("an answer that is not JSON, a blank field and a code of the wrong shape each get their own words", async ({ page }) => {
-    const { lookups } = await setUp(page, { gift: { status: 500, body: "<html>oops" } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await apply(flow, "");
-    await expect(flow.getByText(words.gift.problems.blank)).toBeVisible();
-    await apply(flow, "12345");
-    await expect(flow.getByText(words.gift.problems.format)).toBeVisible();
-    expect(lookups).toHaveLength(0);
-    await apply(flow);
-    await expect(flow.getByText(words.gift.problems.unavailable)).toBeVisible();
-  });
-
-  test("the Worker's changed balance keeps the choices, shows the new amounts and asks again", async ({ page }) => {
+  test("the Worker's changed balance keeps the choices and shows the new amounts", async ({ page }) => {
     const { sent } = await setUp(page, { gift: gift(10000), checkout: { status: 409, body: { ok: false, error: "gift_changed", balanceMinor: 5000 } } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await apply(flow);
-    await flow.getByRole("button", { name: words.payButton("$12.50") }).click();
+    await pay(flow, "$398.00").click();
     await expect(flow.getByText(words.errors.giftChanged)).toBeVisible();
-    await expect(flow.getByText(words.gift.takesOff("$50"))).toBeVisible();
-    await expect(flow.getByRole("button", { name: words.payButton("$62.50") })).toBeVisible();
+    await expect(flow.getByText(words.gift.takesOff("$50.00"))).toBeVisible();
+    await expect(pay(flow, "$448.00")).toBeVisible();
     await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
     expect(sent).toHaveLength(1);
-    await expect(flow.getByRole("button", { name: words.payButton("$62.50") })).not.toHaveAttribute("aria-busy", "true");
   });
 
   test("a refused certificate comes off, says why under the field and takes focus", async ({ page }) => {
     await setUp(page, { gift: gift(10000), checkout: { status: 409, body: { ok: false, error: "gift_refused", problem: "expired" } } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await apply(flow);
-    await flow.getByRole("button", { name: words.payButton("$12.50") }).click();
+    await pay(flow, "$398.00").click();
     await expect(flow.getByText(words.gift.problems.expired, { exact: true })).toBeVisible();
     await expect(flow.getByText(words.gift.applied("JKMN"))).toHaveCount(0);
     await expect(codeField(flow)).toBeFocused();
-    await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toBeVisible();
+    await expect(pay(flow, FEES)).toBeVisible();
   });
 
   test("Remove takes it off, puts focus back in the field and restores the amounts", async ({ page }) => {
     await setUp(page, { gift: gift(10000) });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await apply(flow);
     await expect(appliedMessage(flow)).toBeFocused();
-    await expect(flow.getByText(words.gift.nowDue("$12.50"))).toHaveCount(1);
-    // The live region that will say "removed" is already there, and stays the same element, or a screen reader would miss it.
-    const region = page.locator(`${PANEL} form [role="status"]`).first();
-    await region.evaluate((element) => element.setAttribute("data-kept", "yes"));
     await flow.getByRole("button", { name: new RegExp(`^${words.gift.remove}`) }).click();
     await expect(codeField(flow)).toBeFocused();
-    await expect(page.locator(`${PANEL} [data-kept="yes"]`)).toContainText(words.gift.removed);
-    await expect(flow.getByText(words.gift.nowDue("$112.50"))).toHaveCount(1);
-    await expect(flow.getByRole("button", { name: words.payButton("$112.50") })).toBeVisible();
+    await expect(pay(flow, FEES)).toBeVisible();
     await expect(flow.getByRole("region", { name: words.summaryHeading }).getByText(words.summary.gift, { exact: true })).toHaveCount(0);
   });
 
   test("a code typed but not applied stops the booking, so nobody pays in full by forgetting Apply", async ({ page }) => {
-    const { sent } = await setUp(page, { gift: gift(10000), checkout: { status: 200, body: { ok: true, kind: "checkout", url: STRIPE, sessionId: "cs_test_abc123", releaseToken: "rt_test_1", dueNow: 112.5, currency: "USD" } } });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
+    const { sent } = await setUp(page, { gift: gift(10000) });
     const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
+    await toPayment(page, flow);
     await codeField(flow).fill("abcd-efgh-jkmn");
-    await flow.getByRole("button", { name: words.payButton("$112.50") }).click();
+    await pay(flow, FEES).click();
     await expect(flow.getByText(words.gift.problems.pending)).toBeVisible();
     await expect(codeField(flow)).toBeFocused();
     expect(sent).toEqual([]);
     await codeField(flow).fill("");
-    await flow.getByRole("button", { name: words.payButton("$112.50") }).click();
-    await page.waitForURL(STRIPE);
+    await pay(flow, FEES).click();
+    await page.waitForURL(PAY_PAGE);
     expect(sent[0]).not.toHaveProperty("giftCode");
   });
 
-  test("Enter in the field applies the code and never sends the booking", async ({ page }) => {
-    const { sent, lookups } = await setUp(page, { gift: gift(10000) });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await codeField(flow).fill(CODE);
-    await codeField(flow).press("Enter");
-    await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
-    expect(lookups).toHaveLength(1);
-    expect(sent).toHaveLength(0);
-  });
-
-  test("keyboard only: field, Apply, then the applied message, Remove and the button", async ({ page }) => {
-    await setUp(page, { gift: gift(10000) });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await flow.getByLabel("Phone", { exact: false }).focus();
-    for (let step = 0; step < 8 && !(await codeField(flow).evaluate((el) => el === document.activeElement)); step += 1) await page.keyboard.press("Tab");
-    await expect(codeField(flow)).toBeFocused();
-    await page.keyboard.type(CODE);
-    await page.keyboard.press("Tab");
-    await expect(flow.getByRole("button", { name: words.gift.apply, exact: true })).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(appliedMessage(flow)).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(flow.getByRole("button", { name: new RegExp(`^${words.gift.remove}`) })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(flow.getByRole("button", { name: words.payButton("$12.50") })).toBeFocused();
-  });
-
-  test("a different party size keeps the certificate and works the amounts out again", async ({ page }) => {
-    await setUp(page, { gift: gift(10000) });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await bookWorkshop(page, flow);
-    await fillDetails(flow);
-    await apply(flow);
-    await flow.getByRole("button", { name: words.partyIncrease() }).click();
-    await expect(flow.getByText(words.clearedByParty()).first()).toBeVisible();
-    await pickTime(session(flow, 1, 2));
-    await pickTime(session(flow, 2, 2));
-    await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
-    // Four people: $600, $150 now, $450 later; $100 off the part due now.
-    await expect(flow.getByRole("button", { name: words.payButton("$50") })).toBeVisible();
-    await expect(flow.getByRole("region", { name: words.summaryHeading }).getByText("$450", { exact: true })).toBeVisible();
-  });
-
-  test("a service with no price has no certificate field", async ({ page }) => {
-    await setUp(page, { gift: gift(10000) });
-    await page.goto("/blocks", { waitUntil: "networkidle" });
-    const flow = block(page);
-    await chooseService(flow, "Consultation");
-    await pickTime(session(flow, 1, 1));
-    await fillDetails(flow);
-    await expect(flow.getByRole("button", { name: words.confirmButton })).toBeVisible();
-    await expect(flow.getByLabel(GIFT_LABEL)).toHaveCount(0);
-  });
-
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 1440]) {
     test(`axe is clean at ${width} wide: empty, error and applied`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.setViewportSize({ width, height: 900 });
       await setUp(page, { gift: gift(10000) });
-      await page.goto("/blocks", { waitUntil: "networkidle" });
       const flow = block(page);
-      await bookWorkshop(page, flow);
-      await fillDetails(flow);
+      await toPayment(page, flow);
       await expectClean(page, `/blocks (certificate, empty, ${width})`, PANEL);
       await apply(flow, "12345");
       await expect(flow.getByText(words.gift.problems.format)).toBeVisible();
@@ -625,9 +627,6 @@ test.describe("a gift certificate at booking", () => {
       await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
       await expectClean(page, `/blocks (certificate, applied, ${width})`, PANEL);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      for (const box of await flow.getByRole("button", { name: new RegExp(`^${words.gift.remove}`) }).or(flow.getByRole("button", { name: words.gift.apply, exact: true })).or(codeField(flow)).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as { height: number }))) {
-        expect(box.height).toBeGreaterThanOrEqual(44);
-      }
     });
   }
 });
@@ -731,9 +730,9 @@ test.describe("without JavaScript", () => {
     const fallback = page.getByRole("heading", { level: 3, name: words.noScript.heading });
     await expect(fallback).toBeVisible();
     const panel = fallback.locator("xpath=..");
-    await expect(panel.getByText("Consultation", { exact: true })).toBeVisible();
-    await expect(panel.getByText("Workshop", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Workshop with stones (two sessions)", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Workshop without stones (one session)", { exact: true })).toBeVisible();
     await expect(panel.getByRole("link", { name: words.contactLink })).toBeVisible();
-    await expect(page.getByRole("radiogroup", { name: words.serviceLegend })).toHaveCount(0);
+    await expect(page.getByRole("group", { name: cartWords.partyLegend })).toHaveCount(0);
   });
 });

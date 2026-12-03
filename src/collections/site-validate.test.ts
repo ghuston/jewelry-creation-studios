@@ -199,7 +199,7 @@ describe("booking rules", () => {
   });
 
   it("limits the answers' text to what fits in the payment's notes", () => {
-    const fields = (bookingForm.fields as Record<string, unknown>[]).map((f) => (f["id"] === "design" ? { ...f, max: 3000 } : f));
+    const fields = (bookingForm.fields as Record<string, unknown>[]).map((f) => (f["id"] === "occasion" ? { ...f, max: 3000 } : f));
     has(run(withPage({ forms: [formFile({ fields })] })), "the booking form takes at most 2000");
   });
 
