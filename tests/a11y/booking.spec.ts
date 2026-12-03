@@ -5,7 +5,7 @@ import { FREE_SUMMARY_KEY, GIFT_CERTIFICATE_PATH, RESUME_KEY, type BookingSummar
 import { addDays, formatTime, localParts, zonedToUtc } from "../../src/booking/zone";
 import { CART_KEY } from "../../src/cart/cart";
 import { bookingWords } from "../../src/content/booking";
-import { bookingTerms } from "../../src/content/terms";
+import { bookingTerms, refundLine } from "../../src/content/terms";
 import { dayName } from "../../src/lib/booking-flow";
 
 // The booking block on the block showcase (/blocks) and the thank-you page. This site books from its cart, so the showcase shows
@@ -670,6 +670,20 @@ test.describe("the thank-you page", () => {
     await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeVisible();
     expect(events.filter(([name]) => name === "purchase")).toEqual([["purchase", { value: 112.5, currency: "USD", transaction_id: "pi_test_1" }]]);
     await expectClean(page, "/booking/thanks (booked)");
+  });
+
+  test("a cart booking: the rings, what is due later and by when, and the terms", async ({ page }) => {
+    const cart: BookingSummary = { ...summary, paidText: "$498.00", dueLaterText: "$2,729.89 due later", rings: ["Halo ring, 14K gold, Lab-grown diamonds, size 7", "Plain band, Sterling silver, size not given"], balanceDueBy: "Friday, December 18, 2026" };
+    await setUp(page, { confirm: { ...paid("booked"), summary: cart } });
+    await page.goto("/booking/thanks?session_id=cs_test_abc123", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeFocused();
+    await expect(page.getByText(words.thanks.booked.paid("$498.00"))).toBeVisible();
+    await expect(page.getByText("$2,729.89 due later")).toBeVisible();
+    await expect(page.getByText(words.thanks.booked.balanceDueBy("Friday, December 18, 2026"))).toBeVisible();
+    await expect(page.getByText("Halo ring, 14K gold, Lab-grown diamonds, size 7")).toBeVisible();
+    await expect(page.getByText(bookingTerms)).toBeVisible();
+    await expect(page.getByText(refundLine.replace(/^\[\[|\]\]$/g, ""))).toBeVisible();
+    await expectClean(page, "/booking/thanks (cart booking)");
   });
 
   test("clash: the owner will be in touch, and no times are promised", async ({ page }) => {

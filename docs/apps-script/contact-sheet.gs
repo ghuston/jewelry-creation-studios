@@ -42,6 +42,9 @@
  * a gift certificate paid for. Add these two headers after Notes:
  *   ... | Notes | Paid by card | Paid by certificate
  * Paid (H) is everything paid so far, by card and by certificate; Paid by certificate is like "$249.00 (ABCD-EFGH-JKMN)", or empty.
+ * A booking made from the cart has nine more columns, U to AC (29 in all; S and T are always there for it). Add these nine headers after Paid by certificate:
+ *   ... | Paid by certificate | Rings | Materials | Workshop fees | Sales tax | Total | Paid now | Gift codes used | Balance | Balance due by
+ * Rings holds one line per ring ("51591, 14K gold, Lab-grown diamonds, size 7"); Paid now is card plus certificate; Gift codes used is the code, or empty; Balance is "$0.00" when nothing is due.
  *
  * PayPal sites only (docs/PAYMENTS.md, "PayPal"). This Sheet is their database, through two more pairs of tabs:
  * Header row of the two PayPal orders tabs (one row per checkout; the Worker writes all of it, so leave it alone):
@@ -59,7 +62,7 @@
  * Every other failure returns {"ok":false} with no details.
  */
 
-var MAX_COLUMNS = 20;
+var MAX_COLUMNS = 30;
 var MAX_CELL_LENGTH = 6000;
 var MAX_DETAILS_LENGTH = 40000;
 var ORDER_STATES = ["open", "capturing", "done", "closed"];

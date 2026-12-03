@@ -184,6 +184,8 @@ export const bookingWords = {
       dueLater: (text: string) => text,
       emailed: "The details and a calendar file are in your inbox.",
       notEmailed: "Please keep this page for your records.",
+      /** A cart booking with a balance: `date` is like "Thursday, December 17, 2026". */
+      balanceDueBy: (date: string) => `Your balance is due by ${date}.`,
       sessionsLegend: "Your times",
     },
     clash: {
@@ -198,6 +200,6 @@ export const bookingWords = {
     error: { heading: "I could not check your booking", body: "If you paid, your payment is safe. Please get in touch and I will confirm it by hand." },
     freeMissing: { heading: "Thank you", body: "Your booking is confirmed." },
     noScript: { heading: "Thank you", body: "If you booked, the details are in your inbox. If you do not see them soon, please get in touch." },
-    summary: { reference: "Reference", people: "Rings", service: "Service", forItem: "For" },
+    summary: { reference: "Reference", people: "Rings", service: "Service", forItem: "For", rings: "Your rings", terms: "Booking terms" },
   },
 } as const;

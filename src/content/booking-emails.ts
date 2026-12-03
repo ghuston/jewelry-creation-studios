@@ -8,6 +8,7 @@
 
 import { capitalised } from "../booking/unit.ts";
 import { payWords, type PayWords } from "../payments/words.ts";
+import { bookingTerms, refundLine } from "./terms.ts";
 
 export type Facts = {
   business: string;
@@ -27,6 +28,8 @@ export type Facts = {
   item: string | null;
   /** A gift certificate that paid some of it. `paid` is what it paid, `card` what the card paid ("" when nothing), `left` what it has left, `ending` the last four characters of its code and `code` all of it (only the owner's emails use that). Missing: no certificate, and every email is as it always was. */
   certificate?: { paid: string; ending: string; code: string; left: string; card: string } | null;
+  /** A booking made from the cart: one line per ring and the money, each written with its cents. `balance` is "" when nothing is due; `dueBy` is "Thursday, December 17" and `dueByFull` has the year. Missing: not from the cart, and every email is as it always was. */
+  cart?: { rings: string[]; materials: string; fees: string; tax: string; total: string; balance: string; dueBy: string; dueByFull: string } | null;
 };
 
 export type Person = { name: string; email: string; phone: string };
@@ -41,9 +44,12 @@ const certificateLines = (v: Facts, reader: Reader): string[] =>
     : [];
 const moneyLines = (v: Facts, reader: Reader): string[] =>
   v.certificate ? [...certificateLines(v, reader), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])] : [...(v.paid ? [`Paid now: ${v.paid}`] : []), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])];
+/** The rings and what they cost, for a cart booking. */
+const cartLines = (v: Facts): string[] =>
+  v.cart ? ["Rings:", ...v.cart.rings.map((ring) => `- ${ring}`), `Materials: ${v.cart.materials}`, `Workshop fees: ${v.cart.fees}`, `Sales tax: ${v.cart.tax}`, `Total: ${v.cart.total}`] : [];
 const itemLine = (v: Facts): string[] => (v.item ? [`For: ${v.item}`] : []);
 
-const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
+const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...cartLines(v), ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
 
 /** What the owner does to put a certificate's value back when the booking cannot go ahead, where its balance is kept. */
 const putBack = (v: Facts, pay: PayWords): string => (v.certificate ? `The gift certificate paid ${v.certificate.paid} of it. If the booking cannot go ahead, put ${v.certificate.paid} back on certificate ${v.certificate.code} (${pay.giveBackPlace}), or refund it.` : "");
@@ -73,6 +79,8 @@ export const bookingEmails = {
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       paidSentence(v, `your booking with ${v.business} is confirmed`),
       detailsBlock(v, "visitor", v.choices),
+      ...(v.cart?.balance ? [`Your balance of ${v.cart.balance} is due by ${v.cart.dueByFull}.`] : []),
+      ...(v.cart ? [bookingTerms, refundLine] : []),
       "The attached file will add it to your calendar.",
       v.changeWording,
       v.policy,
@@ -102,6 +110,7 @@ export const bookingEmails = {
       `New booking: ${v.service} for ${v.name || v.email}`,
       "",
       detailsBlock(v, "owner"),
+      ...(v.cart?.balance ? ["", `Send a PayPal request for ${v.cart.balance} by ${v.cart.dueBy}`] : []),
       "",
       `Name: ${v.name}`,
       ...(v.email ? [`Email: ${v.email}`] : []),

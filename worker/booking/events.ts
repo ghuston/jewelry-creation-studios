@@ -6,6 +6,7 @@ import { addDays, daysBetween, formatLocalZoned, localParts, startOfLocalDay, zo
 import { payWords } from "../../src/payments/words.ts";
 import { log } from "../env.ts";
 import { formatMoney } from "../payments/money.ts";
+import { cartFigures, ringLines } from "./cart-lines.ts";
 import type { BookingDeps } from "./deps.ts";
 import type { CalendarEvent, EventChanges, NewEvent } from "./calendar.ts";
 import type { Outcome } from "../payments/types.ts";
@@ -212,6 +213,7 @@ export function bookingDescription(booking: Booking, index: number, timeZone: st
     `Service: ${booking.serviceName}`,
     `Session ${index + 1} of ${booking.starts.length}: ${formatLocalZoned(booking.starts[index] as number, timeZone)}`,
     booking.unit ? `${capitalised(booking.unit.many)}: ${booking.party}` : `Party: ${booking.party}`,
+    ...(booking.cart ? ["Rings:", ...ringLines(booking.cart).map((line) => `- ${escapeHtml(line)}`)] : []),
     `Name: ${escapeHtml(booking.name)}`,
     ...(booking.email ? [`Email: ${escapeHtml(booking.email)}`] : []),
     ...(booking.phone ? [`Phone: ${escapeHtml(booking.phone)}`] : []),
@@ -354,6 +356,7 @@ export function certificateText(booking: Booking): string {
 /** What the thank-you page and the visitor's email show. */
 export function summaryOf(deps: BookingDeps, booking: Booking): BookingSummary {
   const tz = deps.config.timeZone;
+  const figures = cartFigures(booking);
   return {
     reference: booking.reference,
     service: booking.serviceName,
@@ -364,5 +367,6 @@ export function summaryOf(deps: BookingDeps, booking: Booking): BookingSummary {
     dueLaterText: laterMinor(booking) > 0 ? `${formatMoney(laterMinor(booking), booking.currency)} due later` : "",
     certificateText: certificateText(booking),
     item: booking.item?.name ?? null,
+    ...(figures ? { rings: figures.rings, ...(figures.balanceMinor > 0 ? { balanceDueBy: figures.dueByFull } : {}) } : {}),
   };
 }

@@ -9,6 +9,7 @@ import { alertEmail, mismatchEmail, ownerEmail, visitorEmail, waitingEmail } fro
 import { bookingChanges, isMarkedCheck, isOurBooking, liveClaims, loadBusy, payNameOf, writeCalendarId } from "./events.ts";
 import { saveLedger } from "./ledger.ts";
 import { hasTimeLeft, type Claim } from "./lock.ts";
+import { withRingLines } from "./cart-lines.ts";
 import { spendCertificate } from "./certificate.ts";
 import { cardMinor, parseBooking, type Booking } from "./metadata.ts";
 
@@ -147,7 +148,9 @@ export async function holdsStand(deps: BookingDeps, booking: Booking, sessionId:
   return clash === null ? "unknown" : clash ? "no" : "yes";
 }
 
-export async function fulfil(deps: BookingDeps, provider: PaymentProvider, session: PaymentSession, booking: Booking, options: { webhookMissing: boolean }): Promise<FulfilResult> {
+export async function fulfil(deps: BookingDeps, provider: PaymentProvider, session: PaymentSession, judged: Booking, options: { webhookMissing: boolean }): Promise<FulfilResult> {
+  // A cart booking's rings are written with the catalog's names; a catalog that cannot be read leaves the slugs (never a failure).
+  const booking = await withRingLines(deps, judged);
   const payment = session.payment;
   const siteEmail = deps.config.siteEmail;
   if (!payment || !siteEmail || !deps.env.RESEND_API_KEY) {
@@ -239,7 +242,8 @@ export async function fulfil(deps: BookingDeps, provider: PaymentProvider, sessi
  * confirmation, with keys from the booking reference. True when the owner has it somewhere (the note or the ledger, R13);
  * the visitor's email failing is logged and does not fail the booking.
  */
-export async function finishFree(deps: BookingDeps, siteEmail: string, booking: Booking): Promise<boolean> {
+export async function finishFree(deps: BookingDeps, siteEmail: string, freed: Booking): Promise<boolean> {
+  const booking = await withRingLines(deps, freed);
   const { env } = deps;
   const bookedAtIso = new Date(deps.now()).toISOString();
   const ledger = await saveLedger(deps, booking, booking.reference, bookedAtIso, "Booked");

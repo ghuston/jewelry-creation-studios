@@ -97,6 +97,9 @@ export interface BookingSummary {
   /** "" without a gift certificate; otherwise like "$249.00 from gift certificate ending JKMN, $249.00 left on it". Only the last four characters of the code. */
   certificateText: string;
   item: string | null;
+  /** A cart booking only: one line per ring ("Halo ring, 14K gold, Lab-grown diamonds, size 7"), and while a balance is due the date it is due by ("Thursday, December 17, 2026"). The balance itself is `dueLaterText`. */
+  rings?: string[];
+  balanceDueBy?: string;
 }
 
 /** POST /api/booking/gift-certificate { code }. 404 while the setting is off. `ending` is the last four characters of the code, never more. */

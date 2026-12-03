@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CONFIRM_PATH, FREE_SUMMARY_KEY, RESUME_KEY, type BookingSummary, type ConfirmAnswer } from "@/booking/api";
 import { bookingWords } from "@/content/booking";
+import { bookingTerms, refundLine } from "@/content/terms";
+import { Text } from "@/components/ui/Text";
 import { firstReport, type StorageLike } from "@/gift-cards/browser-storage";
 import { RECHECK_AT_SECONDS, searchWithoutSessionId, sessionIdFrom } from "@/gift-cards/confirm";
 import { clearResume, readConfirm, readSummary, recalledBookingSession, rememberBookingSession } from "@/lib/booking-flow";
@@ -127,7 +129,7 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
       const { booked } = view.answer;
       if (booked === "booked") {
         heading = words.booked.heading;
-        lines = [summary.paidText ? words.booked.paid(summary.paidText) : words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), view.answer.emailed ? words.booked.emailed : words.booked.notEmailed];
+        lines = [summary.paidText ? words.booked.paid(summary.paidText) : words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), ...(summary.balanceDueBy ? [words.booked.balanceDueBy(summary.balanceDueBy)] : []), view.answer.emailed ? words.booked.emailed : words.booked.notEmailed];
       } else if (booked === "clash") {
         heading = words.clash.heading;
         lines = [words.clash.body(ownerName ?? words.clash.ownerFallback)];
@@ -144,7 +146,7 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
       } else {
         summary = view.summary;
         heading = words.booked.heading;
-        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), view.emailed ? words.booked.emailed : words.booked.notEmailed];
+        lines = [words.booked.free, ...(summary.certificateText ? [summary.certificateText] : []), ...(summary.dueLaterText ? [summary.dueLaterText] : []), ...(summary.balanceDueBy ? [words.booked.balanceDueBy(summary.balanceDueBy)] : []), view.emailed ? words.booked.emailed : words.booked.notEmailed];
       }
       break;
     case "notPaid":
@@ -208,6 +210,23 @@ export function BookingThanks({ backHref, ownerName }: { backHref: string; owner
                 ))}
               </ul>
               <p className="mt-3 text-small text-ink-2">{summary.zoneName}</p>
+              {summary.rings ? (
+                <>
+                  <p className="mt-5 font-ui text-item font-bold">{words.summary.rings}</p>
+                  <ul className="mt-2 text-list">
+                    {summary.rings.map((ring, index) => (
+                      <li key={`${index}-${ring}`} className="py-1">
+                        {ring}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 font-ui text-item font-bold">{words.summary.terms}</p>
+                  <p className="mt-2 text-small text-ink-2">{bookingTerms}</p>
+                  <p className="mt-2 text-small text-ink-2">
+                    <Text>{refundLine}</Text>
+                  </p>
+                </>
+              ) : null}
             </div>
           ) : null}
           {back ? <TextLink href={backHref}>{view.kind === "lapsed" ? words.lapsed.back : words.notPaid.back}</TextLink> : null}

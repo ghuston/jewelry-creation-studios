@@ -10,8 +10,10 @@ import { zonedToUtc } from "../src/booking/zone.ts";
 import type { CartRing } from "../src/cart/cart.ts";
 import { buildCatalogData } from "../src/catalog/data.ts";
 import type { CatalogData, PricingTable } from "../src/catalog/schema.ts";
+import { bookingTerms, refundLine } from "../src/content/terms.ts";
 import type { GiftCardSettings } from "../src/gift-cards/schema.ts";
 import type { CalendarClient, CalendarEvent, EventChanges, NewEvent } from "./booking/calendar.ts";
+import { CART_LEDGER_HEADERS } from "./booking/ledger.ts";
 import { resetBusyCache } from "./booking/events.ts";
 import { LockCore, memoryLock } from "./booking/lock.ts";
 import { parseBooking, type Booking } from "./booking/metadata.ts";
@@ -148,6 +150,7 @@ let sheet = new FakeSheet("webhook-test-secret", TABS);
 let calendar = new FakeCalendar();
 let logs: string[] = [];
 let assetRequests: string[] = [];
+let emails: { to: string; subject: string; text: string }[] = [];
 const real = { fetch: globalThis.fetch, log: console.log, now: Date.now };
 const ok = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
@@ -158,6 +161,7 @@ beforeEach(() => {
   calendar = new FakeCalendar();
   logs = [];
   assetRequests = [];
+  emails = [];
   resetPayPalToken();
   resetBusyCache();
   Date.now = () => clock;
@@ -167,7 +171,11 @@ beforeEach(() => {
     if (Object.hasOwn(paypal.keys, new URL(url).hostname)) return paypal.fetch(url, init);
     if (url.startsWith("https://script.google.com/")) return sheet.fetch(init);
     if (url.includes("turnstile/v0/siteverify")) return ok({ success: true, hostname: new URL(ORIGIN).hostname, action: "booking" });
-    if (url === "https://api.resend.com/emails") return ok({ id: "email" });
+    if (url === "https://api.resend.com/emails") {
+      const sent = JSON.parse(String(init.body)) as { to: string | string[]; subject: string; text?: string };
+      emails.push({ to: String(sent.to), subject: sent.subject, text: sent.text ?? "" });
+      return ok({ id: "email" });
+    }
     throw new Error(`Unexpected fetch: ${url}`);
   }) as typeof fetch;
 });
@@ -464,5 +472,103 @@ describe("booking from the cart: gift certificates", () => {
     assert.equal(refused.status, 409);
     assert.deepEqual(refused.body, { ok: false, error: "amount_refused", minCents: 0, maxCents: TOTAL - 30_000, full: false });
     assertNothingStarted();
+  });
+});
+
+describe("booking from the cart: the records and the emails", () => {
+  /** Monday December 21 and Tuesday December 22: the balance is due Friday, December 18. */
+  const LATER = [at("2026-12-21"), at("2026-12-22")];
+  const TWO_RINGS = [STONES, BAND];
+  const SIZED_BAND: CartRing = { ...BAND, ringSize: "6" };
+
+  async function booked(w: W, overrides: Body): Promise<void> {
+    const started = await checkout(w, cartBody({ starts: LATER, cart: TWO_RINGS, ...overrides }));
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    paypal.approve();
+    assert.equal((await confirmBooking(w)).body["booked"], "booked");
+  }
+  const ownerNote = () => emails.find((email) => email.subject.startsWith("New booking"));
+  const visitorNote = () => emails.find((email) => email.to === EMAIL);
+
+  test("the Bookings row has 29 cells: the rings, the money, the balance and the date it is due", async () => {
+    await booked(worker(), { payNow: 49_800 });
+    const row = sheet.rows("Bookings")[0] ?? [];
+    assert.equal(row.length, 29);
+    assert.equal(row.length, CART_LEDGER_HEADERS.length);
+    assert.deepEqual(row.slice(7, 9), ["$498.00", "$2,729.89"], "Paid and Due later keep their meaning");
+    assert.deepEqual(row.slice(18), [
+      "$498.00",
+      "",
+      "Halo ring, 14K gold, Lab-grown diamonds, size 7\nPlain band, Sterling silver, size not given",
+      "$2,523.00",
+      "$498.00",
+      "$206.89",
+      "$3,227.89",
+      "$498.00",
+      "",
+      "$2,729.89",
+      "Fri, Dec 18, 2026",
+    ]);
+  });
+
+  test("Christian's note says to send a PayPal request for the balance, and the visitor's email carries the terms", async () => {
+    await booked(worker(), { payNow: 49_800 });
+    const owner = ownerNote();
+    assert.ok(owner, "the owner's note was sent");
+    assert.ok(owner.text.includes("Send a PayPal request for $2,729.89 by Friday, December 18"), owner.text);
+    assert.ok(owner.text.includes("- Halo ring, 14K gold, Lab-grown diamonds, size 7"));
+    assert.ok(owner.text.includes("- Plain band, Sterling silver, size not given"));
+    for (const line of ["Materials: $2,523.00", "Workshop fees: $498.00", "Sales tax: $206.89", "Total: $3,227.89", "Paid now: $498.00"]) assert.ok(owner.text.includes(line), line);
+    const visitor = visitorNote();
+    assert.ok(visitor, "the visitor's email was sent");
+    assert.ok(visitor.text.includes("Your balance of $2,729.89 is due by Friday, December 18, 2026."), visitor.text);
+    assert.ok(visitor.text.includes(bookingTerms));
+    assert.ok(visitor.text.includes(refundLine));
+    assert.ok(visitor.text.includes("- Halo ring, 14K gold, Lab-grown diamonds, size 7"));
+    assert.ok(visitor.text.includes("Total: $3,227.89"));
+  });
+
+  test("the calendar entry lists the rings", async () => {
+    await booked(worker(), { payNow: 49_800, cart: [STONES, SIZED_BAND] });
+    const entry = calendar.kind("booking")[0];
+    assert.ok(entry?.description.includes("- Halo ring, 14K gold, Lab-grown diamonds, size 7"), entry?.description);
+    assert.ok(entry?.description.includes("- Plain band, Sterling silver, size 6"));
+  });
+
+  test("paying everything leaves a balance of $0.00 and no PayPal request to send", async () => {
+    await booked(worker(), { payNow: 322_789 });
+    const row = sheet.rows("Bookings")[0] ?? [];
+    assert.equal(row.length, 29);
+    assert.deepEqual([row[7], row[8], row[25], row[27]], ["$3,227.89", "$0.00", "$3,227.89", "$0.00"]);
+    assert.ok(!ownerNote()?.text.includes("Send a PayPal request"), ownerNote()?.text);
+    assert.ok(!visitorNote()?.text.includes("Your balance of"));
+    assert.ok(visitorNote()?.text.includes(bookingTerms), "the terms are in the email either way");
+  });
+
+  test("a certificate's code is listed, and its part is in Paid by certificate and Paid now", async () => {
+    sheet.add("Gift cards", cardRow(CODE, "$100.00"));
+    await booked(worker(), { cart: [STONES], giftCode: CODE, giftApplied: 10_000, payNow: 14_900 });
+    const row = sheet.rows("Bookings")[0] ?? [];
+    assert.equal(row.length, 29);
+    assert.deepEqual([row[18], row[19], row[25], row[26], row[27]], ["$149.00", `$100.00 (${CODE})`, "$249.00", CODE, "$2,729.89"]);
+  });
+
+  test("a catalog that cannot be read at that point never fails a paid booking: the slugs and ids are written", async () => {
+    const w = worker();
+    const started = await checkout(w, cartBody({ starts: LATER, payNow: FEES }));
+    assert.equal(started.status, 200, JSON.stringify(started.body));
+    paypal.approve();
+    const noAssets = env({ ASSETS: { fetch: async () => new Response("", { status: 500 }) } as unknown as Fetcher });
+    const response = await w.fetch(get(`/api/booking/confirm?session_id=${returned()}`), noAssets);
+    assert.equal(((await response.json()) as Record<string, unknown>)["booked"], "booked");
+    const row = sheet.rows("Bookings")[0] ?? [];
+    assert.equal(row[20], "51591, 14k-gold, lab-grown-diamonds, size 7");
+  });
+
+  test("a booking that is not from the cart keeps its 18 cells", async () => {
+    const w = worker({ ...BOOKING, cart: undefined });
+    const free = await w.fetch(post("/api/booking/checkout", { service: WITHOUT.id, party: 1, starts: [at("2026-12-01")], answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100" }, returnPath: "/book", turnstileToken: "t", company_fax: "" }), env());
+    assert.equal(free.status, 200);
+    assert.equal(sheet.rows("Bookings")[0]?.length, 20, "redemption is on, so the two payment columns are there and no more");
   });
 });

@@ -196,7 +196,31 @@ export function readSummary(body: unknown): BookingSummary | null {
     sessions.push({ start: entry["start"], end: entry["end"], label });
   }
   const item = body["item"];
-  return { reference, service, party, sessions, zoneName, paidText, dueLaterText, certificateText, item: typeof item === "string" ? item.slice(0, 300) : null };
+  // A cart booking's rings and the date its balance is due; a summary from before the cart has neither.
+  const rings: string[] = [];
+  if (body["rings"] !== undefined) {
+    if (!Array.isArray(body["rings"]) || body["rings"].length > 20) return null;
+    for (const ring of body["rings"]) {
+      const line = shortText(ring, 300);
+      if (line === null) return null;
+      rings.push(line);
+    }
+  }
+  const balanceDueBy = body["balanceDueBy"] === undefined ? undefined : shortText(body["balanceDueBy"], 80);
+  if (balanceDueBy === null) return null;
+  return {
+    reference,
+    service,
+    party,
+    sessions,
+    zoneName,
+    paidText,
+    dueLaterText,
+    certificateText,
+    item: typeof item === "string" ? item.slice(0, 300) : null,
+    ...(body["rings"] !== undefined ? { rings } : {}),
+    ...(balanceDueBy !== undefined ? { balanceDueBy } : {}),
+  };
 }
 
 /** The confirm route's answer as the page may use it, or null when it is not one. A "paid" answer must carry its summary and figures. */

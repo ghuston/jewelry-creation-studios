@@ -28,6 +28,7 @@ import { verifyTurnstile } from "../turnstile.ts";
 import { newEventId } from "./calendar.ts";
 import { ledgerContext, prepareCertificate, spendCertificate } from "./certificate.ts";
 import type { BookingDeps } from "./deps.ts";
+import { attachRingLines } from "./cart-lines.ts";
 import { bookingEvent, holdEvent, insertOrAdopt, loadBusyForBooking, removeEvents, summaryOf, writeCalendarId } from "./events.ts";
 import { finishFree } from "./fulfil.ts";
 import { hasTimeLeft, type Claim, type Lease } from "./lock.ts";
@@ -540,7 +541,8 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
 
   if (mode === "development") {
     log("dry_run", { booking: true, paid: dueNowMinor > 0 });
-    const dev = parseBooking(bookingMetadata(input, attribution, receivedAt));
+    const devRead = parseBooking(bookingMetadata(input, attribution, receivedAt));
+    const dev = devRead && attachRingLines(devRead, catalog);
     if (!dev) return reply({ ok: false, error: "failed" }, 502);
     if (dueNowMinor > 0) return reply({ ok: true, kind: "checkout", url: cancelUrl, sessionId: "dev", dueNow: dueNowMinor / 100, currency: currency.toUpperCase(), releaseToken: input.releaseToken }, 200);
     const summary: BookingSummary = { ...summaryOf(deps, dev), reference: "dev" };
@@ -587,7 +589,8 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     log("booking_metadata_too_big");
     return reply({ ok: false, error: "rejected" }, 400);
   }
-  const booking = parseBooking(metadata);
+  const parsed = parseBooking(metadata);
+  const booking = parsed && attachRingLines(parsed, catalog);
   if (!booking) {
     log("booking_metadata_invalid");
     return reply({ ok: false, error: "failed" }, 502);
@@ -623,7 +626,7 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
   const withGift = (gift: GiftUse): { booking: Booking; metadata: Record<string, string> } | null => {
     const written = bookingMetadata({ ...input, gift }, attribution, receivedAt);
     const read = parseBooking(written);
-    return read ? { booking: read, metadata: written } : null;
+    return read ? { booking: attachRingLines(read, catalog), metadata: written } : null;
   };
   const ctx: Context = { deps, service, party: shape.party, booking, metadata, certificate, withGift, calendarId, provider, cancelUrl, claims: [], releaseToken: input.releaseToken, splitFor };
   let outcome: Response | "free_written";

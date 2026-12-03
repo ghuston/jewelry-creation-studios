@@ -75,6 +75,8 @@ export interface BookingCart {
   feesMinor: number;
   taxMinor: number;
   dueBy: string;
+  /** One written line per ring, filled in when the booking is confirmed (`attachRingLines`); never part of the metadata. */
+  ringLines?: string[];
 }
 
 /** What a certificate paid, now and later together, and where its balance is kept. Written to the metadata before the payment page exists. */

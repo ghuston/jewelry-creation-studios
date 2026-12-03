@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { exampleBooking } from "../booking/example.ts";
 import type { Service } from "../booking/schema.ts";
 import { bookingWords as words } from "../content/booking.ts";
-import { readConfirm, clearResume, dayName, dayTile, durationText, lengthText, loadResume, moneyText, priceParts, ruleText, saveResume, weekDays, type StorageLike } from "./booking-flow.ts";
+import { readConfirm, readSummary, clearResume, dayName, dayTile, durationText, lengthText, loadResume, moneyText, priceParts, ruleText, saveResume, weekDays, type StorageLike } from "./booking-flow.ts";
 
 const [consultation, workshop] = exampleBooking.services;
 if (!consultation || !workshop) throw new Error("example services missing");
@@ -56,6 +56,16 @@ test("a confirm answer is read only when it is whole", () => {
   assert.deepEqual(readConfirm({ status: "lapsed" }), { status: "lapsed" });
   assert.equal(readConfirm({ status: "weird" }), null);
   assert.equal(readConfirm(null), null);
+});
+
+test("a cart booking's rings and due date are read, and nothing else is let through", () => {
+  const summary = { reference: "r", service: "Workshop", party: 2, sessions: [], zoneName: "Central Standard Time", paidText: "$498.00", dueLaterText: "$2,729.89 due later", certificateText: "", item: null };
+  const cart = { ...summary, rings: ["Halo ring, 14K gold, size 7"], balanceDueBy: "Friday, December 18, 2026" };
+  assert.deepEqual(readSummary(cart), cart);
+  assert.equal(readSummary(summary)?.rings, undefined);
+  assert.equal(readSummary({ ...cart, rings: "x" }), null);
+  assert.equal(readSummary({ ...cart, rings: [1] }), null);
+  assert.equal(readSummary({ ...cart, balanceDueBy: 5 }), null);
 });
 
 test("resume data round-trips and bad data is ignored", () => {
