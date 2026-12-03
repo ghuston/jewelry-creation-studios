@@ -29,7 +29,7 @@ export type Facts = {
   /** A gift certificate that paid some of it. `paid` is what it paid, `card` what the card paid ("" when nothing), `left` what it has left, `ending` the last four characters of its code and `code` all of it (only the owner's emails use that). Missing: no certificate, and every email is as it always was. */
   certificate?: { paid: string; ending: string; code: string; left: string; card: string } | null;
   /** A booking made from the cart: one line per ring and the money, each written with its cents. `balance` is "" when nothing is due; `dueBy` is "Thursday, December 17" and `dueByFull` has the year. Missing: not from the cart, and every email is as it always was. */
-  cart?: { rings: string[]; materials: string; fees: string; tax: string; total: string; balance: string; dueBy: string; dueByFull: string } | null;
+  cart?: { rings: string[]; ringNames: string[]; materials: string; fees: string; tax: string; total: string; balance: string; dueBy: string; dueByFull: string } | null;
 };
 
 export type Person = { name: string; email: string; phone: string };
@@ -44,12 +44,12 @@ const certificateLines = (v: Facts, reader: Reader): string[] =>
     : [];
 const moneyLines = (v: Facts, reader: Reader): string[] =>
   v.certificate ? [...certificateLines(v, reader), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])] : [...(v.paid ? [`Paid now: ${v.paid}`] : []), ...(v.dueLater ? [`Still to pay: ${v.dueLater}`] : [])];
-/** The rings and what they cost, for a cart booking. */
-const cartLines = (v: Facts): string[] =>
-  v.cart ? ["Rings:", ...v.cart.rings.map((ring) => `- ${ring}`), `Materials: ${v.cart.materials}`, `Workshop fees: ${v.cart.fees}`, `Sales tax: ${v.cart.tax}`, `Total: ${v.cart.total}`] : [];
+/** The rings and what they cost, for a cart booking. The visitor's email names the rings but not the sizes they typed. */
+const cartLines = (v: Facts, reader: Reader): string[] =>
+  v.cart ? ["Rings:", ...(reader === "owner" ? v.cart.rings : v.cart.ringNames).map((ring) => `- ${ring}`), `Materials: ${v.cart.materials}`, `Workshop fees: ${v.cart.fees}`, `Sales tax: ${v.cart.tax}`, `Total: ${v.cart.total}`] : [];
 const itemLine = (v: Facts): string[] => (v.item ? [`For: ${v.item}`] : []);
 
-const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...cartLines(v), ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
+const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = []): string => [`${v.service}`, sessionsBlock(v), ...partyLine(v), ...choices, ...cartLines(v, reader), ...moneyLines(v, reader), ...itemLine(v), `Reference: ${v.reference}`].join("\n");
 
 /** What the owner does to put a certificate's value back when the booking cannot go ahead, where its balance is kept. */
 const putBack = (v: Facts, pay: PayWords): string => (v.certificate ? `The gift certificate paid ${v.certificate.paid} of it. If the booking cannot go ahead, put ${v.certificate.paid} back on certificate ${v.certificate.code} (${pay.giveBackPlace}), or refund it.` : "");

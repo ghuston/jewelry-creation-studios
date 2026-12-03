@@ -48,7 +48,7 @@ export function facts(deps: BookingDeps, booking: Booking): Facts {
     paid: cardMinor(booking) > 0 ? formatMoney(cardMinor(booking), booking.currency) : "",
     dueLater: laterMinor(booking) > 0 ? formatMoney(laterMinor(booking), booking.currency) : "",
     item: booking.item?.name ?? null,
-    ...(figures ? { cart: { rings: figures.rings, materials: figures.materials, fees: figures.fees, tax: figures.tax, total: figures.total, balance: figures.balanceMinor > 0 ? figures.balance : "", dueBy: figures.dueByLong, dueByFull: figures.dueByFull } } : {}),
+    ...(figures ? { cart: { rings: figures.rings, ringNames: figures.ringNames, materials: figures.materials, fees: figures.fees, tax: figures.tax, total: figures.total, balance: figures.balanceMinor > 0 ? figures.balance : "", dueBy: figures.dueByLong, dueByFull: figures.dueByFull } } : {}),
     ...(booking.gift
       ? {
           certificate: {

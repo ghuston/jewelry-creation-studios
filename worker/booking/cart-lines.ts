@@ -15,22 +15,28 @@ import { cardMinor, laterMinor } from "./metadata.ts";
 
 const sizeText = (ring: BookedRing): string => (ring.ringSize.trim() === "" ? "size not given" : `size ${ring.ringSize.trim()}`);
 
-/** "Halo ring, 14K gold, Lab-grown diamonds, size 7" from today's catalog; the slug and option ids where it cannot say. */
-export function ringLine(ring: BookedRing, catalog: Pick<CatalogData, "items" | "pricing"> | null): string {
+/** "Halo ring, 14K gold, Lab-grown diamonds" (no size): what a visitor's own email may repeat, because the size is text they typed. */
+export function ringName(ring: BookedRing, catalog: Pick<CatalogData, "items" | "pricing"> | null): string {
   const item = catalog !== null && Object.hasOwn(catalog.items, ring.item) ? catalog.items[ring.item] : undefined;
   const priced = catalog !== null && item !== undefined ? itemizedPrice(item, catalog.pricing, { options: ring.options }, ring.item) : null;
   const choices = priced !== null && priced.ok ? priced.result.choices.map((choice) => choice.label) : Object.values(ring.options);
-  return [item?.name ?? ring.item, ...choices, sizeText(ring)].join(", ");
+  return [item?.name ?? ring.item, ...choices].join(", ");
 }
+
+/** "Halo ring, 14K gold, Lab-grown diamonds, size 7" from today's catalog; the slug and option ids where it cannot say. */
+export const ringLine = (ring: BookedRing, catalog: Pick<CatalogData, "items" | "pricing"> | null): string => `${ringName(ring, catalog)}, ${sizeText(ring)}`;
 
 /** One line per ring: the names when they were looked up, the slugs and ids when not. */
 export const ringLines = (cart: BookingCart): string[] => cart.ringLines ?? cart.rings.map((ring) => ringLine(ring, null));
+
+/** The same rings without their sizes, for the visitor's emails. */
+export const ringNames = (cart: BookingCart): string[] => cart.ringNames ?? cart.rings.map((ring) => ringName(ring, null));
 
 /** The booking with its ring lines written from this catalog. A booking that is not from the cart, or already has them, is returned as it is. */
 export function attachRingLines(booking: Booking, catalog: Pick<CatalogData, "items" | "pricing"> | null): Booking {
   const { cart } = booking;
   if (cart === null || cart.ringLines !== undefined) return booking;
-  return { ...booking, cart: { ...cart, ringLines: cart.rings.map((ring) => ringLine(ring, catalog)) } };
+  return { ...booking, cart: { ...cart, ringLines: cart.rings.map((ring) => ringLine(ring, catalog)), ringNames: cart.rings.map((ring) => ringName(ring, catalog)) } };
 }
 
 /** The same, reading `/catalog.json` through the site's own assets (a failed read keeps the slugs). */
@@ -41,6 +47,8 @@ export async function withRingLines(deps: { env: ContactEnv; url: URL }, booking
 
 export interface CartFigures {
   rings: string[];
+  /** The rings without their sizes. */
+  ringNames: string[];
   materials: string;
   fees: string;
   tax: string;
@@ -64,6 +72,7 @@ export function cartFigures(booking: Booking): CartFigures | null {
   const balanceMinor = laterMinor(booking);
   return {
     rings: ringLines(cart),
+    ringNames: ringNames(cart),
     materials: money(cart.materialsMinor),
     fees: money(cart.feesMinor),
     tax: money(cart.taxMinor),

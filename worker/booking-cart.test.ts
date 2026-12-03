@@ -524,8 +524,16 @@ describe("booking from the cart: the records and the emails", () => {
     assert.ok(visitor.text.includes("Your balance of $2,729.89 is due by Friday, December 18, 2026."), visitor.text);
     assert.ok(visitor.text.includes(bookingTerms));
     assert.ok(visitor.text.includes(refundLine));
-    assert.ok(visitor.text.includes("- Halo ring, 14K gold, Lab-grown diamonds, size 7"));
+    assert.ok(visitor.text.includes("- Halo ring, 14K gold, Lab-grown diamonds\n"), "the ring is named");
+    assert.ok(!visitor.text.includes("size 7") && !visitor.text.includes("size not given"), "the size they typed is not repeated to them");
     assert.ok(visitor.text.includes("Total: $3,227.89"));
+  });
+
+  test("a ring size that looks like a formula reaches the Rings cell as plain text", async () => {
+    await booked(worker(), { payNow: 49_800, cart: [{ ...STONES, ringSize: '=HYPERLINK("http://x","y")' }, BAND] });
+    const cell = sheet.rows("Bookings")[0]?.[20] ?? "";
+    assert.ok(!cell.startsWith("="), cell);
+    assert.ok(cell.includes('=HYPERLINK("http://x","y")'), cell);
   });
 
   test("the calendar entry lists the rings", async () => {

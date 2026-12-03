@@ -77,6 +77,8 @@ export interface BookingCart {
   dueBy: string;
   /** One written line per ring, filled in when the booking is confirmed (`attachRingLines`); never part of the metadata. */
   ringLines?: string[];
+  /** The same rings without their sizes (the size is typed by the visitor, so their own email leaves it out). */
+  ringNames?: string[];
 }
 
 /** What a certificate paid, now and later together, and where its balance is kept. Written to the metadata before the payment page exists. */
