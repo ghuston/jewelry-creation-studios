@@ -163,7 +163,7 @@ export function newReleaseToken(random: (n: number) => Uint8Array = (n) => crypt
 }
 
 /** Stripe's one line. After a certificate the card pays only the rest, and the line says so, because the figure is not the price. */
-const lineName = (booking: Booking): string => `${booking.serviceName} booking${booking.unit ? `, ${countText(booking.party, booking.unit)}` : ""} (${booking.gift ? bookingEmails.restAfterCertificate : laterMinor(booking) > 0 ? "deposit" : "full payment"})`;
+const lineName = (booking: Booking): string => `${booking.serviceName} booking${booking.cart ? `, ${countText(booking.cart.rings.length, { one: "ring", many: "rings" })}` : ""}${booking.unit ? `, ${countText(booking.party, booking.unit)}` : ""} (${booking.gift ? bookingEmails.restAfterCertificate : laterMinor(booking) > 0 ? "deposit" : "full payment"})`;
 
 /** The payment page for what the card pays (30 minutes, cards only). Stripe wants a page to stay open at least 30 minutes; one more minute covers the time this request takes. */
 async function createPage(ctx: Context, provider: PaymentProvider, currency: PaymentCurrency): Promise<{ ok: true; id: string; url: string; expiresAt: number } | { ok: false; misconfigured: boolean }> {
@@ -520,7 +520,8 @@ export async function handleCheckout(request: Request, deps: BookingDeps): Promi
     serviceId: service.id,
     serviceName: service.name,
     party: shape.party,
-    unit: customUnit(service),
+    // A cart booking counts people; its rings are listed one by one.
+    unit: priced ? null : customUnit(service),
     starts: shape.starts,
     ends: shape.starts.map((start, index) => start + (service.sessions[index]?.minutes ?? 0) * 60_000),
     eventIds: shape.starts.map(() => newEventId()),

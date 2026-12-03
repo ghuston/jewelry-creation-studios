@@ -69,7 +69,7 @@ export async function appendRow(keyJson: string | undefined, sheetId: string | u
     if (present === null) return false;
     if (present) return true;
   }
-  const range = encodeURIComponent(a1Range(tab, "A:T"));
+  const range = encodeURIComponent(a1Range(tab, "A:AD"));
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
   const body = JSON.stringify({ values: [row.map(safeCell)] });
   for (let attempt = 1; attempt <= 2; attempt++) {

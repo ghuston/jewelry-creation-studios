@@ -17,6 +17,8 @@ export interface BookingOptions {
   lock?: SlotLock;
   /** The most rings a cart booking takes. Default: `cartMax` in the bundled `src/content/catalog.json`, the cart's own limit. */
   cartMax?: number;
+  /** The booking details form's file contents, for a test that needs a different form. Default: the bundled `src/content/forms/booking.json`. */
+  form?: unknown;
 }
 
 /** What every booking route needs, built once per request (or per cron run) by `createWorker`. */

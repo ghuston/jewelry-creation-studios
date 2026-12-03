@@ -282,4 +282,4 @@ IDs cannot reach the live site. Do not set it in Workers Builds.
 ## Sheet columns and the 20-column limit
 
 The Apps Script writer accepts up to 20 columns, so existing Sheets keep saving. The contact tabs grow from 11 to 16
-columns (A to P). The form tabs grow from 6 to 11 columns (A to K). The service-account writer reads `A:T`.
+columns (A to P). The form tabs grow from 6 to 11 columns (A to K). The service-account writer reads `A:AD` (30 columns, room for a cart booking row of 29).

@@ -89,7 +89,7 @@ const unitOf = (service: Record<string, unknown>): UnitWords => {
 };
 
 const cartText = (value: unknown): string => (isObject(value) ? `with stones ${quote(value.withStones)}, without stones ${quote(value.withoutStones)}` : "off");
-const countedIn =(words: UnitWords): string => (words.custom ? `${words.many} (one is a ${quote(words.one)})` : "people");
+const countedIn = (words: UnitWords): string => (words.custom ? `${words.many} (one is a ${quote(words.one)})` : "people");
 
 const paymentText = (value: unknown, symbol: string): string => {
   const payment = record(value);

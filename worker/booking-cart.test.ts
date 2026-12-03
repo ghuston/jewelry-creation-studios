@@ -511,6 +511,19 @@ describe("booking from the cart: the records and the emails", () => {
     ]);
   });
 
+  test("the party is people, never rings: one ring and 3 people say 3 people everywhere", async () => {
+    await booked(worker(), { payNow: 49_800, party: 3, cart: [STONES] });
+    const owner = ownerNote();
+    assert.ok(owner?.text.includes("People: 3"), owner?.text);
+    assert.ok(!owner?.text.includes("Rings: 3"), owner?.text);
+    assert.equal((sheet.rows("Bookings")[0] ?? [])[3], "3 people", "Party size");
+    const entry = calendar.kind("booking")[0];
+    assert.ok(entry?.summary.includes("(3 people)"), entry?.summary);
+    assert.ok(entry?.description.includes("People: 3"), entry?.description);
+    assert.equal(paypal.orders.at(-1)?.description, "Workshop with stones booking, 1 ring, 3 people (deposit)");
+    assert.ok(orderBooking()?.unit?.many === "people");
+  });
+
   test("Christian's note says to send a PayPal request for the balance, and the visitor's email carries the terms", async () => {
     await booked(worker(), { payNow: 49_800 });
     const owner = ownerNote();
@@ -529,11 +542,12 @@ describe("booking from the cart: the records and the emails", () => {
     assert.ok(visitor.text.includes("Total: $3,227.89"));
   });
 
-  test("a ring size that looks like a formula reaches the Rings cell as plain text", async () => {
-    await booked(worker(), { payNow: 49_800, cart: [{ ...STONES, ringSize: '=HYPERLINK("http://x","y")' }, BAND] });
-    const cell = sheet.rows("Bookings")[0]?.[20] ?? "";
-    assert.ok(!cell.startsWith("="), cell);
-    assert.ok(cell.includes('=HYPERLINK("http://x","y")'), cell);
+  test("a formula typed as the name or the ring size reaches the Sheet as plain text (fails if safeCell is removed from the writer)", async () => {
+    await booked(worker(), { payNow: 49_800, answers: { name: "=HYPERLINK(\"http://x\",\"y\")", email: EMAIL, phone: "(555) 010-0100" }, cart: [{ ...STONES, ringSize: '=HYPERLINK("http://x","y")' }, BAND] });
+    const row = sheet.rows("Bookings")[0] ?? [];
+    assert.ok(row[4]?.startsWith("'="), `the name cell is guarded: ${row[4]}`);
+    assert.ok(!(row[20] ?? "").startsWith("="), row[20]);
+    assert.ok((row[20] ?? "").includes('=HYPERLINK("http://x","y")'), row[20]);
   });
 
   test("the calendar entry lists the rings", async () => {
@@ -573,7 +587,7 @@ describe("booking from the cart: the records and the emails", () => {
     assert.equal(row[20], "51591, 14k-gold, lab-grown-diamonds, size 7");
   });
 
-  test("a booking that is not from the cart keeps its 18 cells", async () => {
+  test("a booking that is not from the cart keeps its 20 cells (18 plus the two payment columns)", async () => {
     const w = worker({ ...BOOKING, cart: undefined });
     const free = await w.fetch(post("/api/booking/checkout", { service: WITHOUT.id, party: 1, starts: [at("2026-12-01")], answers: { name: NAME, email: EMAIL, phone: "(555) 010-0100" }, returnPath: "/book", turnstileToken: "t", company_fax: "" }), env());
     assert.equal(free.status, 200);

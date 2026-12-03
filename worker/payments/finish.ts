@@ -19,12 +19,21 @@ const TRY_SECONDS = 3 * 86_400;
 const TELL_SECONDS = 86_400;
 const TOLD_MARK = "hl_stuck";
 
+/** Who paid: the name with an email in angle brackets, or the phone number when they gave no email. */
+export function whoText(metadata: Record<string, string>): string {
+  const name = metadata["name"] ?? metadata["buyer_name"] ?? "";
+  const email = metadata["email"] ?? metadata["buyer_email"] ?? "";
+  const phone = metadata["phone"] ?? "";
+  const how = email !== "" ? `<${email}>` : phone !== "" ? `phone ${phone}` : "";
+  return `${name} ${how}`.trim();
+}
+
 async function tellOwner(deps: GiftCardDeps, provider: PaymentProvider, session: PaymentSession): Promise<void> {
   const { siteEmail, fromName } = deps.config;
   const payment = session.payment;
   if (!siteEmail || !payment || payment.metadata[TOLD_MARK] !== undefined || deps.now() / 1000 - session.created < TELL_SECONDS) return;
   const { metadata } = session;
-  const { subject, text } = stuckPaymentEmail({ order: payment.id, what: metadata["kind"] === "booking" ? `Booking ${metadata["ref"] ?? ""}`.trim() : "Gift card", who: `${metadata["name"] ?? metadata["buyer_name"] ?? ""} <${metadata["email"] ?? metadata["buyer_email"] ?? ""}>`, paid: session.paymentStatus === "paid" });
+  const { subject, text } = stuckPaymentEmail({ order: payment.id, what: metadata["kind"] === "booking" ? `Booking ${metadata["ref"] ?? ""}`.trim() : "Gift card", who: whoText(metadata), paid: session.paymentStatus === "paid" });
   if (await sendEmail(deps.env.RESEND_API_KEY, { from: `${fromName} <${siteEmail}>`, to: siteEmail, replyTo: siteEmail, subject, text }, `pay-${payment.id}-stuck`, "payment_stuck")) await provider.writeMarks(payment.id, { [TOLD_MARK]: "sent" });
 }
 

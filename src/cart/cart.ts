@@ -1,5 +1,6 @@
 // The visitor's cart: a short list of rings saved in the browser. Import-free apart from siblings, so the browser and the Worker share it.
 import { ID_RE } from "../catalog/schema.ts";
+import { cleanLine } from "../forms/clean.ts";
 
 export const CART_KEY = "jcs-cart";
 export const CART_EVENT = "hl-cart-change";
@@ -7,10 +8,12 @@ export const CART_EVENT = "hl-cart-change";
 export type CartRing = { id: string; item: string; options: Record<string, string>; ringSize: string };
 
 const RING_ID_RE = /^[A-Za-z0-9-]{1,64}$/;
-const SIZE_MAX = 40;
+/** The longest ring size kept. */
+export const SIZE_MAX = 40;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const cleanSize = (size: string): string => size.trim().slice(0, SIZE_MAX);
+/** One line: control characters and line breaks become spaces (the owner email, the Sheet and the calendar take it as written), then cut. */
+const cleanSize = (size: string): string => cleanLine(size).slice(0, SIZE_MAX).trim();
 
 function parseRing(raw: unknown): CartRing | null {
   if (!isRecord(raw)) return null;
@@ -47,6 +50,11 @@ export function addRing(rings: readonly CartRing[], ring: Omit<CartRing, "id">, 
 
 export function removeRing(rings: readonly CartRing[], id: string): CartRing[] {
   return rings.filter((ring) => ring.id !== id);
+}
+
+/** The cart without the rings whose ids are listed. */
+export function removeRings(rings: readonly CartRing[], ids: readonly string[]): CartRing[] {
+  return rings.filter((ring) => !ids.includes(ring.id));
 }
 
 export function setRingSize(rings: readonly CartRing[], id: string, size: string): CartRing[] {

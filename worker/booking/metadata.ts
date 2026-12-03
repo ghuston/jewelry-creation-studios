@@ -25,6 +25,7 @@ const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
  * to the same metadata later, so a booking's own keys stay within what is left.
  */
 export const METADATA_KEY_BUDGET = 50 - MARK_KEYS.length - 1;
+const PEOPLE = { one: "person", many: "people" } as const;
 const REFERENCE = new RegExp(`^BK-[${GIFT_CODE_ALPHABET}]{8}$`);
 const EVENT_ID = /^[0-9a-v]{5,100}$/;
 
@@ -281,7 +282,6 @@ function readCart(metadata: Record<string, string>, total: number): BookingCart 
   }
 }
 
-
 /** The booking in a session's metadata, or null when it is not a booking or is malformed in any way. */
 export function parseBooking(metadata: Record<string, string>): Booking | null {
   if (metadata["kind"] !== BOOKING_KIND) return null;
@@ -315,7 +315,8 @@ export function parseBooking(metadata: Record<string, string>): Booking | null {
     serviceId,
     serviceName: metadata["service_name"] ?? serviceId,
     party,
-    unit: unitFromText(metadata["unit"]),
+    // A cart booking counts people whatever the service's own unit is: the rings are listed one by one.
+    unit: cart ? PEOPLE : unitFromText(metadata["unit"]),
     starts,
     ends,
     eventIds,

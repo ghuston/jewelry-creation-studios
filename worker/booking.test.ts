@@ -4,6 +4,7 @@
 // that drops a repeated idempotency key, an Apps Script that skips a booking reference it already holds, a Pipeline app and
 // a Turnstile. Nothing leaves the process and every value is obviously fake.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import type { CheckoutAnswer, ConfirmAnswer, TimesAnswer } from "../src/booking/api.ts";
 import type { BookingSettings, Hours, Interval, Service } from "../src/booking/schema.ts";
@@ -34,6 +35,10 @@ const PHONE = "(555) 010-0100";
 const NOTE = "Allergic to cats";
 const DESIGN = "Stackable ring";
 const PEOPLE_LABEL = "How many people are coming?";
+const PEOPLE = "4";
+/** The real booking form plus a choice question (a dropdown), so the walk can show that a choice answer, and only a choice answer, reaches the visitor. */
+const CHOICE_FORM: { fields: Record<string, unknown>[] } = JSON.parse(readFileSync(new URL("../src/content/forms/booking.json", import.meta.url), "utf8"));
+CHOICE_FORM.fields.splice(3, 0, { id: "people", type: "dropdown", label: PEOPLE_LABEL, options: ["1", "2", "3", "4", "5", "6"], required: true, error: "Please tell us how many people are coming." });
 // Friday 2026-11-27, noon in Chicago.
 const START = Date.UTC(2026, 10, 27, 18, 0, 0);
 const TAGGED_PATH = "/?utm_source=google&utm_medium=cpc&utm_campaign=spring-sale&gclid=Abc_123-x";
@@ -549,9 +554,9 @@ describe("times", () => {
 
 describe("the walk: times, checkout, payment, one signed webhook", () => {
   test("a two-session workshop for three: the Worker's deposit, holds, then one booking per session, one email each, one row, the source", async () => {
-    const w = worker();
+    const w = worker(BASE, SETTINGS, { form: CHOICE_FORM });
     const cookie = await sourceCookie(w);
-    const response = await checkout(w, baseBody([FIRST(), SECOND()]), env(), cookie);
+    const response = await checkout(w, baseBody([FIRST(), SECOND()], { answers: { name: NAME, email: EMAIL, phone: PHONE, people: PEOPLE, occasion: NOTE } }), env(), cookie);
     assert.equal(response.status, 200);
     assert.ok(response.body.ok && response.body.kind === "checkout");
     const token = response.body.ok && response.body.kind === "checkout" ? response.body.releaseToken : "";
@@ -606,7 +611,7 @@ describe("the walk: times, checkout, payment, one signed webhook", () => {
     const [buyer] = emailsOf("buyer");
     assert.equal(buyer?.to, EMAIL);
     assert.equal(buyer?.subject, "Your booking with Example Co");
-    for (const piece of ["Hi Ada,", "Session 1 of 2: Tuesday, December 1, 2026, 9:00 AM", "Session 2 of 2: Friday, December 4, 2026, 9:00 AM", "Central Standard Time", "Paid now: $112.50", "Still to pay: $337.50", "Party size: 3", "To change your booking, reply to this email.", "Cancel 48 hours ahead for a refund."]) {
+    for (const piece of ["Hi Ada,", "Session 1 of 2: Tuesday, December 1, 2026, 9:00 AM", "Session 2 of 2: Friday, December 4, 2026, 9:00 AM", "Central Standard Time", "Paid now: $112.50", "Still to pay: $337.50", "Party size: 3", `${PEOPLE_LABEL} ${PEOPLE}`, "To change your booking, reply to this email.", "Cancel 48 hours ahead for a refund."]) {
       assert.ok(buyer?.text.includes(piece), `missing: ${piece}`);
     }
     // Only the answers of choice questions go to the visitor: what they typed could be mailed to anyone's address.
@@ -650,6 +655,8 @@ describe("the walk: times, checkout, payment, one signed webhook", () => {
     assert.deepEqual(row?.row.slice(11, 13), ["google / cpc", "spring-sale"], "the lead source is the visit's, kept from checkout time");
     assert.equal(row?.row[16], "Booked");
     assert.ok(row?.row[17]?.includes(NOTE));
+    assert.ok(row?.row[17]?.includes(`${PEOPLE_LABEL}: ${PEOPLE}`), "the Sheet row says how many are coming");
+    assert.ok(owner?.text.includes(`${PEOPLE_LABEL}: ${PEOPLE}`));
     assert.equal(session.metadata["party"], "3", "how many are coming never changes what is charged for");
 
     assert.deepEqual(

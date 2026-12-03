@@ -170,7 +170,7 @@ cart takes the workshop fees online. The editor shows the change as "Booking fro
   range with `amount_refused` (409, with the range). A card part of 1 to 49 cents is refused: it is 0 or at least the card
   minimum (50 cents), so the lowest and highest offers are always chargeable.
 - **Balance and due date.** The balance is the total minus what is paid now. It is due at least 3 days before the first
-  session (`balanceDueDate` in `src/cart/payment.ts`). When the first session is less than 3 days away, only the full total
+  session (`balanceDueDate` in `src/cart/payment.ts`). When the first session is 3 days away or less, only the full total
   is accepted. The owner's email says "Send a PayPal request for $X by <date>"; the visitor's email and the thank-you page
   state the balance and the date. The site never charges the balance.
 - **Phone-only bookings.** The details form needs an email or a phone number (`oneOf`). With no email, nothing is sent to the

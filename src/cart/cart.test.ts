@@ -10,6 +10,11 @@ describe("parseCart", () => {
     assert.equal(out.length, 1);
     assert.equal(out[0]?.ringSize, "9".repeat(40));
   });
+  test("control characters and line breaks in a size become single spaces, in the browser and in the Worker", () => {
+    const out = parseCart([ring("a1", { ringSize: "7\r\n=SUM(1)\u0000\u202f\tx\u0007" })], 6);
+    assert.equal(out[0]?.ringSize, "7 =SUM(1) x");
+    assert.equal(setRingSize([ring("a1")], "a1", "6\n1/2")[0]?.ringSize, "6 1/2");
+  });
   test("caps at max", () => {
     const many = Array.from({ length: 10 }, (_, i) => ring(`r${i}`));
     assert.equal(parseCart(many, 6).length, 6);
