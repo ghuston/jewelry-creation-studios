@@ -15,9 +15,10 @@ describe("validateGiftCards", () => {
     assert.deepEqual(validateGiftCards(exampleGiftCards, on), []);
   });
 
-  test("the committed file passes with payments off (selling is false)", () => {
-    const data: unknown = JSON.parse(readFileSync(new URL("../content/gift-cards.json", import.meta.url), "utf8"));
-    assert.deepEqual(validateGiftCards(data, off), []);
+  test("the committed file passes with payments on, and with selling off it passes without payments", () => {
+    const data = JSON.parse(readFileSync(new URL("../content/gift-cards.json", import.meta.url), "utf8")) as Record<string, unknown>;
+    assert.deepEqual(validateGiftCards(data, on), []);
+    assert.deepEqual(validateGiftCards({ ...data, selling: false }, off), []);
   });
 
   test("selling on while payments is off gives the one plain message", () => {

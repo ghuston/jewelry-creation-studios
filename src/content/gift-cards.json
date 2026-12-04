@@ -1,5 +1,5 @@
 {
-  "selling": false,
+  "selling": true,
   "amounts": [
     { "amount": 249, "label": "One workshop" },
     { "amount": 498, "label": "Workshop for two" }

@@ -14,6 +14,13 @@
       }
     },
     {
+      "type": "booking",
+      "anchor": "book",
+      "content": {
+        "heading": "Your booking"
+      }
+    },
+    {
       "type": "prose",
       "anchor": "before-you-book",
       "content": {

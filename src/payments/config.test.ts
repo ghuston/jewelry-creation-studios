@@ -51,7 +51,8 @@ describe("currencies", () => {
     assert.deepEqual(union, [...PAYMENT_CURRENCIES]);
   });
 
-  test("the template ships with payments off", () => {
-    assert.equal(siteConfig.payments, null);
+  test("the site's payments setting is off, or a known provider and currency", () => {
+    const set = siteConfig.payments;
+    assert.ok(set === null || ((set.provider === "stripe" || set.provider === "paypal") && (PAYMENT_CURRENCIES as readonly string[]).includes(set.currency)));
   });
 });

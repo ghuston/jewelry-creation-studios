@@ -4,8 +4,8 @@ import { siteConfig } from "../site.config.ts";
 import { buildWorkerConfig, workerConfig } from "./config.ts";
 
 describe("buildWorkerConfig: payments and the gift card tabs", () => {
-  test("the template has payments off and the default tab names", () => {
-    assert.equal(workerConfig.payments, null);
+  test("the site's own payments setting and the default tab names", () => {
+    assert.deepEqual(workerConfig.payments, siteConfig.payments);
     assert.equal(workerConfig.sheetTabs.giftCards, "Gift cards");
     assert.equal(workerConfig.sheetTabs.giftCardsPreview, "Gift cards preview");
   });
@@ -29,22 +29,22 @@ describe("buildWorkerConfig: payments and the gift card tabs", () => {
     assert.equal(built.sheetTabs.giftCardsPreview, "Cards test");
   });
 
-  test("booking: the template has it off; a set value is carried through with the business's time zone", () => {
-    assert.equal(workerConfig.booking, null);
+  test("booking: the site's own setting; a set value is carried through with the business's time zone", () => {
+    assert.deepEqual(workerConfig.booking, siteConfig.booking);
     const built = buildWorkerConfig({ ...siteConfig, business: { ...siteConfig.business, timeZone: "America/Chicago" }, booking: { calendarId: "cal@example.test", busyCalendarIds: ["busy@example.test"], previewCalendarId: null } });
     assert.deepEqual(built.booking, { calendarId: "cal@example.test", busyCalendarIds: ["busy@example.test"], previewCalendarId: null });
     assert.equal(built.timeZone, "America/Chicago");
   });
 
-  test("giftCardRedemption: off in the template and when missing; on only with the setting, payments and booking all set", () => {
-    assert.equal(workerConfig.giftCardRedemption, false);
+  test("giftCardRedemption: the site's own setting, off when missing; on only with the setting, payments and booking all set", () => {
+    assert.equal(workerConfig.giftCardRedemption, siteConfig.giftCardRedemption && siteConfig.payments !== null && siteConfig.booking !== null);
     assert.equal(buildWorkerConfig({ ...siteConfig, payments: undefined, booking: undefined }).giftCardRedemption, false);
     const payments = { provider: "stripe", currency: "usd" } as const;
     const booking = { calendarId: "cal@example.test", busyCalendarIds: [], previewCalendarId: null };
     const base = { ...siteConfig, business: { ...siteConfig.business, timeZone: "America/Chicago" } };
     assert.equal(buildWorkerConfig({ ...base, payments, booking, giftCardRedemption: true }).giftCardRedemption, true);
     assert.equal(buildWorkerConfig({ ...base, payments, booking, giftCardRedemption: false }).giftCardRedemption, false);
-    assert.equal(buildWorkerConfig({ ...base, payments, booking }).giftCardRedemption, false);
+    assert.equal(buildWorkerConfig({ ...base, payments, booking, giftCardRedemption: undefined }).giftCardRedemption, false);
     assert.equal(buildWorkerConfig({ ...base, payments: null, booking, giftCardRedemption: true }).giftCardRedemption, false);
     assert.equal(buildWorkerConfig({ ...base, payments, booking: null, giftCardRedemption: true }).giftCardRedemption, false);
   });

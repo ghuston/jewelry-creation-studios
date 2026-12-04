@@ -169,7 +169,7 @@ export const siteConfig = {
    * needs contact.destination "sheet" and contact.sheetWriter "apps-script". Owner-only file: no chat tool can turn payments on. Two-decimal
    * currencies only (src/payments/config.ts keeps the same list). After a change run `npm run sync:config`.
    */
-  payments: null as null | { provider: "stripe" | "paypal"; currency: "usd" | "cad" | "gbp" | "eur" | "aud" | "nzd" },
+  payments: { provider: "paypal", currency: "usd" } as null | { provider: "stripe" | "paypal"; currency: "usd" | "cad" | "gbp" | "eur" | "aud" | "nzd" },
   /**
    * Booking (docs/BOOKING.md; design: docs/superpowers/specs/2026-11-27-booking-design.md, R1 and R2). null means nothing
    * ships: no booking route answers, wrangler.jsonc has no lock binding or cron, the booking thank-you page is not built and
@@ -178,14 +178,18 @@ export const siteConfig = {
    * free/busy"). `previewCalendarId` is a test calendar for branch previews (null: previews show times but cannot book).
    * Owner-only file: no chat tool can connect a calendar. After a change run `npm run sync:config`.
    */
-  booking: null as null | { calendarId: string; busyCalendarIds: string[]; previewCalendarId: string | null },
+  booking: {
+    calendarId: "christian@choiceji.com",
+    busyCalendarIds: [],
+    previewCalendarId: "c_cd4b4b7bb4f79366a20fbaa972113253f95f82e21631f20f359b0a0f39e2d79c@group.calendar.google.com",
+  } as null | { calendarId: string; busyCalendarIds: string[]; previewCalendarId: string | null },
   /**
    * Gift certificates spent at booking checkout (docs/PAYMENTS.md; design: docs/superpowers/specs/2026-11-30-gift-certificate-redemption-design.md,
    * G1). false means nothing ships: no code field on the booking step, the lookup route answers 404, a sale opens no
    * account and Bookings rows keep their 18 cells. true needs `payments` and `booking` (`npm run check:config`). Owner-only
    * file: no chat tool can turn it on. It changes nothing in wrangler.jsonc.
    */
-  giftCardRedemption: false as boolean,
+  giftCardRedemption: true as boolean,
   /** Published price text. Empty means none is published (not a launch blocker). */
   prices: { website: "" },
   /** Extra origins appended to the CSP in public/_headers. */

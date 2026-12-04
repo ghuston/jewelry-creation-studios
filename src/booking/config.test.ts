@@ -7,9 +7,8 @@ const set = { calendarId: "cal@example.test", busyCalendarIds: ["busy@example.te
 const site = (booking: typeof set | null) => ({ booking, domain: { productionBranch: "main" } });
 
 describe("bookingForBuild", () => {
-  test("the template has booking off", () => {
-    assert.equal(siteConfig.booking, null);
-    assert.equal(bookingForBuild(siteConfig, {}), null);
+  test("the site's own setting is carried through as it is", () => {
+    assert.deepEqual(bookingForBuild(siteConfig, {}), siteConfig.booking);
   });
 
   test("null stays null and a set value is returned as it is, on every build", () => {

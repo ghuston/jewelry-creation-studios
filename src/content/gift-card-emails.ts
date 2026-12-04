@@ -6,6 +6,7 @@
  */
 
 import { payWords, type PayWords } from "../payments/words.ts";
+import { statementAfter } from "./terms.ts";
 
 export type Facts = {
   business: string;
@@ -24,6 +25,7 @@ export const giftCardEmails = {
     const lines = [
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       `Thank you for buying a gift card from ${v.business}. Your payment of ${v.amount} went through, and the certificate is attached to this email as a PDF.`,
+      statementAfter,
       `The code on it is ${v.code}.`,
       v.redeemWording,
       ...expiry(v.validUntil),
