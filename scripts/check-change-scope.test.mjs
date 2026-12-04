@@ -525,6 +525,9 @@ function makeRepo(setup) {
   write("src/content/pages/contact.json", pageText("/contact"));
   write("src/content/pages/about.json", pageText("/about", { menu: { label: "About", order: 20, places: ["header"] } }));
   for (const name of ["business", "brand", "notice", "catalog", "gift-cards", "booking"]) write(`src/content/${name}.json`, readFileSync(new URL(`../src/content/${name}.json`, import.meta.url)));
+  // brand.json names its logo image, so the temporary repo needs that file too.
+  const brandLogo = JSON.parse(readFileSync(new URL("../src/content/brand.json", import.meta.url), "utf8")).logo;
+  if (brandLogo) write(`public${brandLogo.src}`, readFileSync(new URL(`../public${brandLogo.src}`, import.meta.url)));
   // A pricing table with no designs in it: this temporary repo holds no catalog items, whatever the site's own file lists.
   const realPricing = JSON.parse(readFileSync(new URL("../src/content/pricing.json", import.meta.url), "utf8"));
   write("src/content/pricing.json", `${JSON.stringify({ ...realPricing, exact: {}, amounts: {} }, null, 2)}\n`);
