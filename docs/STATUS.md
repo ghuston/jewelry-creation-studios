@@ -42,6 +42,10 @@ runs, unchanged: `docs/history/STATUS-history.md`.
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
 
+0. Copy in the split accessibility job (owner-only file), so the launch PR's `a11y` check can pass: on one runner the
+   suite hit Playwright's 10 minute cap on the launch PR (384 passed, 56 did not run; job 12m42s). The proposal runs
+   three parallel shards and keeps the one required check named `a11y` (`docs/proposals/ci.yml.proposed`; the copy
+   commands are in the PR). The ruleset does not change.
 1. The sandbox walk on the launch PR's preview, with PayPal's sandbox (`docs/PAYMENTS.md`, "PayPal" and "Partial
    payments"; `docs/BOOKING.md` sections 3 and 4). Include the cart cases: a cart of two rings paying the workshop
    fees only, then Christian sends the PayPal request for the balance from his email's line; a full payment; a gift
@@ -58,7 +62,6 @@ In order. Every step here is an account, a secret, DNS, money or a decision, so 
    (`docs/TRACKING.md`, "Privacy page wording").
 7. Decide whether choice-jewelers.com links here.
 8. Optional, later: the owner's chat editor (its price tools still show totals before tax) and Cloudflare Web Analytics.
-9. If the `a11y` CI job stays over 12 minutes, copy in the split workflow proposal named in the launch PR.
 
 ## For the master
 
@@ -81,7 +84,9 @@ Grant away; one Opus session, superpowers executing the plan inline, one Sonnet 
 worktree, then review-code, review-a11y and review-security once on the whole branch.
 - **Launch PR, open, not merged (Grant merges after the sandbox walk):** prices to the cent with `check:prices`, final
   wording, calendar, PayPal, gift certificates and redemption switched on, the Christian Tyler Designs line, the logo,
-  the change report's design sample. Its GitHub checks are in the run's report and the PR.
+  the change report's design sample, and a fix for the `a11y` test that failed on `main` since #13 (a gift certificate
+  message shown twice). GitHub on the last run: `check`, `lighthouse`, `dependency-review`, CodeQL, `change-scope`,
+  `change-report` (3m43s, no longer timing out) and Workers Builds pass; `a11y` fails on the 10 minute cap until step 0.
 
 ### Calls I made
 
@@ -102,7 +107,7 @@ worktree, then review-code, review-a11y and review-security once on the whole br
 
 | Measure | This run |
 |---|---|
-| Wall-clock time | see the run's report (the timing is filled in when CI finishes) |
-| Commits | see the PR |
-| Time in checks | see the run's report |
-| Time waiting on CI | see the run's report |
+| Wall-clock time | about 1 hour 15 minutes (16:07 to 17:22), CI included |
+| Commits | 14 on the branch (this STATUS included) |
+| Time in checks | about 25 minutes: `check:fast` before every commit, `check` once, the full a11y suite once (2 minutes locally) and the booking and cart specs 3 times, Lighthouse on 13 pages (7 minutes) |
+| Time waiting on CI | about 35 minutes: GitHub queued the first runs late, then one full run (`a11y` 12m42s, `lighthouse` 10m34s) |
