@@ -269,7 +269,7 @@ describe("a good submission in production", () => {
     assert.match(append.url, /\/spreadsheets\/sheet-123\/values\/'Submissions'!A%3AAD:append\?valueInputOption=RAW&insertDataOption=INSERT_ROWS$/);
     const row = (append.json?.values as string[][])[0];
     assert.equal(row.length, 16);
-    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, null]);
+    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, ""]);
     assert.equal(row[10], "production");
 
     const [notify] = called("notify");
@@ -609,9 +609,27 @@ describe("the Apps Script sheet writer", () => {
     assert.equal(call.json?.tab, "Submissions");
     const row = call.json?.row as string[];
     assert.equal(row.length, 16);
-    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, null]);
+    assert.deepEqual(row.slice(1, 6), ["Booking a workshop", "", "'=HYPERLINK(\"x\")", VISITOR.email, ""]);
     assert.equal(row[10], "production");
     assert.ok(String(called("notify")[0].json?.text).includes("Sheet: saved"));
+  });
+
+  test("a contact form without business, tools and website: every cell is a string and the row saves", async () => {
+    // The real Apps Script (docs/apps-script/contact-sheet.gs) refuses a row with any cell that is not a string.
+    responders.webhook = () => {
+      const row = called("webhook").at(-1)?.json?.row;
+      return jsonResponse({ ok: Array.isArray(row) && row.every((cell) => typeof cell === "string") });
+    };
+    const response = await appsWorker.fetch(post(valid), env());
+    assert.equal(response.status, 200);
+    const row = rowCall().json?.row as unknown[];
+    for (const [index, cell] of row.entries()) assert.equal(typeof cell, "string", `cell ${index}`);
+    assert.deepEqual([row[5], row[7], row[8]], ["", "", ""], "business, tools and website are empty");
+    const notifyText = String(called("notify")[0].json?.text);
+    assert.ok(notifyText.includes("Sheet: saved"), notifyText);
+    for (const email of [...called("notify"), ...called("reply")]) {
+      for (const part of [email.json?.text, email.json?.html]) assert.ok(!String(part ?? "").includes("undefined"), "no email prints undefined");
+    }
   });
 
   test("preview rows go to the Preview tab", async () => {
@@ -776,6 +794,7 @@ describe("the Pipeline app destination", () => {
   test("an empty business is left out of the request", async () => {
     await pipelineWorker.fetch(post(valid), env());
     assert.deepEqual(Object.keys(intake().json ?? {}).sort(), ["email", "message", "name"]);
+    assert.ok(!String(intake().json?.message).includes("undefined"), "fields the form does not have never print undefined");
   });
 
   test("2xx (200 for a repeat, 201 for a new lead) means saved", async () => {

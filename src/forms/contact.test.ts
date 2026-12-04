@@ -63,8 +63,13 @@ describe("validateContact over the one validator", () => {
   test("returns today's value shape", () => {
     assert.deepEqual(validateContact(valid), {
       ok: true,
-      value: { need: "both", topic: "", name: "Ada Lovelace", email: "ada@example.org", business: undefined, message: "Hello", tools: undefined, website: undefined, source: "Google" },
+      value: { need: "both", topic: "", name: "Ada Lovelace", email: "ada@example.org", business: "", message: "Hello", tools: "", website: "", source: "Google" },
     });
+  });
+  test("a text field the form does not have comes back as an empty string, so every value is a string", () => {
+    const result = validateContact({ need: "both", name: "Ada Lovelace", email: "ada@example.org", message: "Hello" });
+    assert.ok(result.ok);
+    if (result.ok) for (const [key, value] of Object.entries(result.value)) assert.equal(typeof value, "string", key);
   });
   test("cleans text", () => {
     const result = validateContact({ need: "both", name: " Ada\nLovelace ", email: " ada@example.org ", message: "Line one\r\nLine two\u0007" });
