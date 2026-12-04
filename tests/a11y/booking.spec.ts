@@ -651,6 +651,9 @@ test.describe("a gift certificate at booking", () => {
     await apply(flow);
     await pay(flow, "$398.00").click();
     await expect(flow.getByText(words.errors.giftChanged)).toBeVisible();
+    // Said once, by the status region beside the button: a second, delayed announcement used to repeat it on slow machines.
+    await page.waitForTimeout(250);
+    await expect(flow.getByText(words.errors.giftChanged)).toHaveCount(1);
     await expect(flow.getByText(words.gift.takesOff("$50.00"))).toBeVisible();
     await expect(pay(flow, "$448.00")).toBeVisible();
     await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");

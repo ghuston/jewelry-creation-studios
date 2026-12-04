@@ -373,8 +373,9 @@ export function CartBookingFlow({ view, cart }: BookingFlowProps & { cart: CartS
         setCartChanged(true);
         return fail("cartChanged");
       case "gift_changed":
+        // The error shows beside the button, inside a status region that announces it once; saying it again here put the
+        // same text on the page twice.
         setGift((previous) => (previous === null ? null : { ...previous, balanceMinor: body.balanceMinor }));
-        say(words.errors.giftChanged);
         return fail("giftChanged");
       case "gift_refused":
         setGift(null);
