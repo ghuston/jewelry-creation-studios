@@ -13,3 +13,10 @@ test("a stock photo in a content file is a launch problem, once per use, with it
 test("a file with no stock photo has no problem", () => {
   assert.deepEqual(stockPhotoProblems("a.json", '{ "src": "/images/uploads/real.webp" }'), []);
 });
+
+test("a stock photo the owner approved for launch is not a problem; the others still are", () => {
+  const text = '{\n  "src": "/images/stock/torch-wide.webp",\n  "src": "/images/stock/bench-tile.webp"\n}';
+  assert.deepEqual(stockPhotoProblems("a.json", text, ["/images/stock/torch-wide.webp"]), [
+    "a.json:3  stock photo /images/stock/bench-tile.webp: replace it with Christian's own",
+  ]);
+});

@@ -1,0 +1,20 @@
+{
+  "about": "Stock photos approved to launch in place of Christian's own, read by npm run check:placeholders. Any stock photo not listed here still fails the launch gate. Remove an entry when Christian's photo replaces it.",
+  "decided": "Grant, 2026-12-03: launch with the stock photos, including the one standing in for Christian's photo on About; his own photos replace them later.",
+  "photos": [
+    { "src": "/images/stock/bands-band.webp" },
+    { "src": "/images/stock/bands-detail-tile.webp" },
+    { "src": "/images/stock/bands-phone.webp" },
+    { "src": "/images/stock/bands-tile.webp" },
+    { "src": "/images/stock/bands-wide.webp" },
+    { "src": "/images/stock/bench-phone.webp" },
+    { "src": "/images/stock/bench-square.webp" },
+    { "src": "/images/stock/bench-tile.webp" },
+    { "src": "/images/stock/bench-wide.webp" },
+    { "src": "/images/stock/torch-band.webp" },
+    { "src": "/images/stock/torch-phone.webp" },
+    { "src": "/images/stock/torch-square.webp" },
+    { "src": "/images/stock/torch-tile.webp" },
+    { "src": "/images/stock/torch-wide.webp" }
+  ]
+}

@@ -12,8 +12,7 @@
     {
       "type": "hero",
       "content": {
-        "title": "Privacy Policy",
-        "intro": "[[NOTE: This is draft wording from docs/TRACKING.md. It needs Grant, Christian and legal review before launch; remove this note when it is done.]]"
+        "title": "Privacy Policy"
       }
     },
     {
@@ -26,7 +25,7 @@
           },
           {
             "heading": "Information we collect",
-            "body": "When you send us a note, we collect your name, your email address and your message. When you book a workshop, we also collect your phone number, the design you are making, your ring size and the occasion if you tell us. When you pay, Stripe takes your card details. We never see or store them."
+            "body": "When you send us a note, we collect your name, your email address and your message. When you book a workshop, we collect your name, your email address or phone number, how many people are coming, the designs you are making, your ring sizes and the occasion if you tell us. The designs you add to your cart are kept in your own browser, on your device; we see them only when you book. When you pay, PayPal processes the payment and takes your card details. We never see or store them."
           },
           {
             "heading": "How we use it",
@@ -34,26 +33,26 @@
           },
           {
             "heading": "Who we share it with",
-            "body": "Your note goes to Christian's inbox and to one Google Sheet we keep. Bookings go on a Google Calendar. Stripe takes payments for workshops and gift certificates. Cloudflare hosts this site and checks that forms are filled in by people. Resend sends our emails. These providers handle your details only to do that job."
+            "body": "Your note goes to Christian's inbox and to one Google Sheet we keep. Bookings go on a Google Calendar. PayPal processes payments for workshops and gift certificates. Cloudflare hosts this site and checks that forms are filled in by people. Resend sends our emails. These providers handle your details only to do that job."
           },
           {
             "heading": "Cookies, analytics and ad tags",
-            "body": "This site uses analytics and advertising measurement tools from Google and Meta. They count visits and show which ads bring visitors. The site also sets its own cookie that remembers which ad or website brought you here, for 90 days. If you send us a message, we keep that with your message. If your browser sends the Global Privacy Control signal, the Google and Meta tools do not load."
+            "body": "This site sets its own cookie that remembers which ad or website brought you here, for 90 days. If you send us a message, we keep that with your message. It is not shared with anyone else. The site uses no analytics or advertising tools from other companies."
           },
           {
             "heading": "How long we keep it",
-            "body": "We keep notes, bookings and payment records for as long as we need them to run the studio and meet tax and legal duties. After that we delete them. [[Retention period: Christian to confirm]]"
+            "body": "We keep notes, bookings and payment records for as long as we need them to run the studio and meet tax and legal duties. After that we delete them."
           },
           {
             "heading": "Your choices and rights",
-            "body": "You can ask us what we hold about you, ask us to correct it or ask us to delete it. Write to christian@choiceji.com or call (719) 322-4297. You can also turn on Global Privacy Control in your browser to stop the analytics and ad tags."
+            "body": "You can ask us what we hold about you, ask us to correct it or ask us to delete it. Write to christian@choiceji.com or call (719) 322-4297."
           },
           {
             "heading": "Contact",
             "body": "Questions about this policy? Write to christian@choiceji.com or call (719) 322-4297."
           }
         ],
-        "footnote": "[[Last updated date]]"
+        "footnote": "Last updated December 3, 2026"
       }
     }
   ]
