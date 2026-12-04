@@ -28,7 +28,7 @@ const SILVER = { id: "r-silver", item: "d-32", options: { metal: "sterling-silve
 const FEES = "$498.00";
 const TOTAL = "$3,227.82";
 const FEES_CENTS = 49800;
-const TOTAL_CENTS = 322789;
+const TOTAL_CENTS = 322782;
 
 const TURNSTILE_STUB = `(() => {
   let options = null;

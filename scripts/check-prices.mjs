@@ -85,7 +85,8 @@ export function comparePrices({ rows, pricing, overrides }) {
           continue;
         }
         const exported = cents(row.values[column] ?? "");
-        if (exported === null) differences.push(`${slug} ${key}: the export's ${column} on line ${row.line} is "${row.values[column] ?? ""}", not an amount`);
+        // The cell's text is never printed: the export holds customer names, and a shifted column could put one here.
+        if (exported === null) differences.push(`${slug} ${key}: the export's ${column} on line ${row.line} is not an amount`);
         else if (site !== exported) differences.push(`${slug} ${key}: site ${amount}, export ${(exported / 100).toFixed(2)} (${column}, line ${row.line})`);
       }
     }

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { CART_KEY } from "../../src/cart/cart";
 import { cartWords } from "../../src/content/cart";
-import { ringSizeHint } from "../../src/content/terms";
+import { refundLine, ringSizeHint } from "../../src/content/terms";
 
 // The cart: the design page's Add to cart, the count in the header and the /cart page. The cart lives in localStorage, so the
 // tests seed it before the page loads. Nothing here needs the Worker.
@@ -51,7 +51,7 @@ test("a cart with two rings lists them, totals them and has no violations", asyn
   await expect(page.locator("#cart-totals + dl")).toContainText("$3,227.82");
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(2);
   await expect(page.getByRole("link", { name: cartWords.book.label })).toHaveAttribute("href", cartWords.book.href);
-  await expect(page.getByText("Refund on cancellation: Christian to confirm")).toBeVisible();
+  await expect(page.getByText(refundLine)).toBeVisible();
   await expect(headerCart(page)).toContainText("Cart, 2 rings");
   await expectClean(page, "/cart (two rings)");
 });
