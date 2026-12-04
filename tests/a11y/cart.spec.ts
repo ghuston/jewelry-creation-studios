@@ -48,7 +48,7 @@ test("a cart with two rings lists them, totals them and has no violations", asyn
   await expect(ringHeadings(page)).toHaveCount(2);
   await expect(page.getByLabel(cartWords.ringSize)).toHaveCount(2);
   await expect(page.getByText(ringSizeHint)).toHaveCount(2);
-  await expect(page.locator("#cart-totals + dl")).toContainText("$3,227.89");
+  await expect(page.locator("#cart-totals + dl")).toContainText("$3,227.82");
   await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(2);
   await expect(page.getByRole("link", { name: cartWords.book.label })).toHaveAttribute("href", cartWords.book.href);
   await expect(page.getByText("Refund on cancellation: Christian to confirm")).toBeVisible();

@@ -479,8 +479,8 @@ test("an owner adds an amount with set on settings pricing, and the change list 
 test("the content check refuses a bad amount before anything is proposed", async () => {
   const t = siteWithPricing(withAmounts({}));
   const bad = (value: unknown) => refused(aiApp(t), [setOn({ settings: "pricing" }, "/amounts/stacking-ring", value)]);
-  assert.match(await bad({ metal: { "14k-gold": -1, "18k-gold": 5, platinum: 5 } }), /whole amount from 0 to 10000000/);
-  assert.match(await bad({ metal: { "14k-gold": 1.5, "18k-gold": 5, platinum: 5 } }), /whole amount/);
+  assert.match(await bad({ metal: { "14k-gold": -1, "18k-gold": 5, platinum: 5 } }), /dollars and whole cents from 0 to 10000000/);
+  assert.match(await bad({ metal: { "14k-gold": 1.555, "18k-gold": 5, platinum: 5 } }), /whole cents/);
   assert.match(await bad({ metal: { "18k-gold": 5, platinum: 5 } }), /no amount for "14k-gold", the first choice of "metal"/);
   assert.match(await bad({ metal: { "14k-gold": 0, diamond: 5 } }), /names the choice "diamond"/);
   assert.match(await bad({ stone: { ruby: 5 } }), /names the option group "stone"/);

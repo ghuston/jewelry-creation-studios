@@ -36,6 +36,9 @@ import type { CatalogSettings, PricingTable } from "./schema.ts";
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const SLUG = /^(?=.{1,60}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isWhole = (value: unknown, min: number, max: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+/** Dollars with at most two decimals (whole cents), from `min` to `max`. */
+const isCents = (value: unknown, min: number, max: number): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value >= min && value <= max && Math.abs(Math.round(value * 100) - value * 100) < 1e-6;
 
 /** Checks a text value: plain, with a length from `min` to `max`. */
 function checkText(value: unknown, min: number, max: number, what: string, where: string, out: string[]): void {
@@ -197,7 +200,7 @@ export function validatePricing(data: unknown): string[] {
   return out;
 }
 
-/** The shape shared by "exact" and "amounts": item slug to group id to choice id to a whole amount from 0 to PRICE_MAX. */
+/** The shape shared by "exact" and "amounts": item slug to group id to choice id to an amount from 0 to PRICE_MAX: whole for "exact", whole cents for "amounts". */
 function checkPriceMap(map: unknown, key: string, where: string, out: string[]): void {
   if (map === undefined) return;
   if (!isRecord(map)) return void out.push(`${where}: "${key}" must be an object of item slugs.`);
@@ -213,7 +216,9 @@ function checkPriceMap(map: unknown, key: string, where: string, out: string[]):
         continue;
       }
       for (const [choiceId, amount] of Object.entries(choicesOf)) {
-        if (!isWhole(amount, 0, PRICE_MAX)) out.push(`${where}: "${key}" "${slug}" "${groupId}" "${choiceId}" must be a whole amount from 0 to ${PRICE_MAX}.`);
+        if (key === "amounts" ? !isCents(amount, 0, PRICE_MAX) : !isWhole(amount, 0, PRICE_MAX)) {
+          out.push(`${where}: "${key}" "${slug}" "${groupId}" "${choiceId}" must be ${key === "amounts" ? "an amount in dollars and whole cents" : "a whole amount"} from 0 to ${PRICE_MAX}.`);
+        }
       }
     }
   }

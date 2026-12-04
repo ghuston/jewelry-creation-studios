@@ -27,7 +27,7 @@
 //     "options": "Options",                   optional column of option group ids (or names) split on ";"
 //     "carats": "Carats",                     optional column: the total carat weight, a number from 0 to 100 with up to 3 decimals; blank = none
 //     "exact": { "metal/18k-gold": "Price 18k" },   "<group>/<choice>" -> column holding a whole price (blank = none)
-//     "amounts": { "size/large": "Add large" },     "<group>/<choice>" -> column holding a whole amount added to the base price
+//     "amounts": { "size/large": "Add large" },     "<group>/<choice>" -> column holding an amount (dollars, up to 2 decimals) added to the base price
 //                                                  (blank = none, 0 = 0). A group may have exact prices or amounts for a piece, not
 //                                                  both; a piece that has amounts for a group needs one for its first choice
 //                                                  (unless archived); the row must list that option group
@@ -133,10 +133,13 @@ export function mappingProblems(mapping, headers, settings, pricing) {
   return out;
 }
 
-/** A whole price from cell text ("$1,200" -> 1200), or { error }. */
-function readAmount(text) {
+/**
+ * A price from cell text ("$1,200" -> 1200), or { error }. Whole only, unless `cents` is true (the "amounts" columns):
+ * then up to two decimals ("$1,714.94" -> 1714.94).
+ */
+function readAmount(text, cents = false) {
   const cleaned = String(text).replace(/[$£€\s,]/g, "");
-  if (!/^\d+$/.test(cleaned)) return { error: `"${text}" is not a whole number` };
+  if (!(cents ? /^\d+(?:\.\d{1,2})?$/ : /^\d+$/).test(cleaned)) return { error: `"${text}" is not ${cents ? "an amount in dollars and cents" : "a whole number"}` };
   const n = Number(cleaned);
   return n > PRICE_MAX ? { error: `${n} is above the limit of ${PRICE_MAX}` } : { value: n };
 }
@@ -245,7 +248,7 @@ export function readRow({ row, mapping, state, photosDir, addValues, slugTaken, 
   for (const [key, col] of Object.entries(mapping.amounts ?? {})) {
     const cell = v[col] ?? "";
     if (cell === "") continue;
-    const amount = readAmount(cell);
+    const amount = readAmount(cell, true);
     if (amount.error) return fail(`the added amount for ${key} ${amount.error}`);
     const [groupId, choiceId] = key.split("/");
     (amounts[groupId] ??= {})[choiceId] = amount.value;

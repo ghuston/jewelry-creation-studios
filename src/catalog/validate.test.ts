@@ -170,12 +170,12 @@ describe("validateCatalogLinks", () => {
       assert.deepEqual(validatePricing(old), []);
       assert.deepEqual(validatePricing({ ...pricing(), amounts: {} }), []);
     });
-    test("amounts are whole amounts from 0 under slugs", () => {
-      assert.deepEqual(validatePricing({ ...pricing(), amounts: { ring: { metal: { a: 0, b: 504 } } } }), []);
+    test("amounts are dollars and whole cents from 0 under slugs", () => {
+      assert.deepEqual(validatePricing({ ...pricing(), amounts: { ring: { metal: { a: 0, b: 504, c: 20.5, d: 1714.94, e: 0.07 } } } }), []);
       has(validatePricing({ ...pricing(), amounts: { Ring: {} } }), "not a piece slug");
-      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: 20.5 } } } }), '"amounts" "ring" "metal" "b" must be a whole amount');
-      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: -1 } } } }), "whole amount");
-      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: 10_000_001 } } } }), "whole amount");
+      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: 20.555 } } } }), '"amounts" "ring" "metal" "b" must be an amount in dollars and whole cents');
+      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: -1 } } } }), "whole cents");
+      has(validatePricing({ ...pricing(), amounts: { ring: { metal: { b: 10_000_001 } } } }), "whole cents");
       has(validatePricing({ ...pricing(), amounts: { ring: 5 } }), '"amounts" "ring" must be an object');
       has(validatePricing({ ...pricing(), amounts: [] }), '"amounts" must be an object');
     });
