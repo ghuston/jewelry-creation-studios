@@ -42,10 +42,6 @@ runs, unchanged: `docs/history/STATUS-history.md`.
 
 In order. Every step here is an account, a secret, DNS, money or a decision, so it is yours.
 
-0. Optional: copy in the split accessibility job (owner-only file) for more headroom. On one runner the suite hit
-   Playwright's 10 minute cap on the launch PR; it now runs on two workers in CI (`playwright.config.ts`), which is
-   enough today. The proposal runs three parallel shards and keeps the one required check named `a11y`
-   (`docs/proposals/ci.yml.proposed`; the copy commands are in the PR). The ruleset does not change.
 1. The sandbox walk on the launch PR's preview, with PayPal's sandbox (`docs/PAYMENTS.md`, "PayPal" and "Partial
    payments"; `docs/BOOKING.md` sections 3 and 4). Include the cart cases: a cart of two rings paying the workshop
    fees only, then Christian sends the PayPal request for the balance from his email's line; a full payment; a gift
@@ -87,7 +83,9 @@ worktree, then review-code, review-a11y and review-security once on the whole br
   the change report's design sample, and a fix for the `a11y` test that failed on `main` since #13 (a gift certificate
   message shown twice). GitHub on the last run: `check`, `lighthouse`, `dependency-review`, CodeQL, `change-scope`,
   `change-report` (3m43s, no longer timing out) and Workers Builds pass. `a11y` hit the 10 minute cap on one worker, so
-  CI now runs it on two. The gift certificate's redeem wording (site, emails, PDF) now sends people to checkout on `/book`.
+  CI now runs it on two workers, and Grant copied in the three parallel parts (`docs/proposals/ci.yml.proposed`, the
+  required check is still `a11y`): about 5 minutes each. One part's runner hung in the build once; re-running it passed.
+  The gift certificate's redeem wording (site, emails, PDF) now sends people to checkout on `/book`.
 
 ### Calls I made
 
