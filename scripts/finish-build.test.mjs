@@ -3,10 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { siteConfig } from "../site.config.ts";
+import { siteConfig as liveSiteConfig } from "../site.config.ts";
 import { copyCertificateFonts, finishBuild } from "./finish-build.mjs";
 import { headersText } from "./headers-text.mjs";
 import { FIXTURE_TRACKING } from "../src/tracking/config.ts";
+
+// The site's config with payments, booking and redemption off, whatever the live site has: tests turn on what they judge.
+const siteConfig = { ...liveSiteConfig, payments: null, booking: null, giftCardRedemption: false };
 
 function fakeOut() {
   const outDir = mkdtempSync(join(tmpdir(), "finish-build-"));

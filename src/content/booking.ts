@@ -1,3 +1,5 @@
+import { statementBefore } from "./terms.ts";
+
 /** What a service counts, from `unitWords` in src/booking/unit.ts. Left out, it counts people. */
 type Unit = { one: string; many: string };
 const PEOPLE: Unit = { one: "person", many: "people" };
@@ -144,7 +146,7 @@ export const bookingWords = {
   payButton: (amount: string) => `Pay ${amount} now`,
   confirmButton: "Confirm booking",
   working: "One moment",
-  payNote: (service: string) => `You pay on ${service}'s secure page. I never see your card number.`,
+  payNote: (service: string) => `You pay on ${service}'s secure page. I never see your card number. ${statementBefore}`,
   noPayNote: "Nothing is charged online.",
   coveredNote: "Nothing is charged to a card.",
   /** Back from Stripe without paying. */

@@ -162,7 +162,7 @@ export function catalogOrderFromTexts(entries) {
   return live.sort((a, b) => a.order - b.order || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || (a.slug < b.slug ? -1 : 1)).map((piece) => piece.slug);
 }
 
-/** How many piece pages a change to the catalog settings photographs. */
+/** How many piece pages a change to the catalog settings, or a change that reaches every page, photographs. */
 export const CATALOG_SAMPLE = 3;
 
 /**
@@ -218,6 +218,13 @@ export function affectedPages({ files, sources, pageRoutes = {}, allRoutes, page
     }
   };
   const firstPieces = (list) => (list.length > 0 ? list : catalogOrderBase);
+  // A change that reaches every page photographs every page except the catalog's pieces, plus the first few pieces: a site
+  // with hundreds of pieces would otherwise time out the change report, and the pieces share one layout.
+  const isPiece = (route) => catalogRoutes.some((catalog) => route.startsWith(catalog === "/" ? "/" : `${catalog}/`) && route !== catalog);
+  const markEvery = (path) => {
+    for (const route of allRoutes) if (!isPiece(route)) mark(route, `${path} changed (it reaches every page)`);
+    markCatalog(path, "it reaches every page; a sample of the pieces", firstPieces(catalogOrderHead).slice(0, CATALOG_SAMPLE));
+  };
   for (const { status, path } of files) {
     const own = routeForPageFile(path);
     const inBlock = BLOCK_FOLDER.test(path);
@@ -257,7 +264,7 @@ export function affectedPages({ files, sources, pageRoutes = {}, allRoutes, page
       const lists = (pages) => Object.keys(pages).filter((route) => pages[route].types.some((type) => types.includes(type)));
       for (const route of new Set([...lists(pagesHead), ...lists(pagesBase)])) mark(route, `${path} changed (this page lists ${item.kind})`);
     } else if (WHOLE_SITE_FILES.includes(path)) {
-      for (const route of allRoutes) mark(route, `${path} changed (it reaches every page)`);
+      markEvery(path);
     } else if (own) {
       const baseLive = liveAt(pagesBase, own);
       const headLive = liveAt(pagesHead, own);
@@ -269,10 +276,10 @@ export function affectedPages({ files, sources, pageRoutes = {}, allRoutes, page
     } else if (inBlock) {
       markTypes(blockTypesReaching(path, sources), path);
     } else if (BLOCK_CODE.test(path)) {
-      for (const route of allRoutes) mark(route, `${path} changed (it reaches every page)`);
+      markEvery(path);
     } else if (!NO_VISUAL_EFFECT.test(path)) {
       const reach = reachablePages(path, sources, pageRoutes);
-      if (reach.all) for (const route of allRoutes) mark(route, `${path} changed (it reaches every page)`);
+      if (reach.all) markEvery(path);
       else {
         for (const route of reach.routes) mark(route, `${path} changed`);
         if (reach.types.size > 0) markTypes(reach.types, path);

@@ -1,3 +1,5 @@
+import { statementBefore } from "./terms.ts";
+
 /**
  * The gift card block's words, the closed note, the thank-you page's states and the cancelled note. Template wording in the
  * owner's first-person voice, for the owner to approve (it is listed in the PR). No prices: an amount is passed in, already
@@ -20,7 +22,7 @@ export const giftCardWords = {
   recipientEmailHint: "I send them a copy as soon as you have paid. Leave it empty to give the card yourself.",
   button: "Continue to payment",
   working: "One moment",
-  payNote: (service: string) => `You pay on ${service}'s secure page. I never see your card number.`,
+  payNote: (service: string) => `You pay on ${service}'s secure page. I never see your card number. ${statementBefore}`,
   /** Under the message box: "12 of 300". */
   messageCount: (used: number, max: number) => `${used} of ${max}`,
   /** For a visitor without JavaScript; the email, when there is one, follows. */

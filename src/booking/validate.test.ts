@@ -20,8 +20,9 @@ const edit = (change: (data: Loose) => void): unknown => {
 const problems = (data: unknown, options = ON) => validateBooking(data, options);
 const has = (list: string[], text: string) => list.some((line) => line.includes(text));
 
-test("the template file and the example are valid", () => {
-  assert.deepEqual(validateBooking(bookingFile, OFF), []);
+test("the site's file (with the calendar and payments on, or with taking off and both off) and the example are valid", () => {
+  assert.deepEqual(validateBooking(bookingFile, ON), []);
+  assert.deepEqual(validateBooking({ ...bookingFile, taking: false }, OFF), []);
   assert.deepEqual(problems(exampleBooking), []);
 });
 

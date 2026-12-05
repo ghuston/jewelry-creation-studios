@@ -329,7 +329,7 @@ test("a row's amounts that break a rule are skipped with their line and reason",
   const t = amountSetup([
     "Unlisted,unlisted,A ring,1,,249,249,,,,,,0,5,ring-1.jpg,A gold ring on a table,",
     "No default,no-default,A ring,2,,249,249,,,,size,,,5,ring-1.jpg,A gold ring on a table,",
-    "Bad number,bad-number,A ring,3,,249,249,,,,size,,0,12.5,ring-1.jpg,A gold ring on a table,",
+    "Bad number,bad-number,A ring,3,,249,249,,,,size,,0,12.555,ring-1.jpg,A gold ring on a table,",
     "Both kinds,both-kinds,A ring,4,,249,249,,,,metal;size,100,0,5,ring-1.jpg,A gold ring on a table,",
     "Archived,archived-ok,A ring,5,archived,249,249,,,,size,,,5,ring-1.jpg,A gold ring on a table,",
   ]);
@@ -337,7 +337,7 @@ test("a row's amounts that break a rule are skipped with their line and reason",
     const { text } = await run(t.argv());
     assert.match(text, /line 2: unlisted: .*amount for "size" but does not list that option group/);
     assert.match(text, /line 3: no-default: .*no amount for "small", the first choice of "size"/);
-    assert.match(text, /line 4: bad-number: the added amount for size\/large "12\.5" is not a whole number/);
+    assert.match(text, /line 4: bad-number: the added amount for size\/large "12\.555" is not an amount in dollars and cents/);
     assert.doesNotMatch(text, /both-kinds|archived-ok/, "different groups and an archived piece are allowed");
     assert.match(text, /Would write: 2 pieces/);
   } finally {

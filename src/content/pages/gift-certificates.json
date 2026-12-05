@@ -19,6 +19,13 @@
       }
     },
     {
+      "type": "gift-card",
+      "anchor": "buy",
+      "content": {
+        "heading": "Choose a gift certificate"
+      }
+    },
+    {
       "type": "step-columns",
       "anchor": "how-the-gift-works",
       "content": {

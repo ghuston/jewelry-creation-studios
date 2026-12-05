@@ -581,7 +581,8 @@ function applyScalePrice(raw: Json, settings: Map<string, Json>): void {
     for (const [slug, groupsOf] of Object.entries(table)) {
       const prices = isObject(groupsOf) ? groupsOf[String(group.id)] : undefined;
       if (!isObject(prices) || typeof prices[id] !== "number") continue;
-      const next = Math.round(prices[id] * factor);
+      // Exact prices stay whole; added amounts keep cents (they come from the owner's own cost sheet).
+      const next = key === "amounts" ? Math.round(prices[id] * factor * 100) / 100 : Math.round(prices[id] * factor);
       if (next < 0 || next > PRICE_MAX) return refuse(`${percent} percent would make the ${what} for ${slug} with ${id} ${next}, and ${key === "exact" ? "an exact price" : "an added amount"} must be from 0 to ${PRICE_MAX}.`);
       changed = changed || next !== prices[id];
       prices[id] = next;

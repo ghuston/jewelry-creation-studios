@@ -78,7 +78,12 @@ export function validateContact(input: ContactInput): ContactValidation {
   const result = validateSubmission(contactDefinitionFor(topic), answers);
   if (!result.ok) return { ok: false, fields: result.fields as ContactField[], malformed: malformed || result.malformed };
   if (malformed) return { ok: false, fields: [], malformed: true };
-  const text = (key: (typeof textKeys)[number]): string => result.value[key] as string;
+  // A site's form file may leave out business, tools or website; those come back as "" so every value is a string (the
+  // Apps Script refuses a row with a non-string cell).
+  const text = (key: (typeof textKeys)[number]): string => {
+    const value = result.value[key];
+    return typeof value === "string" ? value : "";
+  };
   return {
     ok: true,
     value: {

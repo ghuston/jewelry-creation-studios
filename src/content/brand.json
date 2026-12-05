@@ -15,5 +15,5 @@
     "line": "#e2e0db"
   },
   "fonts": { "display": "newsreader", "body": "inter", "accent": "newsreader-light" },
-  "logo": null
+  "logo": { "src": "/images/uploads/jcslogo1.webp", "alt": "Jewelry Creation Studios by Choice Jewelers", "width": 1200, "height": 549 }
 }

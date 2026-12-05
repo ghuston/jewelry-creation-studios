@@ -8,7 +8,7 @@
 
 import { capitalised } from "../booking/unit.ts";
 import { payWords, type PayWords } from "../payments/words.ts";
-import { bookingTerms, refundLine } from "./terms.ts";
+import { bookingTerms, refundLine, statementAfter } from "./terms.ts";
 
 export type Facts = {
   business: string;
@@ -54,6 +54,9 @@ const detailsBlock = (v: Facts, reader: Reader, choices: readonly string[] = [])
 /** What the owner does to put a certificate's value back when the booking cannot go ahead, where its balance is kept. */
 const putBack = (v: Facts, pay: PayWords): string => (v.certificate ? `The gift certificate paid ${v.certificate.paid} of it. If the booking cannot go ahead, put ${v.certificate.paid} back on certificate ${v.certificate.code} (${pay.giveBackPlace}), or refund it.` : "");
 
+/** True when a card paid some of it (not a certificate alone, and not a free booking). */
+const paidByCard = (v: Facts): boolean => (v.certificate ? v.certificate.card !== "" : v.paid !== "");
+
 /** The visitor's first sentence: true for a card only, a card and a certificate, and a certificate only. */
 function paidSentence(v: Facts, ending: string): string {
   const c = v.certificate;
@@ -78,6 +81,7 @@ export const bookingEmails = {
     const lines = [
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       paidSentence(v, `your booking with ${v.business} is confirmed`),
+      ...(paidByCard(v) ? [statementAfter] : []),
       detailsBlock(v, "visitor", v.choices),
       ...(v.cart?.balance ? [`Your balance of ${v.cart.balance} is due by ${v.cart.dueByFull}.`] : []),
       ...(v.cart ? [bookingTerms, refundLine] : []),
@@ -95,6 +99,7 @@ export const bookingEmails = {
     const lines = [
       v.firstName ? `Hi ${v.firstName},` : "Hi there,",
       waitingSentence(v),
+      ...(paidByCard(v) ? [statementAfter] : []),
       "We will contact you ourselves about your booking. Please do not book again.",
       detailsBlock(v, "visitor"),
       v.changeWording,

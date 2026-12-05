@@ -3,7 +3,7 @@
 import { resolveSelection } from "./price.ts";
 import type { PriceItem, PricingTable, Selection } from "./schema.ts";
 
-/** Group id to choice id to whole dollars. */
+/** Group id to choice id to dollars, with at most two decimals (whole cents). */
 export type ItemAmounts = Record<string, Record<string, number>>;
 
 export type Itemized = {
@@ -17,13 +17,16 @@ export type Itemized = {
 
 const fail = (problem: string): { ok: false; problem: string } => ({ ok: false, problem });
 
+/** Dollars with at most two decimals as whole cents. */
+export const toCents = (dollars: number): number => Math.round(dollars * 100);
+
 /** Tax on materials, rounded half up, in integer math (the rate is held in thousandths of a percent). */
 export function taxCents(materialsCents: number, ratePercent: number): number {
   return Math.floor((materialsCents * Math.round(ratePercent * 1000) + 50000) / 100000);
 }
 
 /**
- * The lowest and highest materials, in whole dollars, across the choices on offer: per group the cheapest and dearest
+ * The lowest and highest materials, in dollars and cents (summed in whole cents), across the choices on offer: per group the cheapest and dearest
  * offered choice (limited to the chosen ones when that group has a non-empty chosen list), summed over the groups.
  * Null when a chosen group leaves nothing on offer, including a group the piece has no amounts for.
  */
@@ -37,12 +40,12 @@ export function materialsRange(amounts: ItemAmounts, chosen: Record<string, read
     const picked = Object.hasOwn(chosen, groupId) ? (chosen[groupId] ?? []) : [];
     const values = Object.entries(row)
       .filter(([choiceId]) => picked.length === 0 || picked.includes(choiceId))
-      .map(([, amount]) => amount);
+      .map(([, amount]) => toCents(amount));
     if (values.length === 0) return null;
     low += Math.min(...values);
     high += Math.max(...values);
   }
-  return { low, high };
+  return { low: low / 100, high: high / 100 };
 }
 
 /** The itemized price for one selection. The workshop fee is the piece's base price, which must be one figure. */
@@ -59,16 +62,15 @@ export function itemizedPrice(
 
   const all = pricing.amounts ?? {};
   const amounts = Object.hasOwn(all, slug) ? (all[slug] ?? {}) : {};
-  let materials = 0;
+  let materialsCents = 0;
   for (const { group, choice } of resolved.choices) {
     const row = Object.hasOwn(amounts, group.id) ? amounts[group.id] : undefined;
     const amount = row !== undefined && Object.hasOwn(row, choice.id) ? row[choice.id] : undefined;
     if (amount === undefined) return fail("This piece has no price for one of the choices.");
-    materials += amount;
+    materialsCents += toCents(amount);
   }
   const rate = pricing.taxRate ?? 0;
-  const materialsCents = Math.round(materials * 100);
-  const feeCents = Math.round(item.price.low * 100);
+  const feeCents = toCents(item.price.low);
   const tax = taxCents(materialsCents, rate);
   return {
     ok: true,
@@ -105,7 +107,12 @@ export function formatWhole(amount: number, currency: string): string {
   return formatterFor(currency, true).format(amount);
 }
 
-/** Whole dollars: "$189 to $1,766", or "$189" when both ends match. `to` is the site's word between the two ends. */
+/**
+ * Whole dollars: "$189 to $1,766", or "$189" when both ends match. The low end rounds down and the high end up, so a range
+ * of cents never shows less room than the real prices have. `to` is the site's word between the two ends.
+ */
 export function formatWholeRange(range: { low: number; high: number }, currency: string, to: string): string {
-  return range.low === range.high ? formatWhole(range.low, currency) : `${formatWhole(range.low, currency)} ${to} ${formatWhole(range.high, currency)}`;
+  const low = Math.floor(toCents(range.low) / 100);
+  const high = Math.ceil(toCents(range.high) / 100);
+  return low === high ? formatWhole(low, currency) : `${formatWhole(low, currency)} ${to} ${formatWhole(high, currency)}`;
 }

@@ -2,22 +2,29 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/content/site";
-import { getBrand, getBusiness } from "@/lib/settings";
+import { getBrand } from "@/lib/settings";
 
 export const dynamic = "force-static";
 
 const size = { width: 1200, height: 630 };
 
-// Hex values come from brand.json, the same source as the tokens in src/app/palette.css. ImageResponse cannot read CSS variables.
-const { silver, ink, ink2, green, rust } = getBrand().colors;
-const color = { silver, ink, ink2, green, rust };
+// The lockup is 7919.86 by 1298.4; shown at this width it keeps its shape.
+const LOGO_WIDTH = 960;
+const LOGO_HEIGHT = Math.round((LOGO_WIDTH * 1298.4) / 7919.86);
 
-/** Social preview card (CLIENT: replace the circle with the client's mark), generated at build time and served as /og.png. */
+// Hex values come from brand.json, the same source as the tokens in src/app/palette.css. ImageResponse cannot read CSS variables.
+const { silver, ink, ink2, greenEdge } = getBrand().colors;
+const color = { silver, ink, ink2, greenEdge };
+
+/** Social preview card: the logo lockup (public/brand), the rule and the tagline, generated at build time and served as /og.png. */
 export async function GET() {
   const [regular, semiBold] = await Promise.all([
     readFile(path.join(process.cwd(), "src/assets/og/Outfit-Regular.ttf")),
     readFile(path.join(process.cwd(), "src/assets/og/Outfit-SemiBold.ttf")),
   ]);
+
+  const logoSvg = await readFile(path.join(process.cwd(), "public/brand/jcs-horizontal-color-light.svg"));
+  const logoSrc = `data:image/svg+xml;base64,${logoSvg.toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -26,21 +33,19 @@ export async function GET() {
           width: "100%",
           height: "100%",
           display: "flex",
+          flexDirection: "column",
           alignItems: "center",
+          justifyContent: "center",
           background: color.silver,
           color: color.ink,
           padding: "0 96px",
-          gap: 72,
           fontFamily: "Outfit",
         }}
       >
-        <div style={{ width: 280, height: 280, borderRadius: 140, background: color.green }} />
-        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ fontSize: 112, fontWeight: 600, lineHeight: 1.05, letterSpacing: -2 }}>{getBusiness().name}</div>
-          <div style={{ width: 96, height: 8, background: color.rust, margin: "32px 0" }} />
-          <div style={{ fontSize: 44, fontWeight: 400, lineHeight: 1.25, color: color.ink2 }}>
-            {siteConfig.tagline}
-          </div>
+        <img src={logoSrc} width={LOGO_WIDTH} height={LOGO_HEIGHT} alt="" />
+        <div style={{ width: 96, height: 8, background: color.greenEdge, margin: "56px 0 40px" }} />
+        <div style={{ fontSize: 44, fontWeight: 400, lineHeight: 1.25, color: color.ink2, textAlign: "center" }}>
+          {siteConfig.tagline}
         </div>
       </div>
     ),

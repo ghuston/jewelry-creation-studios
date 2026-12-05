@@ -732,3 +732,86 @@ Fix run, one Opus session. The port run before it is in `docs/history/STATUS-his
 | Commits | 4 (PR #10: 1, squashed; PR #8: the a11y cap, the merge of `main`, this STATUS) |
 | Time in checks | about 25 minutes (`check:fast` 5 times, `check` twice, 5 builds, local Lighthouse 4 times) |
 | Time waiting on CI | about 8 minutes on PR #10's `lighthouse` (the docs were written meanwhile); PR #8's run follows this commit |
+
+## Record: FR-25, final prices, cart, booking and payment (2026-12-02), moved from STATUS.md unchanged (2026-12-03)
+
+Grant away; one Opus session ran superpowers subagent-driven development: Sonnet implementers, a review per task, Opus
+for the money-critical task and the final reviews, then review-code, review-a11y and review-security once per PR.
+- **PR #12, merged (squash):** final itemized prices, materials ranges, sorting and filters, carat weights, import docs.
+  Required checks green: `check`, `a11y`, `lighthouse`, `dependency-review`, CodeQL (`change-report` pending, not required).
+- **PR (FR-25 part 2), open, not merged (Grant merges):** cart, Ask Christian, booking from the cart with partial payment,
+  the Worker's amount checks, the 29-column Bookings row, emails, thank-you page, terms, docs. Local before opening: `npm
+  run check` green (1,913 + 680 tests), full a11y suite 380 passed, Lighthouse green on `/`, `/designs/51591`, `/cart`,
+  `/book`. Its GitHub checks run after this commit; the run's report gives their result.
+- Hand check of 5 designs against the export (51591, CRG011, D-32, DC LR-0195, PR-543): all match; in PR #12's body.
+
+### Calls I made
+
+- Tax is rounded per ring and summed; the workshop fee is each design's base price ($249), never taxed.
+- "Stones" (how many) became "How many stones"; the budget filter is called "Budget". With a metal or stone type
+  chosen, a budget matches when the cheapest chosen combination is under it.
+- D-32 shows "$0 to $1,408" (silver is $0 by Grant's Nov 30 call). The workshop page's "about $250" example stays (page copy).
+- The template's example catalog filter `size` became `piece-size`: a filter id may no longer equal a price option's id.
+- `/cart` is a noindex code page; Lighthouse audits it like `/blocks` (no SEO bar, every other bar unchanged), because
+  a noindex page fails Lighthouse's "is crawlable" check by design. On phones the cart link is in the menu panel.
+- A card charge of 1 to 49 cents is impossible (PayPal and Stripe minimum): when a certificate would leave that, it
+  applies slightly less so the remainder is 0 or at least 50 cents.
+- Bookings may give an email or a phone (at least one). Phone only: no customer email; Christian's note says to call.
+- Customer emails never repeat what the customer typed (ring sizes stay in Christian's email, the Sheet and the calendar).
+- The template's service-picker booking flow keeps its browser tests on a new preview-only page, `/blocks/booking-services`.
+- Copy changed to match the new rules: `/questions` "When do I pay?", the workshop page and the booking policy no longer
+  say materials are paid at the studio; full payment is required when the first session is 3 days away or less.
+- PR 2 was started from PR 1's branch while PR 1's checks ran, then rebased onto `main` after it merged.
+
+### For the template
+
+- The itemized price (`src/catalog/final-price.ts`: materials, a fee per unit, tax on materials at `taxRate`, integer cents).
+- Option-aware sorting and filters (`src/blocks/catalog-browse.ts`) and the `budgets` and `cartMax` settings.
+- The cart (`src/cart/`, `/cart`, `CartCount`), the form-level `oneOf` (email or phone) rule, and booking from a cart
+  with partial payment (`booking.json` `cart`, `payNow`, `cartGiftSplit`, the 29-column Bookings row).
+- The owner chat editor's price tools still show totals before tax (`worker/editor/price-impact.ts`, `read-tools.ts`).
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 3 hours 45 minutes to opening PR 2 (19:50 to 23:35), plus its CI |
+| Commits | PR #12: 12 on the branch, squashed into 1; PR 2: 18 (this STATUS included) |
+| Time in checks | about 2 hours, mostly inside subagents run back to back: `check:fast` before every commit, `check` 4 times, the full a11y suite 5 times (about 10 minutes each), local Lighthouse 4 times |
+| Time waiting on CI | 0 idle: PR #12's 11 minutes of CI ran while PR 2's first two tasks were built |
+
+## Record: The launch PR (2026-12-03), moved from STATUS.md unchanged (2026-12-03)
+
+Grant away; one Opus session, superpowers executing the plan inline, one Sonnet subagent for the logo in its own
+worktree, then review-code, review-a11y and review-security once on the whole branch.
+- **Launch PR, open, not merged (Grant merges after the sandbox walk):** prices to the cent with `check:prices`, final
+  wording, calendar, PayPal, gift certificates and redemption switched on, the Christian Tyler Designs line, the logo,
+  the change report's design sample, and a fix for the `a11y` test that failed on `main` since #13 (a gift certificate
+  message shown twice). GitHub on the last run: `check`, `lighthouse`, `dependency-review`, CodeQL, `change-scope`,
+  `change-report` (3m43s, no longer timing out) and Workers Builds pass. `a11y` hit the 10 minute cap on one worker, so
+  CI now runs it on two workers, and Grant copied in the three parallel parts (`docs/proposals/ci.yml.proposed`, the
+  required check is still `a11y`): about 5 minutes each. One part's runner hung in the build once; re-running it passed.
+  The gift certificate's redeem wording (site, emails, PDF) now sends people to checkout on `/book`.
+
+### Calls I made
+
+- The export named in the request (`incoming/airtable/Rings-Export-2026-12-02.csv`) did not exist; the only export is
+  `choice-jewelers-catalog/Rings-Export.csv` (Nov 30), copied to that name. 1,244 amounts were rounded (not 1,212);
+  none by more than 50 cents.
+- Card ranges round their low end down and their high end up to whole dollars (51591 shows $407 to $4,589).
+- `check:placeholders` failed on the 14 stock photo uses too; a recorded approval list lets them launch, and any other
+  stock photo still fails.
+- The privacy page uses the no-tags cookie sentence and no longer mentions Google or Meta tools, because none load.
+- The booking block's heading is "Your booking" and the gift card block's "Choose a gift certificate" (the deck has none).
+- The logo: `brand.json` points at a WebP stacked lockup (the template accepts only uploads, and the certificate needs a
+  raster); the header and footer use the SVGs in `public/brand/`. No web manifest exists, so no 192 and 512 icons.
+  There is no 1200x630 file in the set, so the generated `/og.png` now carries the lockup. No email has a logo slot.
+- Tests that used the committed settings as their "off" fixture now build their own, so they judge the rules whatever
+  the site's switches are.
+- Grant's new redeem wording is in `gift-cards.json`; the PDF still fits at full size (two lines). `booking.json`'s
+  `giftCardLine` keeps the old words, but this site's cart booking never shows it.
+
+| Measure | This run |
+|---|---|
+| Wall-clock time | about 1 hour 15 minutes (16:07 to 17:22), CI included |
+| Commits | 14 on the branch (this STATUS included) |
+| Time in checks | about 25 minutes: `check:fast` before every commit, `check` once, the full a11y suite once (2 minutes locally) and the booking and cart specs 3 times, Lighthouse on 13 pages (7 minutes) |
+| Time waiting on CI | about 35 minutes: GitHub queued the first runs late, then one full run (`a11y` 12m42s, `lighthouse` 10m34s) |

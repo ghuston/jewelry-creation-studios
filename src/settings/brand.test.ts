@@ -6,7 +6,7 @@ import { failingPairs, type Palette } from "../brand/contrast-pairs.ts";
 import type { Repo } from "../blocks/validate.ts";
 import { validateBrand } from "./brand.ts";
 
-const repo: Repo = { imageExists: (src) => src === "/images/uploads/k3x9q2mz.webp", fileExists: () => true };
+const repo: Repo = { imageExists: (src) => src === "/images/uploads/k3x9q2mz.webp" || src === (seed.logo as { src: string } | null)?.src, fileExists: () => true };
 const template = seed.colors as Palette;
 const logo = { src: "/images/uploads/k3x9q2mz.webp", alt: "Ridgeline Inspections: a blue mountain ridge above the name", width: 480, height: 160 };
 

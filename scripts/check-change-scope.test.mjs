@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { rules } from "./change-scope-rules.mjs";
+import { siteConfig } from "../site.config.ts";
 import { brandFiles } from "./config-rules.mjs";
 import { ITEM_DIR } from "../src/collections/schema.ts";
 import { SETTINGS_NAMES } from "../src/collections/site-validate.ts";
@@ -524,6 +525,9 @@ function makeRepo(setup) {
   write("src/content/pages/contact.json", pageText("/contact"));
   write("src/content/pages/about.json", pageText("/about", { menu: { label: "About", order: 20, places: ["header"] } }));
   for (const name of ["business", "brand", "notice", "catalog", "gift-cards", "booking"]) write(`src/content/${name}.json`, readFileSync(new URL(`../src/content/${name}.json`, import.meta.url)));
+  // brand.json names its logo image, so the temporary repo needs that file too.
+  const brandLogo = JSON.parse(readFileSync(new URL("../src/content/brand.json", import.meta.url), "utf8")).logo;
+  if (brandLogo) write(`public${brandLogo.src}`, readFileSync(new URL(`../public${brandLogo.src}`, import.meta.url)));
   // A pricing table with no designs in it: this temporary repo holds no catalog items, whatever the site's own file lists.
   const realPricing = JSON.parse(readFileSync(new URL("../src/content/pricing.json", import.meta.url), "utf8"));
   write("src/content/pricing.json", `${JSON.stringify({ ...realPricing, exact: {}, amounts: {} }, null, 2)}\n`);
@@ -1415,10 +1419,17 @@ test("real git: a valid edit of booking.json (a closed range, a notice) passes i
   assert.match(report, /Tier 1/);
 });
 
-test("real git: turning taking on while the calendar is not connected fails, with the plain reason", () => {
+// The scope check judges against this site's own settings: with no calendar, turning taking on fails with the plain reason;
+// with the calendar connected (this site, from launch) the same change passes. The rule itself is in site-validate.test.ts.
+test("real git: turning taking on fails without a connected calendar, with the plain reason, and passes with one", () => {
   const booking = JSON.parse(readFileSync(new URL("../src/content/booking.json", import.meta.url), "utf8"));
   booking.taking = true;
+  booking.hours.noticeHours = 96;
   const { code, report } = inRepo(({ write }) => write("src/content/booking.json", `${JSON.stringify(booking, null, 2)}\n`));
-  assert.equal(code, 1, report);
-  assert.match(report, /Booking cannot be turned on yet: the calendar is not connected/);
+  if (siteConfig.booking === null) {
+    assert.equal(code, 1, report);
+    assert.match(report, /Booking cannot be turned on yet: the calendar is not connected/);
+  } else {
+    assert.equal(code, 0, report);
+  }
 });

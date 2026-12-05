@@ -1,15 +1,18 @@
 // Launch gate: fails while any unresolved placeholder or unset provider setting remains.
 // Run with `npm run check:placeholders` (also used by `npm run build:launch`).
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { stockPhotoProblems } from "./stock-photos.mjs";
+import { APPROVED_PATH, stockPhotoProblems } from "./stock-photos.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const srcDir = join(root, "src");
 // Copy lives in content modules and route files; components and lib hold no copy.
 const scanDirs = [join(srcDir, "content"), join(srcDir, "app")];
 const problems = [];
+// Stock photos the owner approved for launch (a recorded decision); every other stock photo still fails.
+const approvedFile = join(root, APPROVED_PATH);
+const approvedStock = existsSync(approvedFile) ? JSON.parse(readFileSync(approvedFile, "utf8")).photos.map((entry) => entry.src) : [];
 
 function walk(dir) {
   for (const entry of readdirSync(dir)) {
@@ -21,7 +24,7 @@ function walk(dir) {
 
 function scan(file) {
   const text = readFileSync(file, "utf8");
-  problems.push(...stockPhotoProblems(relative(root, file), text));
+  problems.push(...stockPhotoProblems(relative(root, file), text, approvedStock));
   const lines = text.split("\n");
   lines.forEach((line, i) => {
     for (const match of line.matchAll(/\[\[([^\]]+)\]\]/g)) {
@@ -85,3 +88,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log("Launch check passed: no unresolved placeholders.");
+if (approvedStock.length > 0) console.log(`${approvedStock.length} stock photo(s) are approved for launch in ${APPROVED_PATH}; replace them with the owner's own when they arrive.`);

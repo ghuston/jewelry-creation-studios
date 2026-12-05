@@ -1,0 +1,29 @@
+{
+  "about": "Amounts in src/content/pricing.json that deliberately differ from Christian's Airtable export. Every other amount must equal the export to the cent; npm run check:prices fails on any difference not listed here. Add an entry only for a decision recorded in the master doc, with its date.",
+  "overrides": [
+    {
+      "slug": "d-32",
+      "group": "metal",
+      "choice": "10k-gold",
+      "amount": 249,
+      "why": "Deliberate entry price for D-32 in 10K gold (master Decisions, D-32 10K gold 249).",
+      "decided": "2026-12-03"
+    },
+    {
+      "slug": "d-32",
+      "group": "metal",
+      "choice": "sterling-silver",
+      "amount": 0,
+      "why": "Deliberate entry price: D-32 in sterling silver has no materials charge (master Decisions).",
+      "decided": "2026-12-03"
+    },
+    {
+      "slug": "dr-6658",
+      "group": "metal",
+      "choice": "sterling-silver",
+      "amount": 0,
+      "why": "Deliberate entry price: DR-6658 in sterling silver has no materials charge (master Decisions).",
+      "decided": "2026-12-03"
+    }
+  ]
+}

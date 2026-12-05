@@ -8,7 +8,7 @@ import { aiApp, type Called } from "./uploads-test-support.ts";
  * The owner sayings of the payments run (spec: docs/superpowers/specs/2026-11-27-payments-and-gift-cards-design.md, R13), each
  * played as the owner's AI app calling propose_change on `{ settings: "gift-cards" }`, then published, with the file the
  * publish commits checked. The seeded site is a live shop with payments set up and gift cards on sale; the one test about a
- * site without payments uses the template's own state (payments null, selling off).
+ * site without payments seeds one with payments off and selling off.
  */
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
@@ -113,7 +113,7 @@ test('"Stop selling gift cards" also works on a site whose payments are switched
 // ---- selling needs payments ----
 
 test("turning selling on while the site has no payments is refused with the plain reason, and nothing is opened", async () => {
-  const t = makeTestEditor();
+  const t = site({ ...selling, selling: false }, false);
   const ai = aiApp(t);
   const text = await refused(ai, [setOn("/selling", true)]);
   assert.ok(text.includes(PAYMENTS_OFF_MESSAGE), text);

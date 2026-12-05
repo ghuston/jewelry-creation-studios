@@ -403,6 +403,14 @@ test("catalog.json and pricing.json map to the catalog page and the first three 
   }
 });
 
+test("a change that reaches every page photographs every other page and only the first three pieces", () => {
+  const routes = [...allRoutes, "/catalog", "/catalog/a", "/catalog/b", "/catalog/c", "/catalog/d"];
+  for (const path of ["site.config.ts", "src/components/layout/Footer.tsx", "src/blocks/BlockRenderer.tsx"]) {
+    const result = affectedPages({ files: change(["M", path]), sources, pageRoutes, allRoutes: routes, pagesHead: catalogPages, pagesBase: catalogPages, catalogOrderHead: catalogOrder, catalogOrderBase: catalogOrder });
+    assert.deepEqual(routesOf(result), [...allRoutes, "/catalog", "/catalog/a", "/catalog/b", "/catalog/c"].sort(), path);
+  }
+});
+
 test("the quote form maps to the catalog page and the first piece", () => {
   const result = catalogChange(change(["M", "src/content/forms/quote.json"]));
   assert.deepEqual(routesOf(result), ["/catalog", "/catalog/a"]);

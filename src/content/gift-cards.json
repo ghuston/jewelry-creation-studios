@@ -1,11 +1,11 @@
 {
-  "selling": false,
+  "selling": true,
   "amounts": [
     { "amount": 249, "label": "One workshop" },
     { "amount": 498, "label": "Workshop for two" }
   ],
   "custom": null,
-  "redeemWording": "To book, call (719) 322-4297 or email christian@choiceji.com with your code. Pick your design at jewelrycreationstudios.com first.",
-  "termsLine": "Covers the workshop fee for one ring. Materials are paid separately. No expiry date. Not redeemable for cash. [[Christian to confirm]]",
+  "redeemWording": "To use it, enter your code at checkout when you book at jewelrycreationstudios.com/book. Questions? Call or email Christian.",
+  "termsLine": "Covers the workshop fee for one ring. Materials are paid separately. No expiry date. Not redeemable for cash.",
   "validForMonths": null
 }

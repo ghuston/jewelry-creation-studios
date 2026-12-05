@@ -22,13 +22,13 @@ const ZONE = "America/Denver";
 const words = bookingWords;
 const cartWords = bookingWords.cart;
 
-// 51591 in 14K gold with lab-grown diamonds (it has stones) and d-32 in sterling silver (none): $498.00 in workshop fees, $3,227.89 in all.
+// 51591 in 14K gold with lab-grown diamonds (it has stones) and d-32 in sterling silver (none): $498.00 in workshop fees, $3,227.82 in all.
 const STONES = { id: "r-stones", item: "51591", options: { metal: "14k-gold", stones: "lab-grown-diamonds" }, ringSize: "7" };
 const SILVER = { id: "r-silver", item: "d-32", options: { metal: "sterling-silver" }, ringSize: "" };
 const FEES = "$498.00";
-const TOTAL = "$3,227.89";
+const TOTAL = "$3,227.82";
 const FEES_CENTS = 49800;
-const TOTAL_CENTS = 322789;
+const TOTAL_CENTS = 322782;
 
 const TURNSTILE_STUB = `(() => {
   let options = null;
@@ -306,7 +306,7 @@ test.describe("booking from the cart, on the showcase", () => {
     const summary = flow.getByRole("region", { name: words.summaryHeading });
     await expect(summary.getByText(TOTAL, { exact: true })).toBeVisible();
     await expect(summary.getByText(FEES, { exact: true })).toBeVisible();
-    await expect(summary.getByText("$2,729.89", { exact: true })).toBeVisible();
+    await expect(summary.getByText("$2,729.82", { exact: true })).toBeVisible();
     await expect(pay(flow, FEES)).toBeVisible();
     await payRadio(flow, `Pay in full ${TOTAL}`).check({ force: true });
     await expect(pay(flow, TOTAL)).toBeVisible();
@@ -573,7 +573,7 @@ test.describe("booking from the cart, on the showcase", () => {
   }
 });
 
-// The gift certificate step (design G1, G4, G10 to G13), now off the rings' own total: $498.00 in fees, $3,227.89 in all.
+// The gift certificate step (design G1, G4, G10 to G13), now off the rings' own total: $498.00 in fees, $3,227.82 in all.
 const CODE = "ABCD-EFGH-JKMN";
 const GIFT_LABEL = words.gift.label;
 const gift = (balanceMinor: number): { body: GiftCertificateAnswer } => ({ body: { ok: true, ending: "JKMN", balanceMinor, currency: "usd" } });
@@ -597,12 +597,12 @@ test.describe("a gift certificate at booking", () => {
     await expect(flow.getByText(words.gift.applied("JKMN"), { exact: true })).toBeVisible();
     await expect(flow.getByText(words.gift.takesOff("$100.00"))).toBeVisible();
     await expect(payRadio(flow, "Workshop fees only $398.00")).toBeChecked();
-    await expect(payRadio(flow, "Pay in full $3,127.89")).toBeVisible();
+    await expect(payRadio(flow, "Pay in full $3,127.82")).toBeVisible();
     const summary = flow.getByRole("region", { name: words.summaryHeading });
     await expect(summary.getByText(TOTAL, { exact: true })).toBeVisible();
     await expect(summary.getByText("−$100.00", { exact: true })).toBeVisible();
     await expect(summary.getByText("$398.00", { exact: true })).toBeVisible();
-    await expect(summary.getByText("$2,729.89", { exact: true })).toBeVisible();
+    await expect(summary.getByText("$2,729.82", { exact: true })).toBeVisible();
     await pay(flow, "$398.00").click();
     await page.waitForURL(PAY_PAGE);
     expect(sent[0]).toMatchObject({ giftCode: CODE, giftApplied: 10000, payNow: 39800 });
@@ -651,6 +651,9 @@ test.describe("a gift certificate at booking", () => {
     await apply(flow);
     await pay(flow, "$398.00").click();
     await expect(flow.getByText(words.errors.giftChanged)).toBeVisible();
+    // Said once, by the status region beside the button: a second, delayed announcement used to repeat it on slow machines.
+    await page.waitForTimeout(250);
+    await expect(flow.getByText(words.errors.giftChanged)).toHaveCount(1);
     await expect(flow.getByText(words.gift.takesOff("$50.00"))).toBeVisible();
     await expect(pay(flow, "$448.00")).toBeVisible();
     await expect(flow.getByLabel("Your name", { exact: true })).toHaveValue("Ada Lovelace");
@@ -767,12 +770,12 @@ test.describe("the thank-you page", () => {
   }
 
   test("a cart booking: the rings, what is due later and by when, and the terms", async ({ page }) => {
-    const cart: BookingSummary = { ...summary, paidText: "$498.00", dueLaterText: "$2,729.89 due later", rings: ["Halo ring, 14K gold, Lab-grown diamonds, size 7", "Plain band, Sterling silver, size not given"], balanceDueBy: "Friday, December 18, 2026" };
+    const cart: BookingSummary = { ...summary, paidText: "$498.00", dueLaterText: "$2,729.82 due later", rings: ["Halo ring, 14K gold, Lab-grown diamonds, size 7", "Plain band, Sterling silver, size not given"], balanceDueBy: "Friday, December 18, 2026" };
     await setUp(page, { confirm: { ...paid("booked"), summary: cart } });
     await page.goto("/booking/thanks?session_id=cs_test_abc123", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: words.thanks.booked.heading })).toBeFocused();
     await expect(page.getByText(words.thanks.booked.paid("$498.00"))).toBeVisible();
-    await expect(page.getByText("$2,729.89 due later")).toBeVisible();
+    await expect(page.getByText("$2,729.82 due later")).toBeVisible();
     await expect(page.getByText(words.thanks.booked.balanceDueBy("Friday, December 18, 2026"))).toBeVisible();
     await expect(page.getByText("Halo ring, 14K gold, Lab-grown diamonds, size 7")).toBeVisible();
     await expect(page.getByText(bookingTerms)).toBeVisible();
